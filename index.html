@@ -128,12 +128,20 @@
 
     <!-- 탭4 양도세 간이 -->
     <section class="panel" id="panel-tax">
-      <label>해외주식 양도차익 (원, 1년 합산)
-        <input type="number" id="taxGain" inputmode="numeric" step="100000" value="10000000">
+      <div class="presets tax-currency" id="taxCurrencyToggle" role="group" aria-label="양도차익 통화 선택">
+        <button type="button" data-tax-currency="KRW" class="active">원화 KRW</button>
+        <button type="button" data-tax-currency="USD">달러 USD</button>
+      </div>
+      <label><span id="taxGainLabel">해외주식 양도차익 (원, 1년 합산)</span>
+        <input type="number" id="taxGain" inputmode="decimal" step="100000" value="10000000">
+      </label>
+      <label><span id="taxRateLabel">환율 (1달러 = ?원)</span>
+        <input type="number" id="taxRate" inputmode="numeric" min="1" step="1" value="1400">
       </label>
       <div class="big-result" id="taxResult"></div>
       <ul class="guide" id="taxGuide"></ul>
-      <p class="note">수식: 과세표준 = max(0, 양도차익 − 기본공제 250만원), 세금 = 과세표준 × 22%(양도세 20% + 지방세 2%).
+      <p class="note">수식: 달러 입력 시 양도차익(원) = 달러 금액 × 환율(기본 1,400원). 과세표준 = max(0, 양도차익 − 기본공제 250만원), 세금 = 과세표준 × 22%(양도세 20% + 지방세 2%).
+        실제 신고는 취득·양도 시점 환율을 따로 적용하므로 간이 환산입니다.
         <b>간이 계산이며 세무상담이 아닙니다.</b> 실제 신고 전 세무 전문가·국세청 안내를 확인하세요.</p>
       <div class="actions">
         <button type="button" class="btn" data-copy="tax">결과 복사</button>
@@ -158,6 +166,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
+<!-- 분석 스텁: 설정값이 비어 있으면 외부 요청 0건 (analytics.js 상단 주석 참조) -->
+<script src="analytics.js"></script>
 <script src="lang.js"></script>
 <script src="calc.js"></script>
 <script src="chart.js"></script>
