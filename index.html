@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>호들 계산기 — 레버리지 감쇠·본전·물타기·양도세</title>
+<meta name="description" content="BITU·MSTU·TQQQ 레버리지 감쇠, 본전 탈출, 물타기 평단, 해외주식 양도세 간이 계산기 허브">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="badges" aria-label="시세 배지 자리">
+      <span class="badge"><b>BTC</b> 시세 연동 예정</span>
+      <span class="badge"><b>TSLA</b> 시세 연동 예정</span>
+      <span class="badge"><b>MSTR</b> 시세 연동 예정</span>
+    </div>
+    <h1>🟠 호들 계산기</h1>
+    <p class="sub">레버리지 감쇠 · 본전 탈출 · 물타기 · 양도세 — 1링크 미니 계산기 허브</p>
+    <button type="button" class="btn ghost" id="shareLinkBtn">🔗 현재 입력값으로 공유 링크 복사</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="계산기 탭">
+    <button type="button" role="tab" data-tab="lev" class="tab active">레버리지 감쇠</button>
+    <button type="button" role="tab" data-tab="even" class="tab">본전 탈출</button>
+    <button type="button" role="tab" data-tab="avg" class="tab">물타기</button>
+    <button type="button" role="tab" data-tab="tax" class="tab">양도세 간이</button>
+  </nav>
+
+  <main>
+    <!-- 탭1 레버리지 감쇠 -->
+    <section class="panel active" id="panel-lev">
+      <div class="presets" id="levPresets">
+        <button type="button" data-preset="BITU" data-lev="2" data-vol="3">BITU 2x</button>
+        <button type="button" data-preset="MSTU" data-lev="2" data-vol="5">MSTU 2x</button>
+        <button type="button" data-preset="TQQQ" data-lev="3" data-vol="2.5">TQQQ 3x</button>
+      </div>
+      <label>투자금 (원)
+        <input type="number" id="levPrincipal" inputmode="numeric" min="0" step="100000" value="10000000">
+      </label>
+      <div class="row2">
+        <label>기간 (일)
+          <input type="number" id="levDays" inputmode="numeric" min="1" max="3650" step="1" value="60">
+        </label>
+        <label>일간 변동성 (%)
+          <input type="number" id="levVol" inputmode="decimal" min="0" max="50" step="0.1" value="3">
+        </label>
+      </div>
+      <div class="presets" id="scenarioPresets">
+        <button type="button" data-ret="0">횡보 0%</button>
+        <button type="button" data-ret="30">상승 +30%</button>
+        <button type="button" data-ret="-30">하락 -30%</button>
+      </div>
+      <label>기초자산 총수익률 (%)
+        <input type="number" id="levRet" inputmode="decimal" step="1" value="0">
+      </label>
+
+      <div class="cards" id="levCards"></div>
+      <canvas id="levChart" class="chart" height="220" aria-label="1x 2x 3x 잔액 그래프"></canvas>
+      <div class="legend">
+        <span><i style="background:#f7931a"></i>1x</span>
+        <span><i style="background:#4da3ff"></i>2x</span>
+        <span><i style="background:#ff5c8a"></i>3x</span>
+      </div>
+      <p class="summary" id="levSummary"></p>
+      <p class="note">수식: 일간수익률을 총수익률·변동성으로 구성(±σ 교대, 곱=1+총수익률로 보정)한 결정적 경로에
+        레버리지 일간 복리 <code>1+L×일간수익률</code> 적용. 감쇠손실 = 단순계산 <code>원금×(1+L×총수익률)</code> − 실제 복리 잔액.
+        실제 ETF는 수수료·추적오차가 있어 다를 수 있습니다.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-copy="lev">결과 복사</button>
+        <button type="button" class="btn ghost" data-card="lev">이미지 카드 저장</button>
+      </div>
+    </section>
+
+    <!-- 탭2 본전 탈출 -->
+    <section class="panel" id="panel-even">
+      <div class="presets" id="evenPresets">
+        <button type="button" data-loss="-10">-10%</button>
+        <button type="button" data-loss="-20">-20%</button>
+        <button type="button" data-loss="-30">-30%</button>
+        <button type="button" data-loss="-50">-50%</button>
+        <button type="button" data-loss="-70">-70%</button>
+        <button type="button" data-loss="-80">-80%</button>
+      </div>
+      <label>현재 손실률 (%)
+        <input type="number" id="evenLoss" inputmode="decimal" min="-99" max="0" step="1" value="-50">
+      </label>
+      <input type="range" id="evenRange" min="-80" max="-10" step="1" value="-50" aria-label="손실률 슬라이더">
+      <div class="big-result" id="evenResult"></div>
+      <p class="summary" id="evenEmpathy"></p>
+      <p class="note">수식: 필요 상승률 = 1 ÷ (1 + 손실률) − 1. -50%면 남은 돈이 절반이라 +100%가 필요합니다.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-copy="even">문구 복사</button>
+        <button type="button" class="btn ghost" data-card="even">이미지 카드 저장</button>
+      </div>
+    </section>
+
+    <!-- 탭3 물타기 -->
+    <section class="panel" id="panel-avg">
+      <div class="row2">
+        <label>기존 보유수량
+          <input type="number" id="avgQ1" inputmode="decimal" min="0" step="any" value="10">
+        </label>
+        <label>기존 평단 (원)
+          <input type="number" id="avgA1" inputmode="numeric" min="0" step="any" value="100000">
+        </label>
+      </div>
+      <div class="row2">
+        <label>추가 매수수량
+          <input type="number" id="avgQ2" inputmode="decimal" min="0" step="any" value="10">
+        </label>
+        <label>추가 매수가격 (원)
+          <input type="number" id="avgP2" inputmode="numeric" min="0" step="any" value="70000">
+        </label>
+      </div>
+      <label>현재가 (원)
+        <input type="number" id="avgCur" inputmode="numeric" min="0" step="any" value="80000">
+      </label>
+      <div class="big-result" id="avgResult"></div>
+      <p class="summary" id="avgSummary"></p>
+      <p class="note">수식: 새 평단 = (기존수량×평단 + 추가수량×매수가) ÷ 총수량. 수수료·세금은 제외했습니다.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-copy="avg">결과 복사</button>
+        <button type="button" class="btn ghost" data-card="avg">이미지 카드 저장</button>
+      </div>
+    </section>
+
+    <!-- 탭4 양도세 간이 -->
+    <section class="panel" id="panel-tax">
+      <label>해외주식 양도차익 (원, 1년 합산)
+        <input type="number" id="taxGain" inputmode="numeric" step="100000" value="10000000">
+      </label>
+      <div class="big-result" id="taxResult"></div>
+      <ul class="guide" id="taxGuide"></ul>
+      <p class="note">수식: 과세표준 = max(0, 양도차익 − 기본공제 250만원), 세금 = 과세표준 × 22%(양도세 20% + 지방세 2%).
+        <b>간이 계산이며 세무상담이 아닙니다.</b> 실제 신고 전 세무 전문가·국세청 안내를 확인하세요.</p>
+      <div class="actions">
+        <button type="button" class="btn" data-copy="tax">결과 복사</button>
+        <button type="button" class="btn ghost" data-card="tax">이미지 카드 저장</button>
+      </div>
+    </section>
+
+    <div class="ad-slot" aria-label="광고 슬롯 자리">광고 슬롯 (빈 자리)</div>
+
+    <a class="plaza-card" href="https://hodlplaza.com" target="_blank" rel="noopener">
+      <span class="plaza-emoji">🏛️</span>
+      <span><b>비트코인 광장 놀러 가기</b><br><small>hodlplaza.com — 호들러들이 모이는 3D 광장</small></span>
+      <span class="plaza-arrow">→</span>
+    </a>
+  </main>
+
+  <footer>
+    <p class="note center">간이 시뮬레이션입니다. 실제 상품 수익률·세금과 다를 수 있으며 투자·세무 상담이 아닙니다.</p>
+    <div class="ad-slot" aria-label="광고 슬롯 자리">광고 슬롯 (빈 자리)</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="lang.js"></script>
+<script src="calc.js"></script>
+<script src="chart.js"></script>
+<script src="share.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
