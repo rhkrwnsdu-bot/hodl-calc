@@ -488,3 +488,18 @@ html[lang="en"] footer .note.center { white-space: normal; font-size: 11px; line
 }
 #panel-feel.mode-simple .simple-inputs .money-helper { grid-column: 1; grid-row: 3; }
 #panel-feel.mode-simple .simple-inputs #feelRangeNote { grid-column: 2; grid-row: 3; }
+
+/* #263 입력 플레이스홀더 글꼴·크기·색 통일: 예: 1000만원 = 연·월 선택 */
+input[type="number"], input[type="text"], input[type="date"], input[type="month"] { font-family: inherit; }
+#panel-feel.mode-simple .simple-inputs input[type="number"]::placeholder,
+#panel-feel.mode-simple .simple-inputs .date-placeholder {
+  font-family: inherit; font-size: 16px; font-weight: 700;
+  color: var(--muted); opacity: 1; letter-spacing: -0.5px;
+}
+#panel-feel.mode-simple .simple-inputs input[type="date"],
+#panel-feel.mode-simple .simple-inputs input[type="month"] { font-size: 16px; font-weight: 700; }
+/* #264 부제 불렛 조금 띄우기 */
+.sub-dot { padding: 0 2px; }
+
+/* #265 전체 글꼴 통일: 버튼·입력·선택칸까지 본문 글꼴 상속 */
+button, input, select, textarea { font-family: inherit; }
