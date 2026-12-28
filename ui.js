@@ -269,7 +269,7 @@
   function setTab(tab) {
     if (!$('panel-' + tab)) tab = 'feel';
     state.tab = tab;
-    document.querySelectorAll('.tab[data-tab]').forEach(function (b) {
+    document.querySelectorAll('.tabs .tab').forEach(function (b) {
       b.classList.toggle('active', b.dataset.tab === tab || (b.id === 'moreTabBtn' && (tab === 'avg' || tab === 'tax')));
     });
     $('moreTabBtn').textContent = tab === 'avg' ? '물타기 ▾' : (tab === 'tax' ? '양도세 ▾' : '기타 ▾');
@@ -531,6 +531,13 @@
       existingQty: val('avgQ1'), existingAvg: man('avgA1'),
       addQty: val('avgQ2'), addPrice: man('avgP2'), currentPrice: man('avgCur')
     });
+    if (!(r.totalQty > 0 && man('avgCur') > 0 && r.totalCost > 0)) {
+      $('avgResult').innerHTML = '숫자를 넣어 주세요.';
+      $('answer-avg').innerHTML = '숫자를 넣어 주세요.';
+      $('avgSummary').textContent = '기존 보유·추가 매수·현재가를 넣으면 새 평단이 계산돼요.';
+      last.avg = { title: '물타기', lines: ['숫자를 넣어 주세요.'], text: '[레버리지 계산기] 물타기\n숫자를 넣어 주세요.' };
+      return;
+    }
     $('avgResult').innerHTML =
       '새 평단 <span class="big">' + won(r.newAvg) + '</span> ' +
       '<span class="' + cls(r.avgChangeRate) + '">(' + pct(r.avgChangeRate) + ')</span><br>' +
@@ -561,6 +568,12 @@
       ? '해외주식 양도차익 (달러 USD, 1년 합산)' : '해외주식 양도차익 (만 원, 1년 합산)';
   }
   function renderTax() {
+    if ($('taxGain').value === '') {
+      $('taxResult').innerHTML = '숫자를 넣어 주세요.';
+      $('answer-tax').innerHTML = '숫자를 넣어 주세요.';
+      last.tax = { title: '양도세', lines: ['숫자를 넣어 주세요.'], text: '[레버리지 계산기] 양도세\n숫자를 넣어 주세요.' };
+      return;
+    }
     var amountWon = state.taxCurrency === 'USD' ? val('taxGain') * val('taxRate') : man('taxGain');
     var r = Calc.capitalGainsTax({ gain: amountWon });
     var fxLine = state.taxCurrency === 'USD'
