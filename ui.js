@@ -241,19 +241,6 @@
     document.querySelectorAll('#feelTaxToggle button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.feelTax === state.feelTaxMode);
     });
-    $('moreTabBtn').addEventListener('click', function (e) {
-    e.stopPropagation();
-    var open = $('moreMenu').hidden;
-    $('moreMenu').hidden = !open;
-    $('moreTabBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-  document.querySelectorAll('[data-more-tab]').forEach(function (b) {
-    b.addEventListener('click', function () { setTab(b.dataset.moreTab); });
-  });
-  document.addEventListener('click', function (e) {
-    if (!$('moreMenu').hidden && !e.target.closest('.tab-more')) $('moreMenu').hidden = true;
-    if (!$('tickerResults').hidden && !e.target.closest('#tickerResults') && e.target !== $('feelTicker')) $('tickerResults').hidden = true;
-  });
   function renderTickerResults(q) {
     var box = $('tickerResults');
     q = (q || '').trim().toUpperCase();

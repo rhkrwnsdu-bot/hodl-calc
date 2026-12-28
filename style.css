@@ -133,7 +133,7 @@ input[type="range"] { width: 100%; margin: 16px 0 4px; accent-color: var(--accen
 }
 .plaza-card small { color: var(--muted); }
 .plaza-emoji { font-size: 30px; }
-.plaza-arrow { margin-left: auto; font-size: 22px; color: var(--accent); font-weight: 900; }
+.plaza-arrow { margin-left: 2px; font-size: 18px; color: var(--accent); font-weight: 900; }
 
 .toast {
   position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
@@ -310,7 +310,7 @@ details.how { margin-top: 12px; } details.how summary { font-size: 13px; color: 
 /* #238 헤더 정리·링크 복사·초기화·고정 표시 */
 .top { position: relative; padding-top: 38px; }
 .top h1 .brand-sub { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: 0; white-space: nowrap; }
-.top .link-copy { position: absolute; top: 2px; right: 0; width: auto; padding: 6px 10px; font-size: 12px; min-height: 32px; }
+.top .link-copy { position: absolute; top: 2px; right: 0; width: auto; padding: 3px 6px; font-size: 6px; min-height: 16px; }
 .input-prompt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .input-prompt-row .input-prompt { margin: 2px 0 4px; }
 .prompt-reset { padding: 5px 10px; font-size: 12px; min-height: 30px; flex: none; }
@@ -322,3 +322,7 @@ input[readonly] { opacity: .75; }
 #panel-feel.mode-simple .date-mode button { min-height: 24px; padding: 2px 6px; font-size: 11px; letter-spacing: -0.5px; border-radius: 999px; white-space: nowrap; }
 #panel-feel.mode-simple .simple-inputs .only-auto { padding-top: 42px; }
 #panel-feel.mode-simple.is-custom .simple-inputs .only-auto { padding-top: 0; }
+
+/* #242 면책 한 줄 */
+footer .note.center { white-space: nowrap; font-size: min(11px, 2.15vw); }
+footer .note.center .line { display: inline; }

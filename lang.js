@@ -12,11 +12,11 @@ window.HODL_LANG = {
     copyFail: '복사에 실패했습니다. 길게 눌러 직접 복사해 주세요.',
     linkCopied: '공유 링크가 복사됐습니다.',
     empathy: function (lossPct, needPct) {
-      if (lossPct <= 10) return '아직 가벼운 긁힘입니다. +' + needPct + '면 원금, 멘탈부터 지키세요.';
-      if (lossPct <= 30) return '이 구간이 제일 흔들립니다. 본전까지 +' + needPct + ', 계획 없이 물타지 마세요.';
-      if (lossPct <= 50) return '반토막의 무게, 압니다. +' + needPct + '는 숫자로 봐야 버팁니다.';
-      if (lossPct <= 70) return '여기까지 온 것만으로 대단합니다. 본전 +' + needPct + ', 무리한 레버리지는 금물입니다.';
-      return '숫자는 잔인하지만 거짓말은 안 합니다. +' + needPct + '의 길, 살아남는 게 먼저입니다.';
+      if (lossPct <= 10) return '아직 가벼운 긁힘입니다. ' + needPct + '면 원금, 멘탈부터 지키세요.';
+      if (lossPct <= 30) return '이 구간이 제일 흔들립니다. 본전까지 ' + needPct + ', 계획 없이 물타지 마세요.';
+      if (lossPct <= 50) return '반토막의 무게, 압니다. ' + needPct + '는 숫자로 봐야 버팁니다.';
+      if (lossPct <= 70) return '여기까지 온 것만으로 대단합니다. 본전 ' + needPct + ', 무리한 레버리지는 금물입니다.';
+      return '숫자는 잔인하지만 거짓말은 안 합니다. ' + needPct + '의 길, 살아남는 게 먼저입니다.';
     },
     taxGainKrw: '해외주식 양도차익 (만 원, 1년 합산)',
     taxGainUsd: '해외주식 양도차익 (달러 USD, 1년 합산)',
