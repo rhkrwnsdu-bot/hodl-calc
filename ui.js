@@ -232,10 +232,6 @@
     $('feelResults').hidden = !state.calculated;
   }
   function markPreset() {
-    document.querySelectorAll('#levPresets button').forEach(function (b) {
-      var p = b.dataset.feelPreset || b.dataset.preset;
-      b.classList.toggle('active', p === state.preset);
-    });
     var pair = PAIRS[state.preset];
     var panel = $('panel-feel');
     state.feelMode = 'simple';
@@ -298,10 +294,10 @@
       $('feelDate').min = o.start; $('feelDate').max = o.end;
       $('feelMonth').min = o.start.slice(0, 7); $('feelMonth').max = o.end.slice(0, 7);
       $('feelRangeNote').textContent = pair.etf.replace(/\.L$/, '') + ' 상장 ' + o.start + '부터 선택 가능 · ' + (pair.name || UNDER_NAME[pair.under] || pair.under) + ' · 배당 세후 합산 · 주간 종가';
-      $('levAutoNote').textContent = '실체감 종목·날짜 기준 실데이터가 자동 채워집니다 (' + pair.etf + ' · ' + state.buyDate + ' 매수 가정).';
+      $('levAutoNote').textContent = '진짜 수익? 탭 입력 기준 고정 표시입니다 (' + pair.etf.replace(/\.L$/, '') + ' · ' + state.buyDate + ' 매수 가정).';
     } else {
       $('feelRangeNote').textContent = '';
-      $('levAutoNote').textContent = '직접 모드: 기간·변동성·수익률을 수동으로 넣어 보세요.';
+      $('levAutoNote').textContent = '진짜 수익? 탭에서 종목·원가·날짜를 넣고 계산하면 여기에 표시됩니다.';
     }
     if (document.activeElement !== $('feelDate')) $('feelDate').value = state.buyDate;
     if (document.activeElement !== $('feelMonth')) $('feelMonth').value = state.buyDate ? state.buyDate.slice(0, 7) : '';
@@ -309,7 +305,7 @@
   function setTab(tab) {
     if (!$('panel-' + tab)) tab = 'feel';
     state.tab = tab;
-    document.querySelectorAll('.tab').forEach(function (b) {
+    document.querySelectorAll('.tab[data-tab]').forEach(function (b) {
       b.classList.toggle('active', b.dataset.tab === tab || (b.id === 'moreTabBtn' && (tab === 'avg' || tab === 'tax')));
     });
     $('moreTabBtn').textContent = tab === 'avg' ? '물타기 ▾' : (tab === 'tax' ? '양도세 ▾' : '기타 ▾');
@@ -440,7 +436,7 @@
       drawFeelChart(r);
       $('feelResult').innerHTML = '원가를 입력하면 배당 포함 실체감이 나옵니다.';
       $('feelBars').innerHTML = ''; $('feelSummary').textContent = '';
-      last.feel = { title: '실체감', lines: ['원가를 입력해 주세요.'], text: '[HODL (레버리지) 계산기] 실체감\n원가를 입력해 주세요.' };
+      last.feel = { title: '실체감', lines: ['원가를 입력해 주세요.'], text: '[레버리지 계산기] 실체감\n원가를 입력해 주세요.' };
       return;
     }
     if (r.hasUnderlying) {
@@ -500,7 +496,7 @@
         summary
       ]
     };
-    last.feel.text = '[HODL (레버리지) 계산기] ' + last.feel.title + '\n' + last.feel.lines.join('\n');
+    last.feel.text = '[레버리지 계산기] ' + last.feel.title + '\n' + last.feel.lines.join('\n');
   }
 
   /* ---------- 감쇠 ---------- */
@@ -535,7 +531,7 @@
         summary
       ]
     };
-    last.lev.text = '[HODL (레버리지) 계산기] ' + last.lev.title + '\n' + last.lev.lines.join('\n');
+    last.lev.text = '[레버리지 계산기] ' + last.lev.title + '\n' + last.lev.lines.join('\n');
   }
 
   /* ---------- 본전 / 물타기 / 양도세 ---------- */
@@ -544,24 +540,27 @@
     var r = Calc.breakEven(lossPct / 100);
     var need = pct(r.requiredGainRate, r.requiredGainRate >= 1 ? 0 : 1);
     $('evenRange').value = Math.min(-10, Math.max(-80, lossPct));
-    document.querySelectorAll('#evenPresets button').forEach(function (b) {
-      b.classList.toggle('active', Number(b.dataset.loss) === lossPct);
-    });
     $('answer-even').innerHTML = lossPct >= 0
       ? '배당까지 합치면 이미 본전 위예요. 🎉'
       : '본전까지 <span class="up">' + need + '</span> 더 올라야 해요.';
+    var pair = PAIRS[state.preset];
+    var lev = pair ? pair.lev : val('feelLev');
+    var underName = pair ? (UNDER_NAME[pair.under] || pair.name || pair.under) : '기초자산';
+    var underLine = (lossPct < 0 && lev > 0)
+      ? '<br>기초자산(' + underName + ')이 이론상 <b class="up">' + pct(r.requiredGainRate / lev, r.requiredGainRate / lev >= 1 ? 0 : 1) + '</b> 오르면 본전이에요. (' + lev + '배 기준)'
+      : '';
     $('evenResult').innerHTML =
       (lossPct >= 0 ? '배당 포함 진짜 손익이 플러스라 본전 회복이 필요 없어요.<br>' :
       '손실 <b>' + lossPct + '%</b> → 원금 회복까지<br>') +
       '<span class="big up">' + need + '</span><br>' +
-      '남은 돈은 원금의 ' + Math.round(r.remainingRate * 100) + '%입니다.';
+      '남은 돈은 원금의 ' + Math.round(r.remainingRate * 100) + '%입니다.' + underLine;
     var empathy = L.empathy(Math.abs(lossPct), need);
     $('evenEmpathy').textContent = empathy;
     last.even = {
       title: lossPct + '%에서 본전까지 ' + need,
-      lines: ['남은 돈은 원금의 ' + Math.round(r.remainingRate * 100) + '%', empathy]
+      lines: ['남은 돈은 원금의 ' + Math.round(r.remainingRate * 100) + '%', underLine.replace(/<[^>]+>/g, ''), empathy].filter(Boolean)
     };
-    last.even.text = '[HODL (레버리지) 계산기] ' + last.even.title + '\n' + empathy;
+    last.even.text = '[레버리지 계산기] ' + last.even.title + '\n' + empathy;
   }
   function renderAvg() {
     var r = Calc.averagingDown({
@@ -587,7 +586,7 @@
         summary
       ]
     };
-    last.avg.text = '[HODL (레버리지) 계산기] ' + last.avg.title + '\n' + last.avg.lines.join('\n');
+    last.avg.text = '[레버리지 계산기] ' + last.avg.title + '\n' + last.avg.lines.join('\n');
   }
   function usd(n) { return '$' + n.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
   function markTaxCurrency() {
@@ -618,7 +617,7 @@
         '간이 계산이며 세무상담이 아닙니다.'
       ]
     };
-    last.tax.text = '[HODL (레버리지) 계산기] ' + last.tax.title + '\n' + last.tax.lines.join('\n');
+    last.tax.text = '[레버리지 계산기] ' + last.tax.title + '\n' + last.tax.lines.join('\n');
   }
 
   function renderAll() {
@@ -629,7 +628,7 @@
   }
 
   /* ---------- 이벤트 ---------- */
-  document.querySelectorAll('.tab').forEach(function (b) {
+  document.querySelectorAll('.tab[data-tab]').forEach(function (b) {
     b.addEventListener('click', function () { setTab(b.dataset.tab); });
   });
   var calcTrackTimer = null;
@@ -709,9 +708,6 @@
       if (pair[0] === 'feelManualDiv') state.feelTaxMode = 'post';
       renderAll(); queueTrack('feel');
     });
-  });
-  document.querySelectorAll('#levPresets button').forEach(function (b) {
-    b.addEventListener('click', function () { selectPreset(b.dataset.preset); });
   });
   $('moreTabBtn').addEventListener('click', function (e) {
     e.stopPropagation();
@@ -798,12 +794,6 @@
     $('feelBuy').value = '';
     applyAuto(); renderAll();
   });
-  document.querySelectorAll('#scenarioPresets button').forEach(function (b) {
-    b.addEventListener('click', function () { state.linked.lev = false; $('levRet').value = b.dataset.ret; renderAll(); });
-  });
-  document.querySelectorAll('#evenPresets button').forEach(function (b) {
-    b.addEventListener('click', function () { state.linked.even = false; $('evenLoss').value = b.dataset.loss; renderAll(); });
-  });
   $('evenRange').addEventListener('input', function () { state.linked.even = false; $('evenLoss').value = $('evenRange').value; renderAll(); });
   document.querySelectorAll('#taxCurrencyToggle button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -834,13 +824,20 @@
       if (r) { window.HodlShare.downloadCard(r.title, r.lines); track('card_download', { tab: b.dataset.card }); }
     });
   });
-  $('shareLinkBtn').addEventListener('click', function () {
-    var params = { tab: state.tab, preset: state.preset, ccy: state.taxCurrency };
-    Object.keys(FIELDS).forEach(function (id) { params[FIELDS[id]] = $(id).value; });
-    window.HodlShare.copyText(window.HodlShare.buildShareUrl(params)).then(function (ok) {
+  $('linkCopyBtn').addEventListener('click', function () {
+    window.HodlShare.copyText('https://hodlplaza.com/calc/').then(function (ok) {
       toast(ok ? L.linkCopied : L.copyFail);
-      track('share_link_copy', { tab: state.tab, result: ok ? 'ok' : 'fail' });
+      track('link_copy', { tab: state.tab, result: ok ? 'ok' : 'fail' });
     });
+  });
+  $('feelGateResetBtn').addEventListener('click', function () {
+    state.preset = 'CUSTOM'; state.ticker = ''; state.buyDate = '';
+    state.calculated = false; state.dirty = false; state.manual = false; state.feelExample = false;
+    autoData = null;
+    ['feelTicker', 'feelBuy', 'feelDate', 'feelMonth', 'feelManualCur', 'feelManualUnder'].forEach(function (id) { $(id).value = ''; });
+    $('tickerResults').hidden = true;
+    renderAll();
+    $('feelTicker').focus();
   });
   var plazaCard = document.querySelector('.plaza-card');
   if (plazaCard) plazaCard.addEventListener('click', function () { track('plaza_click', { tab: state.tab }); });
@@ -855,10 +852,6 @@
 
   /* ---------- 초기화 ---------- */
   $('taxGuide').innerHTML = L.taxGuide.map(function (s) { return '<li>' + s + '</li>'; }).join('');
-  if (HIST) {
-    var etfEnd = PAIRS.TQQQ && HIST.symbols.TQQQ ? HIST.symbols.TQQQ.end : HIST.asOf;
-    $('dataBadge').innerHTML = '<b>실데이터</b> ' + etfEnd + ' 종가 · 주간 갱신';
-  }
   restore();
   markTaxCurrency();
   applyAuto();

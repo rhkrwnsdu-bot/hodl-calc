@@ -70,7 +70,7 @@ window.HodlShare = (function () {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f7931a';
     ctx.font = 'bold 44px system-ui, sans-serif';
-    ctx.fillText('HODL (레버리지) 계산기', 80, 130);
+    ctx.fillText('레버리지 계산기', 80, 130);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 64px system-ui, sans-serif';
     var y = 240;

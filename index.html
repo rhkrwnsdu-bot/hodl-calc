@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HODL (레버리지) 계산기 — 진짜 수익? 왜 녹았지? 본전까지?</title>
+<title>레버리지 계산기 — 진짜 수익? 왜 녹았지? 본전까지?</title>
 <meta name="description" content="원가와 매수 날짜만 넣으면 TQQQ·SOXL·TSLL 등 레버리지 68종 실데이터로 배당 포함 진짜 손익과 그래프를 보여주는 레버리지 계산기">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -11,12 +11,9 @@
 <div class="wrap">
 
   <header class="top">
-    <div class="badges" aria-label="데이터 기준">
-      <span class="badge" id="dataBadge"><b>실데이터</b> 내장 스냅샷</span>
-    </div>
-    <h1>HODL (레버리지) 계산기</h1>
+    <button type="button" class="btn ghost link-copy" id="linkCopyBtn">링크 복사</button>
+    <h1>레버리지 계산기 <small class="brand-sub">(호들 플라자)</small></h1>
     <p class="sub">종목·원가·날짜만 넣으면 다 계산돼요</p>
-    <button type="button" class="btn ghost" id="shareLinkBtn">🔗 현재 입력값으로 공유 링크 복사</button>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="계산기 탭">
@@ -35,7 +32,7 @@
   <main>
     <!-- 진짜 수익: 입력 3개 게이트, 상세 마크업은 숨김 -->
     <section class="panel active mode-simple" id="panel-feel">
-      <p class="input-prompt">아래 3가지만 넣으세요</p>
+      <div class="input-prompt-row"><p class="input-prompt">아래 3가지만 넣으세요</p><button type="button" class="btn ghost prompt-reset" id="feelGateResetBtn">초기화</button></div>
       <label class="only-simple req-field" id="fieldTicker">내 종목 <span class="check">✓</span>
         <input type="text" id="feelTicker" value="" placeholder="예: TQQQ (검색)" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="내 종목 티커 검색·직접 입력">
       </label>
@@ -132,35 +129,21 @@
     <!-- 감쇠 -->
     <section class="panel" id="panel-lev">
       <p class="big-answer" id="answer-lev"></p>
-      <button type="button" class="btn ghost link-reset" data-link-reset="lev" hidden>↩ 진짜 수익 기준값으로 되돌리기</button>
-      <div class="presets" id="levPresets">
-        <button type="button" data-preset="TQQQ">TQQQ</button>
-        <button type="button" data-preset="SOXL">SOXL</button>
-        <button type="button" data-preset="TSLL">TSLL</button>
-        <button type="button" data-preset="NVDL">NVDL</button>
-        <button type="button" data-preset="BITU">BITU</button>
-        <button type="button" data-preset="CUSTOM">직접</button>
-      </div>
       <p class="note" id="levAutoNote"></p>
       <label>투자금 (만 원)
-        <input type="number" id="levPrincipal" inputmode="numeric" min="0" step="any" value="1000">
+        <input type="number" id="levPrincipal" inputmode="numeric" min="0" step="any" value="1000" readonly>
         <span class="money-helper" data-helper-for="levPrincipal"></span>
       </label>
       <div class="row2">
         <label>기간 (일)
-          <input type="number" id="levDays" inputmode="numeric" min="1" max="3650" step="1" value="60">
+          <input type="number" id="levDays" inputmode="numeric" min="1" max="3650" step="1" value="60" readonly>
         </label>
         <label>일간 변동성 (%)
-          <input type="number" id="levVol" inputmode="decimal" min="0" max="50" step="0.1" value="3">
+          <input type="number" id="levVol" inputmode="decimal" min="0" max="50" step="0.1" value="3" readonly>
         </label>
       </div>
-      <div class="presets" id="scenarioPresets">
-        <button type="button" data-ret="0">횡보 0%</button>
-        <button type="button" data-ret="30">상승 +30%</button>
-        <button type="button" data-ret="-30">하락 -30%</button>
-      </div>
       <label>기초자산 총수익률 (%)
-        <input type="number" id="levRet" inputmode="decimal" step="any" value="0">
+        <input type="number" id="levRet" inputmode="decimal" step="any" value="0" readonly>
       </label>
       <div class="cards" id="levCards"></div>
       <canvas id="levChart" class="chart" height="220" aria-label="기초·2배·3배 잔액 그래프"></canvas>
@@ -170,7 +153,7 @@
         <span><i style="background:#ff5c8a"></i>3배</span>
       </div>
       <p class="summary" id="levSummary"></p>
-      <details class="how"><summary>계산 방법</summary><p class="note">진짜 수익에서 종목·날짜를 고르면 기간·실제 일간 변동성·기초자산 수익률이 자동 채워집니다. 수동 수정도 가능합니다. 녹은 돈 = 단순계산 − 실제 복리 잔액.</p></details>
+      <details class="how"><summary>계산 방법</summary><p class="note">진짜 수익에서 종목·날짜를 고르면 기간·실제 일간 변동성·기초자산 수익률이 자동 채워집니다. 값은 진짜 수익? 탭 입력 기준으로 고정 표시됩니다. 녹은 돈 = 단순계산 − 실제 복리 잔액.</p></details>
       <div class="actions">
         <button type="button" class="btn" data-copy="lev">결과 복사</button>
         <button type="button" class="btn ghost" data-card="lev">이미지 카드 저장</button>
@@ -181,14 +164,6 @@
     <section class="panel" id="panel-even">
       <p class="big-answer" id="answer-even"></p>
       <button type="button" class="btn ghost link-reset" data-link-reset="even" hidden>↩ 진짜 수익 기준값으로 되돌리기</button>
-      <div class="presets" id="evenPresets">
-        <button type="button" data-loss="-10">-10%</button>
-        <button type="button" data-loss="-20">-20%</button>
-        <button type="button" data-loss="-30">-30%</button>
-        <button type="button" data-loss="-50">-50%</button>
-        <button type="button" data-loss="-70">-70%</button>
-        <button type="button" data-loss="-80">-80%</button>
-      </div>
       <label>현재 손실률 (%)
         <input type="number" id="evenLoss" inputmode="decimal" min="-99" max="0" step="1" value="-50">
       </label>

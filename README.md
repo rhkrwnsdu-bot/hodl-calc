@@ -1,4 +1,4 @@
-# hodl-calc — HODL (레버리지) 계산기
+# hodl-calc — 레버리지 계산기 (호들 플라자)
 
 실체감 탭에서 종목·원가(만 원)·매수 날짜만 넣으면 내장 실데이터 스냅샷
 (`data/history.json`, 오프라인용 `data/history.js` 동일 내용)으로 배당(세후 15% 차감)

@@ -172,7 +172,6 @@ input[type="range"] { width: 100%; margin: 16px 0 4px; accent-color: var(--accen
   -webkit-user-select: text; user-select: text; }
 .feel-bubble:empty { display: none; }
 /* 단순 모드 한 화면(390x844): 상단 장식 숨김 + 압축 (미지원 브라우저는 기존처럼 스크롤) */
-body:has(#panel-feel.mode-simple.active) #shareLinkBtn { display: none; }
 #panel-feel.mode-simple .feel-mode button { min-height: 42px; }
 #panel-feel.mode-simple label { margin-top: 6px; }
 #panel-feel.mode-simple input[type="number"] { padding: 8px 12px; }
@@ -307,3 +306,12 @@ details.how { margin-top: 12px; } details.how summary { font-size: 13px; color: 
 #panel-feel.mode-simple .feel-chart { height: 132px; }
 #panel-feel.mode-simple .feel-simple-card { padding: 5px 14px; }
 #panel-feel.mode-simple .feel-bubble { padding: 7px 11px; margin-top: 8px; }
+
+/* #238 헤더 정리·링크 복사·초기화·고정 표시 */
+.top { position: relative; }
+.top h1 .brand-sub { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: 0; white-space: nowrap; }
+.link-copy { position: absolute; top: 2px; right: 0; padding: 6px 10px; font-size: 12px; min-height: 32px; }
+.input-prompt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.input-prompt-row .input-prompt { margin: 2px 0 4px; }
+.prompt-reset { padding: 5px 10px; font-size: 12px; min-height: 30px; flex: none; }
+input[readonly] { opacity: .75; }
