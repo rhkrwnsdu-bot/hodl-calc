@@ -14,7 +14,8 @@
     MSTU: { etf: 'MSTU', under: 'MSTR', lev: 2, since: '2024-09-01' }
   };
   var UNDER_NAME = { QQQ: 'QQQ', 'BTC-USD': 'BTC', MSTR: 'MSTR', '^SOX': '반도체지수', XLK: '기술주', '^GSPC': 'S&P500', TLT: '미국채', TSLA: '테슬라', NVDA: '엔비디아', COIN: '코인베이스' };
-  var TICKER_ALIAS = { TSL3: 'TSL3.L' };
+  var TICKER_ALIAS = {};
+  Object.keys(PAIRS).forEach(function (k) { if (/\.L$/.test(k)) TICKER_ALIAS[k.replace(/\.L$/, '')] = k; });
 
   var FIELDS = {
     levPrincipal: 'p', levDays: 'days', levVol: 'vol', levRet: 'ret',
@@ -23,9 +24,9 @@
   };
   var FEEL_FIELDS = ['feelBuy', 'feelCur', 'feelDiv', 'feelLev', 'feelYears', 'feelUnder'];
   var state = {
-    tab: 'feel', preset: 'TQQQ', highlight: 3, taxCurrency: 'KRW',
-    feelTaxMode: 'pre', feelExample: true, feelMode: 'simple',
-    dateMode: 'month', buyDate: '2024-01-02', manual: false, ticker: 'TQQQ',
+    tab: 'feel', preset: 'CUSTOM', highlight: 3, taxCurrency: 'KRW',
+    feelTaxMode: 'pre', feelExample: false, feelMode: 'simple', calculated: false, dirty: false,
+    dateMode: 'month', buyDate: '', manual: false, ticker: '',
     linked: { lev: true, even: true, avg: true, tax: true }
   };
   var last = {};
@@ -38,6 +39,7 @@
     var v = rate * 100;
     return (v > 0 ? '+' : '') + v.toFixed(digits == null ? 1 : digits) + '%';
   }
+  function signedWon(n) { return (n > 0 ? '+' : '') + won(n); }
   function cls(rate) { return rate > 0.00005 ? 'up' : (rate < -0.00005 ? 'down' : 'flat'); }
   // 원 금액 -> 만 원/억 표기
   function won(n) {
@@ -73,9 +75,19 @@
     var day = Math.round(Date.parse(o.start + 'T00:00:00Z') / 86400000);
     var close = o.first;
     var pts = [{ t: day, date: o.start, close: close }];
-    for (var i = 0; i < o.ret.length; i++) {
-      day += parseInt(o.gaps[i], 36);
-      close *= 1 + o.ret[i] / 100000;
+    var rets = o.ret;
+    if (typeof rets === 'string') { // varint 문자열 압축 해제
+      var LO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef', HI = 'ghijklmnopqrstuvwxyz0123456789-_';
+      rets = []; var acc = 0, shift = 0;
+      for (var j = 0; j < o.ret.length; j++) {
+        var ch = o.ret[j], li = LO.indexOf(ch);
+        if (li >= 0) { acc |= li << shift; shift += 5; }
+        else { acc |= HI.indexOf(ch) << shift; shift = 0; rets.push(acc % 2 === 0 ? acc / 2 : -(acc + 1) / 2); acc = 0; }
+      }
+    }
+    for (var i = 0; i < rets.length; i++) {
+      day += o.gaps ? parseInt(o.gaps[i], 36) : 7;
+      close *= 1 + rets[i] / 100000;
       pts.push({ t: day, date: new Date(day * 86400000).toISOString().slice(0, 10), close: close });
     }
     seriesCache[sym] = pts;
@@ -93,7 +105,7 @@
   function computeAuto() {
     autoData = null;
     var pair = PAIRS[state.preset];
-    if (!pair || !HIST) return null;
+    if (!pair || !HIST || !state.buyDate) return null;
     var etf = series(pair.etf), under = series(pair.under);
     if (!etf || !under) return null;
     var buyWon = man('feelBuy');
@@ -195,50 +207,114 @@
       }
     });
   }
+  function inputsValid() {
+    var tickerOk = !!($('feelTicker').value.trim());
+    var customOk = !!PAIRS[state.preset] || val('feelManualCur') > 0;
+    return tickerOk && customOk && val('feelBuy') > 0 && !!state.buyDate;
+  }
+  function markDirty() {
+    if (state.calculated) { state.calculated = false; state.dirty = true; }
+  }
+  function updateGate() {
+    var fields = [
+      ['fieldTicker', !!$('feelTicker').value.trim() && (!!PAIRS[state.preset] || val('feelManualCur') > 0)],
+      ['fieldBuy', val('feelBuy') > 0],
+      ['fieldDate', !!state.buyDate]
+    ];
+    fields.forEach(function (f) {
+      var el = $(f[0]);
+      el.classList.toggle('field-ok', f[1]);
+      el.classList.toggle('field-empty', !f[1]);
+    });
+    var btn = $('calcBtn');
+    btn.disabled = !inputsValid();
+    btn.textContent = state.dirty && !state.calculated ? '값이 바뀌었어요 — 다시 계산하기' : '계산기 돌려 보기';
+    $('feelResults').hidden = !state.calculated;
+  }
   function markPreset() {
     document.querySelectorAll('#levPresets button').forEach(function (b) {
       var p = b.dataset.feelPreset || b.dataset.preset;
       b.classList.toggle('active', p === state.preset);
     });
-    document.querySelectorAll('#popularChips button').forEach(function (b) {
-      b.classList.toggle('active', b.dataset.popular === state.preset);
-    });
     var pair = PAIRS[state.preset];
     var panel = $('panel-feel');
-    panel.classList.toggle('mode-simple', state.feelMode !== 'detail');
-    panel.classList.toggle('mode-detail', state.feelMode === 'detail');
+    state.feelMode = 'simple';
+    panel.classList.add('mode-simple');
+    panel.classList.remove('mode-detail');
     panel.classList.toggle('is-custom', !pair);
-    document.querySelectorAll('#feelModeToggle button').forEach(function (b) {
-      b.classList.toggle('active', b.dataset.feelMode === state.feelMode);
-    });
     document.querySelectorAll('#feelTaxToggle button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.feelTax === state.feelTaxMode);
     });
-    document.querySelectorAll('#dateModeToggle button').forEach(function (b) {
+    $('moreTabBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = $('moreMenu').hidden;
+    $('moreMenu').hidden = !open;
+    $('moreTabBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-more-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { setTab(b.dataset.moreTab); });
+  });
+  document.addEventListener('click', function (e) {
+    if (!$('moreMenu').hidden && !e.target.closest('.tab-more')) $('moreMenu').hidden = true;
+    if (!$('tickerResults').hidden && !e.target.closest('#tickerResults') && e.target !== $('feelTicker')) $('tickerResults').hidden = true;
+  });
+  function renderTickerResults(q) {
+    var box = $('tickerResults');
+    q = (q || '').trim().toUpperCase();
+    var all = Object.keys(PAIRS).map(function (k) { return PAIRS[k]; });
+    var matches = all.filter(function (p) {
+      var t = p.etf.replace(/\.L$/, '');
+      return !q || t.indexOf(q) === 0 || t.indexOf(q) >= 0 || (p.name && p.name.indexOf(q) >= 0) || p.group === q;
+    }).sort(function (a, b) {
+      var at = a.etf.replace(/\.L$/, ''), bt = b.etf.replace(/\.L$/, '');
+      return (at.indexOf(q) === 0 ? 0 : 1) - (bt.indexOf(q) === 0 ? 0 : 1) || at.localeCompare(bt);
+    }).slice(0, 12);
+    if (!matches.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.innerHTML = matches.map(function (p) {
+      return '<button type="button" class="ticker-item" data-ticker="' + p.etf + '"><b>' + p.etf.replace(/\.L$/, '') + '</b>' +
+        '<span>' + p.group + ' · ' + (p.name || p.under) + ' ' + p.lev + '배 · ' + (p.since || '').slice(0, 7) + '~</span></button>';
+    }).join('');
+    box.hidden = false;
+    box.querySelectorAll('.ticker-item').forEach(function (b) {
+      b.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        box.hidden = true;
+        selectPreset(b.dataset.ticker);
+      });
+    });
+  }
+  $('feelTicker').addEventListener('focus', function () { renderTickerResults($('feelTicker').value); });
+  document.querySelectorAll('#dateModeToggle button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.dateMode === state.dateMode);
     });
     $('feelDate').hidden = state.dateMode !== 'date';
     $('feelMonth').hidden = state.dateMode !== 'month';
-    $('feelExampleBadge').hidden = !state.feelExample;
-    if (document.activeElement !== $('feelTicker')) $('feelTicker').value = (state.ticker || state.preset).replace(/\.L$/, '');
+    $('feelExampleBadge').hidden = true;
+    updateGate();
+    if (document.activeElement !== $('feelTicker')) $('feelTicker').value = (state.ticker || '').replace(/\.L$/, '');
     if (!pair) syncManualFallback();
     if (pair && HIST && HIST.symbols[pair.etf]) {
       var o = HIST.symbols[pair.etf];
       $('feelDate').min = o.start; $('feelDate').max = o.end;
       $('feelMonth').min = o.start.slice(0, 7); $('feelMonth').max = o.end.slice(0, 7);
-      $('feelRangeNote').textContent = pair.etf.replace(/\.L$/, '') + ' 상장 ' + o.start + '부터 선택 가능 · ' + (UNDER_NAME[pair.under] || pair.under) + ' · 배당 세후 합산 · 주간 종가';
+      $('feelRangeNote').textContent = pair.etf.replace(/\.L$/, '') + ' 상장 ' + o.start + '부터 선택 가능 · ' + (pair.name || UNDER_NAME[pair.under] || pair.under) + ' · 배당 세후 합산 · 주간 종가';
       $('levAutoNote').textContent = '실체감 종목·날짜 기준 실데이터가 자동 채워집니다 (' + pair.etf + ' · ' + state.buyDate + ' 매수 가정).';
     } else {
       $('feelRangeNote').textContent = '';
       $('levAutoNote').textContent = '직접 모드: 기간·변동성·수익률을 수동으로 넣어 보세요.';
     }
     if (document.activeElement !== $('feelDate')) $('feelDate').value = state.buyDate;
-    if (document.activeElement !== $('feelMonth')) $('feelMonth').value = state.buyDate.slice(0, 7);
+    if (document.activeElement !== $('feelMonth')) $('feelMonth').value = state.buyDate ? state.buyDate.slice(0, 7) : '';
   }
   function setTab(tab) {
-    if (!document.querySelector('[data-tab="' + tab + '"]')) tab = 'feel';
+    if (!$('panel-' + tab)) tab = 'feel';
     state.tab = tab;
-    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.tab === tab || (b.id === 'moreTabBtn' && (tab === 'avg' || tab === 'tax')));
+    });
+    $('moreTabBtn').textContent = tab === 'avg' ? '물타기 ▾' : (tab === 'tax' ? '양도세 ▾' : '기타 ▾');
+    $('moreMenu').hidden = true;
+    $('moreTabBtn').setAttribute('aria-expanded', 'false');
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + tab); });
     if (tab === 'lev') renderLev();
     if (tab === 'feel') renderFeel();
@@ -257,18 +333,9 @@
       underlyingReturnPct: underRaw === '' ? null : Number(underRaw)
     });
   }
-  function badgeText() {
-    var name = state.preset === 'CUSTOM' ? (state.ticker || '직접 입력') : state.preset.replace(/\.L$/, '');
-    return (state.feelExample ? '예시 기준 · ' : '') + name.replace(/\.L$/, '') + ' · 원가 ' + won(man('feelBuy')) +
-      ' · ' + state.buyDate.slice(0, 7) + ' 매수 기준';
-  }
   function linkTabs() {
     var r = computeFeel();
-    var badge = badgeText();
-    ['feel', 'lev', 'even', 'avg', 'tax'].forEach(function (t) {
-      var el = $('badge-' + t);
-      if (el) el.textContent = badge + (t !== 'feel' && !state.linked[t] ? ' · 내가 고친 값' : '');
-    });
+    if (!state.calculated) return r; // 계산 버튼 전에는 다른 탭에 연동하지 않는다
     document.querySelectorAll('[data-link-reset]').forEach(function (b) {
       b.hidden = !!state.linked[b.dataset.linkReset];
     });
@@ -354,7 +421,7 @@
     legend.innerHTML =
       '<span><i style="background:#ff5c8a"></i>내 레버 실제(배당 합침)</span>' +
       '<span><i style="background:#4da3ff"></i>단순 배수 기대</span>' +
-      '<span><i style="background:#f7931a"></i>' + (UNDER_NAME[a.pair.under] || a.pair.under) + '</span>';
+      '<span><i style="background:#f7931a"></i>' + (a.pair.name || UNDER_NAME[a.pair.under] || a.pair.under) + '</span>';
   }
   function renderFeel() {
     markPreset();
@@ -390,15 +457,17 @@
       '<div class="feel-simple-card"><span class="k">화면 평가액</span><span class="v">' + won(r.currentAmount) + '</span></div>' +
       '<div class="feel-simple-card"><span class="k">배당 합친 내 돈</span><span class="v">' + won(realMoney) + '</span></div>' +
       '<div class="feel-simple-card hero">' +
-      '<span class="pair"><span class="k">이론상 손익</span><span class="v ' + (r.hasUnderlying ? cls(Math.max(-1, r.expectedRate)) : 'flat') + '">' + (r.hasUnderlying ? pct(Math.max(-1, r.expectedRate)) : '—') + '</span></span>' +
-      '<span class="pair"><span class="k">진짜 손익</span><span class="v ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span></span></div>';
+      '<span class="pair"><span class="k">이론상 손익</span><span class="v ' + (r.hasUnderlying ? cls(Math.max(-1, r.expectedRate)) : 'flat') + '">' + (r.hasUnderlying ? pct(Math.max(-1, r.expectedRate)) : '—') + '</span>' +
+      '<span class="amt ' + (r.hasUnderlying ? cls(Math.max(-1, r.expectedRate)) : 'flat') + '">' + (r.hasUnderlying ? signedWon(r.buyAmount * Math.max(-1, r.expectedRate)) : '') + '</span></span>' +
+      '<span class="pair"><span class="k">진짜 손익</span><span class="v ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span>' +
+      '<span class="amt ' + cls(r.totalRate) + '">' + signedWon(realMoney - r.buyAmount) + '</span></span></div>';
     $('feelBubble').innerHTML = autoData && PAIRS[state.preset]
       ? '<span class="line">' + autoData.buyE.date + ' 종가 매수 → ' + autoData.lastE.date + ' 종가</span>' +
         '<span class="line">누적 배당(세후) ' + won(r.dividendNet) + ' 합산</span>'
       : (r.dividendNet > 0
         ? '화면엔 ' + pct(r.priceRate) + '처럼 보이지만 배당 합치면 진짜론 ' + pct(r.totalRate) + '예요!'
         : '받은 배당이 없어서 화면 숫자가 곧 진짜 손익이에요.');
-    if (state.tab === 'feel' && state.feelMode === 'simple') drawFeelChart(r);
+    if (state.calculated && state.tab === 'feel') drawFeelChart(r);
     var cagrText = r.cagrRate == null ? '—' : pct(r.cagrRate);
     var evenText = r.breakEvenRate == null ? '—'
       : (r.breakEvenRate <= 0 ? '이미 배당 포함 본전 이상' : pct(r.breakEvenRate) + ' 더 올라야 본전');
@@ -582,13 +651,13 @@
     b.addEventListener('click', function () { state.linked[b.dataset.linkReset] = true; renderAll(); });
   });
   $('feelBuy').addEventListener('input', function () {
-    state.feelExample = false;
+    state.feelExample = false; markDirty();
     applyAuto();
     renderAll(); queueTrack('feel');
   });
   ['feelCur', 'feelDiv', 'feelLev', 'feelYears', 'feelUnder'].forEach(function (id) {
     $(id).addEventListener('input', function () {
-      state.feelExample = false;
+      state.feelExample = false; markDirty();
       state.manual = true; // 상세 수동 수정은 자동 채움이 덮지 않는다
       renderAll(); queueTrack('feel');
     });
@@ -600,6 +669,7 @@
     });
   }
   function selectPreset(p) {
+    markDirty();
     state.preset = p;
     if (PAIRS[p]) state.ticker = p;
     state.manual = false;
@@ -607,8 +677,8 @@
     if (PAIRS[p]) {
       state.highlight = PAIRS[p].lev;
       var o = HIST && HIST.symbols[p];
-      if (o && state.buyDate < o.start) state.buyDate = o.start;
-      if (o && state.buyDate > o.end) state.buyDate = o.end;
+      if (o && state.buyDate && state.buyDate < o.start) state.buyDate = o.start;
+      if (o && state.buyDate && state.buyDate > o.end) state.buyDate = o.end;
       applyAuto();
     } else {
       autoData = null;
@@ -617,10 +687,11 @@
     track('preset_select', { tab: state.tab, preset: p });
   }
   $('feelTicker').addEventListener('input', function () {
+    renderTickerResults($('feelTicker').value);
     var t = $('feelTicker').value.trim().toUpperCase();
     if (TICKER_ALIAS[t]) t = TICKER_ALIAS[t];
     state.ticker = t;
-    state.feelExample = false;
+    state.feelExample = false; markDirty();
     if (PAIRS[t]) { selectPreset(t); return; }
     state.preset = 'CUSTOM';
     state.manual = true;
@@ -632,7 +703,7 @@
   [['feelManualUnder', 'feelUnder'], ['feelManualLev', 'feelLev'],
    ['feelManualCur', 'feelCur'], ['feelManualDiv', 'feelDiv']].forEach(function (pair) {
     $(pair[0]).addEventListener('input', function () {
-      state.feelExample = false;
+      state.feelExample = false; markDirty();
       state.manual = true;
       $(pair[1]).value = $(pair[0]).value;
       if (pair[0] === 'feelManualDiv') state.feelTaxMode = 'post';
@@ -642,16 +713,45 @@
   document.querySelectorAll('#levPresets button').forEach(function (b) {
     b.addEventListener('click', function () { selectPreset(b.dataset.preset); });
   });
-  document.querySelectorAll('#popularChips button').forEach(function (b) {
-    b.addEventListener('click', function () { selectPreset(b.dataset.popular); });
+  $('moreTabBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = $('moreMenu').hidden;
+    $('moreMenu').hidden = !open;
+    $('moreTabBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
   });
-  document.querySelectorAll('#feelModeToggle button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      state.feelMode = b.dataset.feelMode === 'detail' ? 'detail' : 'simple';
-      renderAll();
-      track('feel_mode_toggle', { tab: 'feel', mode: state.feelMode });
+  document.querySelectorAll('[data-more-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { setTab(b.dataset.moreTab); });
+  });
+  document.addEventListener('click', function (e) {
+    if (!$('moreMenu').hidden && !e.target.closest('.tab-more')) $('moreMenu').hidden = true;
+    if (!$('tickerResults').hidden && !e.target.closest('#tickerResults') && e.target !== $('feelTicker')) $('tickerResults').hidden = true;
+  });
+  function renderTickerResults(q) {
+    var box = $('tickerResults');
+    q = (q || '').trim().toUpperCase();
+    var all = Object.keys(PAIRS).map(function (k) { return PAIRS[k]; });
+    var matches = all.filter(function (p) {
+      var t = p.etf.replace(/\.L$/, '');
+      return !q || t.indexOf(q) === 0 || t.indexOf(q) >= 0 || (p.name && p.name.indexOf(q) >= 0) || p.group === q;
+    }).sort(function (a, b) {
+      var at = a.etf.replace(/\.L$/, ''), bt = b.etf.replace(/\.L$/, '');
+      return (at.indexOf(q) === 0 ? 0 : 1) - (bt.indexOf(q) === 0 ? 0 : 1) || at.localeCompare(bt);
+    }).slice(0, 12);
+    if (!matches.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.innerHTML = matches.map(function (p) {
+      return '<button type="button" class="ticker-item" data-ticker="' + p.etf + '"><b>' + p.etf.replace(/\.L$/, '') + '</b>' +
+        '<span>' + p.group + ' · ' + (p.name || p.under) + ' ' + p.lev + '배 · ' + (p.since || '').slice(0, 7) + '~</span></button>';
+    }).join('');
+    box.hidden = false;
+    box.querySelectorAll('.ticker-item').forEach(function (b) {
+      b.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        box.hidden = true;
+        selectPreset(b.dataset.ticker);
+      });
     });
-  });
+  }
+  $('feelTicker').addEventListener('focus', function () { renderTickerResults($('feelTicker').value); });
   document.querySelectorAll('#dateModeToggle button').forEach(function (b) {
     b.addEventListener('click', function () {
       state.dateMode = b.dataset.dateMode;
@@ -664,7 +764,7 @@
     var o = pair && HIST && HIST.symbols[pair.etf];
     if (o && v < o.start) v = o.start; // 상장 전 날짜는 상장일로 제한 (가짜 데이터 없음)
     if (o && v > o.end) v = o.end;
-    state.buyDate = v;
+    state.buyDate = v; markDirty();
     state.manual = false;
     state.feelExample = false;
     applyAuto();
@@ -681,6 +781,11 @@
       state.manual = true;
       renderAll();
     });
+  });
+  $('calcBtn').addEventListener('click', function () {
+    if (!inputsValid()) return;
+    state.calculated = true; state.dirty = false;
+    applyAuto(); renderAll(); queueTrack('feel');
   });
   $('feelExampleBtn').addEventListener('click', function () {
     state.preset = 'TQQQ'; state.ticker = 'TQQQ'; state.manual = false; state.feelExample = true;

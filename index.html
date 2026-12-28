@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HODL (레버리지) 계산기 — 진짜 수익? 왜 녹았지? 본전까지?</title>
-<meta name="description" content="원가와 매수 날짜만 넣으면 TQQQ·SOXL·TSLL 등 인기 레버리지 12종 실데이터로 배당 포함 진짜 손익과 그래프를 보여주는 레버리지 계산기">
+<meta name="description" content="원가와 매수 날짜만 넣으면 TQQQ·SOXL·TSLL 등 레버리지 68종 실데이터로 배당 포함 진짜 손익과 그래프를 보여주는 레버리지 계산기">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,49 +23,28 @@
     <button type="button" role="tab" data-tab="feel" class="tab active">진짜 수익?</button>
     <button type="button" role="tab" data-tab="lev" class="tab">왜 녹았지?</button>
     <button type="button" role="tab" data-tab="even" class="tab">본전까지?</button>
-    <button type="button" role="tab" data-tab="avg" class="tab">물타기</button>
-    <button type="button" role="tab" data-tab="tax" class="tab">양도세</button>
+    <div class="tab-more">
+      <button type="button" class="tab" id="moreTabBtn" aria-haspopup="true" aria-expanded="false">기타 ▾</button>
+      <div class="more-menu" id="moreMenu" hidden>
+        <button type="button" data-more-tab="avg">물타기</button>
+        <button type="button" data-more-tab="tax">양도세</button>
+      </div>
+    </div>
   </nav>
 
   <main>
-    <!-- 실체감: 단순(기본, 입력 3개) / 상세 -->
+    <!-- 진짜 수익: 입력 3개 게이트, 상세 마크업은 숨김 -->
     <section class="panel active mode-simple" id="panel-feel">
-      <p class="link-badge" id="badge-feel"></p>
-      <div class="presets feel-mode" id="feelModeToggle" role="group" aria-label="단순 상세 전환">
-        <button type="button" data-feel-mode="simple" class="active">단순</button>
-        <button type="button" data-feel-mode="detail">상세</button>
-      </div>
-      <p class="feel-killer only-simple" id="feelKiller"></p>
-
-      <div class="presets only-simple" id="popularChips" role="group" aria-label="인기 종목">
-        <button type="button" data-popular="TQQQ">TQQQ</button>
-        <button type="button" data-popular="SOXL">SOXL</button>
-        <button type="button" data-popular="TSLL">TSLL</button>
-        <button type="button" data-popular="NVDL">NVDL</button>
-        <button type="button" data-popular="BITU">BITU</button>
-      </div>
-      <label class="only-simple">종목 (검색·직접 입력)
-        <input type="text" id="feelTicker" value="TQQQ" list="feelTickerList" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 티커 직접 입력">
-        <datalist id="feelTickerList">
-          <option value="TQQQ" label="지수 · QQQ 3배"></option>
-          <option value="QLD" label="지수 · QQQ 2배"></option>
-          <option value="SOXL" label="지수 · 반도체 3배"></option>
-          <option value="TECL" label="지수 · 기술주 3배"></option>
-          <option value="UPRO" label="지수 · S&amp;P500 3배"></option>
-          <option value="TMF" label="지수 · 미국채 3배"></option>
-          <option value="BITU" label="지수 · 비트코인 2배"></option>
-          <option value="TSLL" label="단일 · 테슬라 2배"></option>
-          <option value="NVDL" label="단일 · 엔비디아 2배"></option>
-          <option value="CONL" label="단일 · 코인베이스 2배"></option>
-          <option value="MSTU" label="단일 · MSTR 2배"></option>
-          <option value="TSL3" label="영국장 · 테슬라 3배"></option>
-        </datalist>
+      <p class="input-prompt">아래 3가지만 넣으세요</p>
+      <label class="only-simple req-field" id="fieldTicker">내 종목 <span class="check">✓</span>
+        <input type="text" id="feelTicker" value="" placeholder="예: TQQQ (검색)" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="내 종목 티커 검색·직접 입력">
       </label>
-      <p class="example-badge" id="feelExampleBadge" hidden>예시 값입니다 — 내 원가·날짜로 바꿔 보세요.</p>
+      <div class="ticker-results" id="tickerResults" hidden></div>
+      <p class="example-badge" id="feelExampleBadge" hidden></p>
 
       <div class="simple-inputs">
-      <label>원가 (만 원)
-        <input type="number" id="feelBuy" inputmode="numeric" min="0" step="any" value="1000">
+      <label class="req-field" id="fieldBuy">내 원가 (만 원) <span class="check">✓</span>
+        <input type="number" id="feelBuy" inputmode="numeric" min="0" step="any" value="" placeholder="예: 1000">
         <span class="money-helper" data-helper-for="feelBuy"></span>
       </label>
 
@@ -74,9 +53,9 @@
           <button type="button" data-date-mode="month" class="active">연·월로</button>
           <button type="button" data-date-mode="date">날짜로</button>
         </div>
-        <label id="buyDateLabel">매수 날짜
-          <input type="date" id="feelDate" value="2024-01-02">
-          <input type="month" id="feelMonth" value="2024-01" hidden>
+        <label class="req-field" id="fieldDate">내 매수 날짜 <span class="check">✓</span>
+          <input type="date" id="feelDate" value="">
+          <input type="month" id="feelMonth" value="" hidden>
         </label>
         <p class="note" id="feelRangeNote"></p>
       </div>
@@ -129,7 +108,9 @@
         </div>
       </div>
 
-      <div class="only-simple">
+      <button type="button" class="btn calc-btn" id="calcBtn" disabled>계산기 돌려 보기</button>
+      <div class="only-simple" id="feelResults" hidden>
+        <p class="feel-killer" id="feelKiller"></p>
         <div class="feel-simple-cards" id="feelSimpleResult"></div>
         <canvas id="feelChart" class="chart feel-chart" height="200" aria-label="매수일부터 최신일까지 실제 3선 비교 그래프"></canvas>
         <div class="legend" id="feelLegend"></div>
@@ -150,7 +131,6 @@
 
     <!-- 감쇠 -->
     <section class="panel" id="panel-lev">
-      <p class="link-badge" id="badge-lev"></p>
       <p class="big-answer" id="answer-lev"></p>
       <button type="button" class="btn ghost link-reset" data-link-reset="lev" hidden>↩ 진짜 수익 기준값으로 되돌리기</button>
       <div class="presets" id="levPresets">
@@ -199,7 +179,6 @@
 
     <!-- 본전 -->
     <section class="panel" id="panel-even">
-      <p class="link-badge" id="badge-even"></p>
       <p class="big-answer" id="answer-even"></p>
       <button type="button" class="btn ghost link-reset" data-link-reset="even" hidden>↩ 진짜 수익 기준값으로 되돌리기</button>
       <div class="presets" id="evenPresets">
@@ -225,7 +204,6 @@
 
     <!-- 물타기 -->
     <section class="panel" id="panel-avg">
-      <p class="link-badge" id="badge-avg"></p>
       <p class="big-answer" id="answer-avg"></p>
       <button type="button" class="btn ghost link-reset" data-link-reset="avg" hidden>↩ 진짜 수익 기준값으로 되돌리기</button>
       <div class="row2">
@@ -261,7 +239,6 @@
 
     <!-- 양도세 -->
     <section class="panel" id="panel-tax">
-      <p class="link-badge" id="badge-tax"></p>
       <p class="big-answer" id="answer-tax"></p>
       <button type="button" class="btn ghost link-reset" data-link-reset="tax" hidden>↩ 진짜 수익 기준값으로 되돌리기</button>
       <div class="presets tax-currency" id="taxCurrencyToggle" role="group" aria-label="양도차익 통화 선택">

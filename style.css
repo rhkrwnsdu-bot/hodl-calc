@@ -172,11 +172,7 @@ input[type="range"] { width: 100%; margin: 16px 0 4px; accent-color: var(--accen
   -webkit-user-select: text; user-select: text; }
 .feel-bubble:empty { display: none; }
 /* 단순 모드 한 화면(390x844): 상단 장식 숨김 + 압축 (미지원 브라우저는 기존처럼 스크롤) */
-body:has(#panel-feel.mode-simple.active) .badges,
-body:has(#panel-feel.mode-simple.active) .sub,
 body:has(#panel-feel.mode-simple.active) #shareLinkBtn { display: none; }
-body:has(#panel-feel.mode-simple.active) .top { padding-bottom: 2px; }
-body:has(#panel-feel.mode-simple.active) .top h1 { margin: 2px 0; font-size: 24px; }
 #panel-feel.mode-simple .feel-mode button { min-height: 42px; }
 #panel-feel.mode-simple label { margin-top: 6px; }
 #panel-feel.mode-simple input[type="number"] { padding: 8px 12px; }
@@ -260,3 +256,54 @@ details.how { margin-top: 12px; } details.how summary { font-size: 13px; color: 
 .line { display: block; }
 .feel-bubble .line { white-space: nowrap; }
 @media (max-width: 359px) { .feel-bubble .line { white-space: normal; } }
+
+/* #235 UI 대정리: 기타 탭·종목 검색·금액 병기 */
+.tabs { grid-template-columns: repeat(4, 1fr); }
+.tab-more { position: relative; display: grid; }
+.tab-more .tab { width: 100%; }
+.more-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 128px;
+  background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 6px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.45);
+}
+.more-menu[hidden] { display: none; }
+.more-menu button {
+  display: block; width: 100%; appearance: none; border: 0; background: transparent;
+  color: var(--text); font-size: 15px; font-weight: 800; text-align: left;
+  padding: 12px 12px; border-radius: 8px; cursor: pointer; min-height: 46px;
+}
+.more-menu button:active { background: var(--card); }
+.ticker-results {
+  margin-top: 6px; background: var(--card2); border: 1px solid var(--line);
+  border-radius: 12px; overflow: hidden; max-height: 312px; overflow-y: auto;
+}
+.ticker-results[hidden] { display: none; }
+.ticker-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
+  appearance: none; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+  color: var(--text); padding: 11px 13px; cursor: pointer; min-height: 46px; text-align: left;
+}
+.ticker-item:last-child { border-bottom: 0; }
+.ticker-item b { font-size: 16px; letter-spacing: .2px; }
+.ticker-item span { font-size: 12px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.feel-simple-card.hero .amt { font-size: 14px; font-weight: 800; white-space: nowrap; }
+#panel-feel.mode-simple .feel-simple-card.hero .v { font-size: 24px; }
+
+/* #236 헤더 통일 + #237 입력 게이트 */
+.top { padding: 6px 0 10px; }
+.top h1 { font-size: 30px; }
+.input-prompt { margin: 2px 0 4px; font-size: 17px; font-weight: 900; }
+.req-field { font-size: 15px; font-weight: 800; color: var(--text); }
+.req-field .check { display: none; color: var(--good); font-weight: 900; }
+.req-field.field-ok { color: var(--good); }
+.req-field.field-ok .check { display: inline; }
+.req-field.field-ok input { border-color: var(--good); }
+.req-field.field-empty { color: var(--bad); }
+.req-field.field-empty input { border-color: var(--bad); }
+.calc-btn { width: 100%; margin-top: 14px; min-height: 54px; font-size: 17px; }
+.calc-btn:disabled { background: var(--card2); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
+#feelResults[hidden] { display: none; }
+#feelResults .feel-killer { margin-top: 12px; }
+#panel-feel.mode-simple .feel-chart { height: 132px; }
+#panel-feel.mode-simple .feel-simple-card { padding: 5px 14px; }
+#panel-feel.mode-simple .feel-bubble { padding: 7px 11px; margin-top: 8px; }
