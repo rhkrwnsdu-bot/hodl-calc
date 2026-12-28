@@ -392,8 +392,9 @@
       '<div class="feel-simple-card hero">' +
       '<span class="pair"><span class="k">이론상 손익</span><span class="v ' + (r.hasUnderlying ? cls(Math.max(-1, r.expectedRate)) : 'flat') + '">' + (r.hasUnderlying ? pct(Math.max(-1, r.expectedRate)) : '—') + '</span></span>' +
       '<span class="pair"><span class="k">진짜 손익</span><span class="v ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span></span></div>';
-    $('feelBubble').textContent = autoData && PAIRS[state.preset]
-      ? autoData.buyE.date + ' 종가 매수 → ' + autoData.lastE.date + ' 종가 · 누적 배당(세후) ' + won(r.dividendNet) + ' 합산'
+    $('feelBubble').innerHTML = autoData && PAIRS[state.preset]
+      ? '<span class="line">' + autoData.buyE.date + ' 종가 매수 → ' + autoData.lastE.date + ' 종가</span>' +
+        '<span class="line">누적 배당(세후) ' + won(r.dividendNet) + ' 합산</span>'
       : (r.dividendNet > 0
         ? '화면엔 ' + pct(r.priceRate) + '처럼 보이지만 배당 합치면 진짜론 ' + pct(r.totalRate) + '예요!'
         : '받은 배당이 없어서 화면 숫자가 곧 진짜 손익이에요.');
