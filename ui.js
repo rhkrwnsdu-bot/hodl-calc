@@ -13,7 +13,8 @@
     BITU: { etf: 'BITU', under: 'BTC-USD', lev: 2, since: '2024-04-01' },
     MSTU: { etf: 'MSTU', under: 'MSTR', lev: 2, since: '2024-09-01' }
   };
-  var UNDER_NAME = { QQQ: 'QQQ', 'BTC-USD': 'BTC', MSTR: 'MSTR' };
+  var UNDER_NAME = { QQQ: 'QQQ', 'BTC-USD': 'BTC', MSTR: 'MSTR', '^SOX': '반도체지수', XLK: '기술주', '^GSPC': 'S&P500', TLT: '미국채', TSLA: '테슬라', NVDA: '엔비디아', COIN: '코인베이스' };
+  var TICKER_ALIAS = { TSL3: 'TSL3.L' };
 
   var FIELDS = {
     levPrincipal: 'p', levDays: 'days', levVol: 'vol', levRet: 'ret',
@@ -108,7 +109,7 @@
     var divPerShare = divs.reduce(function (a, d) { return a + d[1]; }, 0);
     // 기초자산 실제 일간 변동성 (표준편차)
     var rets = [];
-    for (var i = bui + 1; i <= lui; i++) rets.push(under[i].close / under[i - 1].close - 1);
+    for (var i = bui + 1; i <= lui; i++) rets.push((under[i].close / under[i - 1].close - 1) / Math.sqrt(Math.max(1, under[i].t - under[i - 1].t)));
     var mean = rets.length ? rets.reduce(function (a, b) { return a + b; }, 0) / rets.length : 0;
     var vol = rets.length > 1
       ? Math.sqrt(rets.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / (rets.length - 1))
@@ -199,6 +200,9 @@
       var p = b.dataset.feelPreset || b.dataset.preset;
       b.classList.toggle('active', p === state.preset);
     });
+    document.querySelectorAll('#popularChips button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.popular === state.preset);
+    });
     var pair = PAIRS[state.preset];
     var panel = $('panel-feel');
     panel.classList.toggle('mode-simple', state.feelMode !== 'detail');
@@ -216,13 +220,13 @@
     $('feelDate').hidden = state.dateMode !== 'date';
     $('feelMonth').hidden = state.dateMode !== 'month';
     $('feelExampleBadge').hidden = !state.feelExample;
-    if (document.activeElement !== $('feelTicker')) $('feelTicker').value = state.ticker || state.preset;
+    if (document.activeElement !== $('feelTicker')) $('feelTicker').value = (state.ticker || state.preset).replace(/\.L$/, '');
     if (!pair) syncManualFallback();
     if (pair && HIST && HIST.symbols[pair.etf]) {
       var o = HIST.symbols[pair.etf];
       $('feelDate').min = o.start; $('feelDate').max = o.end;
       $('feelMonth').min = o.start.slice(0, 7); $('feelMonth').max = o.end.slice(0, 7);
-      $('feelRangeNote').textContent = o.start + '~' + o.end + ' · ' + (UNDER_NAME[pair.under] || pair.under) + ' · 배당 세후 합산';
+      $('feelRangeNote').textContent = pair.etf.replace(/\.L$/, '') + ' 상장 ' + o.start + '부터 선택 가능 · ' + (UNDER_NAME[pair.under] || pair.under) + ' · 배당 세후 합산 · 주간 종가';
       $('levAutoNote').textContent = '실체감 종목·날짜 기준 실데이터가 자동 채워집니다 (' + pair.etf + ' · ' + state.buyDate + ' 매수 가정).';
     } else {
       $('feelRangeNote').textContent = '';
@@ -254,8 +258,8 @@
     });
   }
   function badgeText() {
-    var name = state.preset === 'CUSTOM' ? (state.ticker || '직접 입력') : state.preset;
-    return (state.feelExample ? '예시 기준 · ' : '') + name + ' · 원가 ' + won(man('feelBuy')) +
+    var name = state.preset === 'CUSTOM' ? (state.ticker || '직접 입력') : state.preset.replace(/\.L$/, '');
+    return (state.feelExample ? '예시 기준 · ' : '') + name.replace(/\.L$/, '') + ' · 원가 ' + won(man('feelBuy')) +
       ' · ' + state.buyDate.slice(0, 7) + ' 매수 기준';
   }
   function linkTabs() {
@@ -361,7 +365,7 @@
       leverage: val('feelLev'),
       underlyingReturnPct: underRaw === '' ? null : Number(underRaw)
     });
-    var name = state.preset === 'CUSTOM' ? (state.ticker || '직접 입력') : state.preset;
+    var name = state.preset === 'CUSTOM' ? (state.ticker || '직접 입력') : state.preset.replace(/\.L$/, '');
     if (!r.valid) {
       $('feelKiller').textContent = '';
       $('feelSimpleResult').innerHTML = '<div class="feel-simple-card"><span class="k">원가를 입력해 주세요</span></div>';
@@ -613,6 +617,7 @@
   }
   $('feelTicker').addEventListener('input', function () {
     var t = $('feelTicker').value.trim().toUpperCase();
+    if (TICKER_ALIAS[t]) t = TICKER_ALIAS[t];
     state.ticker = t;
     state.feelExample = false;
     if (PAIRS[t]) { selectPreset(t); return; }
@@ -636,6 +641,9 @@
   document.querySelectorAll('#levPresets button').forEach(function (b) {
     b.addEventListener('click', function () { selectPreset(b.dataset.preset); });
   });
+  document.querySelectorAll('#popularChips button').forEach(function (b) {
+    b.addEventListener('click', function () { selectPreset(b.dataset.popular); });
+  });
   document.querySelectorAll('#feelModeToggle button').forEach(function (b) {
     b.addEventListener('click', function () {
       state.feelMode = b.dataset.feelMode === 'detail' ? 'detail' : 'simple';
@@ -651,6 +659,10 @@
   });
   function onDateChange(v) {
     if (!v) return;
+    var pair = PAIRS[state.preset];
+    var o = pair && HIST && HIST.symbols[pair.etf];
+    if (o && v < o.start) v = o.start; // 상장 전 날짜는 상장일로 제한 (가짜 데이터 없음)
+    if (o && v > o.end) v = o.end;
     state.buyDate = v;
     state.manual = false;
     state.feelExample = false;

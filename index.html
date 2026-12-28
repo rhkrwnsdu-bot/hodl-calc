@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>호들 계산기 — 진짜 수익? 왜 녹았지? 본전까지?</title>
-<meta name="description" content="원가와 매수 날짜만 넣으면 TQQQ·BITU·MSTU 실데이터로 배당 포함 진짜 손익과 그래프를 보여주는 레버리지 계산기">
+<meta name="description" content="원가와 매수 날짜만 넣으면 TQQQ·SOXL·TSLL 등 인기 레버리지 12종 실데이터로 배당 포함 진짜 손익과 그래프를 보여주는 레버리지 계산기">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -37,12 +37,28 @@
       </div>
       <p class="feel-killer only-simple" id="feelKiller"></p>
 
-      <label class="only-simple">종목 (직접 입력)
+      <div class="presets only-simple" id="popularChips" role="group" aria-label="인기 종목">
+        <button type="button" data-popular="TQQQ">TQQQ</button>
+        <button type="button" data-popular="SOXL">SOXL</button>
+        <button type="button" data-popular="TSLL">TSLL</button>
+        <button type="button" data-popular="NVDL">NVDL</button>
+        <button type="button" data-popular="BITU">BITU</button>
+      </div>
+      <label class="only-simple">종목 (검색·직접 입력)
         <input type="text" id="feelTicker" value="TQQQ" list="feelTickerList" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 티커 직접 입력">
         <datalist id="feelTickerList">
-          <option value="TQQQ"></option>
-          <option value="BITU"></option>
-          <option value="MSTU"></option>
+          <option value="TQQQ" label="지수 · QQQ 3배"></option>
+          <option value="QLD" label="지수 · QQQ 2배"></option>
+          <option value="SOXL" label="지수 · 반도체 3배"></option>
+          <option value="TECL" label="지수 · 기술주 3배"></option>
+          <option value="UPRO" label="지수 · S&amp;P500 3배"></option>
+          <option value="TMF" label="지수 · 미국채 3배"></option>
+          <option value="BITU" label="지수 · 비트코인 2배"></option>
+          <option value="TSLL" label="단일 · 테슬라 2배"></option>
+          <option value="NVDL" label="단일 · 엔비디아 2배"></option>
+          <option value="CONL" label="단일 · 코인베이스 2배"></option>
+          <option value="MSTU" label="단일 · MSTR 2배"></option>
+          <option value="TSL3" label="영국장 · 테슬라 3배"></option>
         </datalist>
       </label>
       <p class="example-badge" id="feelExampleBadge" hidden>예시 값입니다 — 내 원가·날짜로 바꿔 보세요.</p>
@@ -139,8 +155,10 @@
       <button type="button" class="btn ghost link-reset" data-link-reset="lev" hidden>↩ 진짜 수익 기준값으로 되돌리기</button>
       <div class="presets" id="levPresets">
         <button type="button" data-preset="TQQQ">TQQQ</button>
+        <button type="button" data-preset="SOXL">SOXL</button>
+        <button type="button" data-preset="TSLL">TSLL</button>
+        <button type="button" data-preset="NVDL">NVDL</button>
         <button type="button" data-preset="BITU">BITU</button>
-        <button type="button" data-preset="MSTU">MSTU</button>
         <button type="button" data-preset="CUSTOM">직접</button>
       </div>
       <p class="note" id="levAutoNote"></p>

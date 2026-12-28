@@ -1,22 +1,34 @@
 // Yahoo Finance 공개 시세·배당 이력을 초경량 스냅샷으로 내장한다.
 // 실행: node scripts/update-history.mjs  (주간 GitHub Actions가 자동 실행)
 // 출력: data/history.json + data/history.js (오프라인 미니앱용 script 내장본, 내용 동일)
-// 형식: 종목별 일간 종가를 첫 종가 + 일간수익률(1e-5 단위 정수) + 날짜 간격 문자열로 압축.
+// 형식: 종목별 주간 종가를 첫 종가 + 주간수익률(1e-5 단위 정수) + 날짜 간격 문자열로 압축.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// 인기 12쌍 (인버스 제외). 기초자산은 2000-01-01부터, 상품은 실제 상장일부터만 (상장 전 가짜 데이터 없음).
+// 주간 종가 스냅샷으로 용량을 ~300KB 이하로 유지한다.
 const PAIRS = [
-  { etf: 'TQQQ', under: 'QQQ', lev: 3, since: '2020-01-01' },
-  { etf: 'BITU', under: 'BTC-USD', lev: 2, since: '2024-04-01' },
-  { etf: 'MSTU', under: 'MSTR', lev: 2, since: '2024-09-01' },
+  { etf: 'TQQQ', under: 'QQQ', lev: 3, group: '지수' },
+  { etf: 'QLD', under: 'QQQ', lev: 2, group: '지수' },
+  { etf: 'SOXL', under: '^SOX', lev: 3, group: '지수' },
+  { etf: 'TECL', under: 'XLK', lev: 3, group: '지수' },
+  { etf: 'UPRO', under: '^GSPC', lev: 3, group: '지수' },
+  { etf: 'TMF', under: 'TLT', lev: 3, group: '지수' },
+  { etf: 'BITU', under: 'BTC-USD', lev: 2, group: '지수' },
+  { etf: 'TSLL', under: 'TSLA', lev: 2, group: '단일' },
+  { etf: 'NVDL', under: 'NVDA', lev: 2, group: '단일' },
+  { etf: 'CONL', under: 'COIN', lev: 2, group: '단일' },
+  { etf: 'MSTU', under: 'MSTR', lev: 2, group: '단일' },
+  { etf: 'TSL3.L', under: 'TSLA', lev: 3, group: '영국장' },
 ];
+const SINCE = '2000-01-01';
 
 async function fetchChart(symbol, since) {
   const p1 = Math.floor(Date.parse(since + 'T00:00:00Z') / 1000);
   const p2 = Math.floor(Date.now() / 1000) + 86400;
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?period1=${p1}&period2=${p2}&interval=1d&events=div,splits`;
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?period1=${p1}&period2=${p2}&interval=1wk&events=div,splits`;
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' } });
   if (!res.ok) throw new Error(`${symbol} HTTP ${res.status}`);
   const json = await res.json();
@@ -74,7 +86,7 @@ let asOf = '';
 for (const pair of PAIRS) {
   for (const sym of [pair.etf, pair.under]) {
     if (symbols[sym]) continue;
-    const { points, divs } = await fetchChart(sym, pair.since);
+    const { points, divs } = await fetchChart(sym, SINCE);
     symbols[sym] = pack(points);
     if (divs.length) symbols[sym].div = divs;
     if (symbols[sym].end > asOf) asOf = symbols[sym].end;
@@ -85,7 +97,7 @@ for (const pair of PAIRS) {
 const data = {
   asOf,
   source: 'Yahoo Finance 공개 시세·배당 이력 주간 스냅샷 (분할 조정 종가)',
-  pairs: PAIRS.map((p) => ({ etf: p.etf, under: p.under, lev: p.lev, since: p.since })),
+  pairs: PAIRS.map((p) => ({ etf: p.etf, under: p.under, lev: p.lev, group: p.group, since: symbols[p.etf].start })),
   symbols,
 };
 mkdirSync(join(root, 'data'), { recursive: true });
