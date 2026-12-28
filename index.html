@@ -151,16 +151,20 @@
     </section>
 
 
-    <!-- 탭5 레버리지 실체감 (배당 포함) -->
-    <section class="panel" id="panel-feel">
-      <div class="presets" id="feelPresets" aria-label="종목 프리셋">
-        <button type="button" data-feel-preset="BITU" data-feel-lev="2">BITU 2x</button>
-        <button type="button" data-feel-preset="TQQQ" data-feel-lev="3">TQQQ 3x</button>
-        <button type="button" data-feel-preset="MSTU" data-feel-lev="2">MSTU 2x</button>
-        <button type="button" data-feel-preset="CUSTOM">직접 입력</button>
+    <!-- 탭5 레버리지 실체감 (배당 포함) : 단순(기본)/상세 -->
+    <section class="panel mode-simple" id="panel-feel">
+      <div class="presets feel-mode" id="feelModeToggle" role="group" aria-label="단순 상세 전환">
+        <button type="button" data-feel-mode="simple" class="active">단순</button>
+        <button type="button" data-feel-mode="detail">상세</button>
       </div>
-      <p class="example-badge" id="feelExampleBadge" hidden>예시 값입니다 — 실제 보유 숫자가 아닙니다. 내 숫자로 바꿔 보세요.</p>
-      <div class="row2">
+      <div class="presets" id="feelPresets" aria-label="종목 프리셋">
+        <button type="button" data-feel-preset="BITU" data-feel-lev="2">BITU</button>
+        <button type="button" data-feel-preset="TQQQ" data-feel-lev="3">TQQQ</button>
+        <button type="button" data-feel-preset="MSTU" data-feel-lev="2">MSTU</button>
+        <button type="button" data-feel-preset="CUSTOM">직접</button>
+      </div>
+      <p class="example-badge" id="feelExampleBadge" hidden>예시 값입니다 — 내 숫자로 바꿔 보세요.</p>
+      <div class="row2 only-detail">
         <label>배수 (x, 음수 가능)
           <input type="number" id="feelLev" inputmode="decimal" step="any" value="2">
         </label>
@@ -168,35 +172,44 @@
           <input type="number" id="feelYears" inputmode="decimal" min="0" step="any" value="3">
         </label>
       </div>
-      <label>매수 금액 (원)
+      <label><span class="only-simple">넣은 돈 (원)</span><span class="only-detail">매수 금액 (원)</span>
         <input type="number" id="feelBuy" inputmode="numeric" min="0" step="any" value="10000000">
       </label>
-      <label>현재 평가액 (원)
+      <label><span class="only-simple">지금 남은 돈 (원)</span><span class="only-detail">현재 평가액 (원)</span>
         <input type="number" id="feelCur" inputmode="numeric" min="0" step="any" value="7000000">
       </label>
-      <label>기초자산 같은 기간 수익률 (%, 선택 — 비워도 됩니다)
+      <label class="only-simple">받은 배당 (원, 세후 — 없으면 0)
+        <input type="number" id="feelDivSimple" inputmode="numeric" min="0" step="any" value="850000">
+      </label>
+      <label class="only-detail">기초자산 같은 기간 수익률 (%, 선택 — 비워도 됩니다)
         <input type="number" id="feelUnder" inputmode="decimal" step="any" value="-20" placeholder="예: -20">
       </label>
-      <label>누적 배당 수령액 (원)
+      <label class="only-detail">누적 배당 수령액 (원)
         <input type="number" id="feelDiv" inputmode="numeric" min="0" step="any" value="1000000">
       </label>
-      <div class="presets tax-currency" id="feelTaxToggle" role="group" aria-label="배당 세전 세후 선택">
+      <div class="presets tax-currency only-detail" id="feelTaxToggle" role="group" aria-label="배당 세전 세후 선택">
         <button type="button" data-feel-tax="pre" class="active">세전 (15% 원천징수 차감)</button>
         <button type="button" data-feel-tax="post">세후 (받은 금액 그대로)</button>
       </div>
-      <div class="actions">
+      <div class="actions only-detail">
         <button type="button" class="btn ghost" id="feelExampleBtn">예시 값 넣기</button>
         <button type="button" class="btn ghost" id="feelResetBtn">초기화</button>
       </div>
-      <div class="big-result feel-result" id="feelResult"></div>
-      <div id="feelBars"></div>
-      <p class="summary" id="feelSummary"></p>
-      <p class="note">수식: 가격수익률 = 현재÷매수−1, 총수익률 = (현재+배당순액−매수)÷매수, 녹은 차이 = 실제 가격수익률 − 기초수익률×배수. 입력값은 이 기기의 localStorage에만 저장되고 서버로 전송되지 않습니다.</p>
-      <div class="actions">
-        <button type="button" class="btn" data-copy="feel">결과 복사</button>
-        <button type="button" class="btn ghost" data-card="feel">이미지 카드 저장</button>
+      <div class="only-simple">
+        <div class="feel-simple-cards" id="feelSimpleResult"></div>
+        <p class="feel-bubble" id="feelBubble"></p>
       </div>
-      <p class="note">복사가 안 되면 결과 문장을 길게 눌러 직접 복사해 주세요.</p>
+      <div class="only-detail">
+        <div class="big-result feel-result" id="feelResult"></div>
+        <div id="feelBars"></div>
+        <p class="summary" id="feelSummary"></p>
+        <p class="note">수식: 가격수익률 = 현재÷매수−1, 총수익률 = (현재+배당순액−매수)÷매수, 녹은 차이 = 실제 가격수익률 − 기초수익률×배수. 입력값은 이 기기의 localStorage에만 저장되고 서버로 전송되지 않습니다.</p>
+        <div class="actions">
+          <button type="button" class="btn" data-copy="feel">결과 복사</button>
+          <button type="button" class="btn ghost" data-card="feel">이미지 카드 저장</button>
+        </div>
+        <p class="note">복사가 안 되면 결과 문장을 길게 눌러 직접 복사해 주세요.</p>
+      </div>
     </section>
 
     <div class="ad-slot" aria-label="광고 슬롯 자리">광고 슬롯 (빈 자리)</div>

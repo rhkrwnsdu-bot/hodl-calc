@@ -146,3 +146,39 @@ input[type="range"] { width: 100%; margin: 16px 0 4px; accent-color: var(--accen
   .wrap { padding-top: 28px; }
   .lev-card .fin { font-size: 17px; }
 }
+
+/* 실체감 단순/상세 */
+#panel-feel.mode-simple .only-detail { display: none !important; }
+#panel-feel.mode-detail .only-simple { display: none !important; }
+.feel-mode { display: grid; grid-template-columns: 1fr 1fr; margin-top: 0; }
+.feel-mode button { min-height: 48px; font-size: 16px; border-radius: 12px; }
+#panel-feel.mode-simple { padding: 12px 14px; }
+#panel-feel.mode-simple .presets { margin-top: 8px; }
+#panel-feel.mode-simple .presets button { min-height: 38px; padding: 7px 13px; }
+#panel-feel.mode-simple label { margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--text); }
+#panel-feel.mode-simple input[type="number"] { margin-top: 4px; padding: 10px 12px; font-size: 18px; }
+#panel-feel.mode-simple .example-badge { margin-top: 8px; padding: 6px 10px; font-size: 12px; }
+.feel-simple-cards { margin-top: 12px; display: grid; gap: 8px; }
+.feel-simple-card { background: var(--card2); border: 1px solid var(--line); border-radius: 14px;
+  padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.feel-simple-card .k { font-size: 14px; font-weight: 800; line-height: 1.35; }
+.feel-simple-card .k small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
+.feel-simple-card .v { font-size: 22px; font-weight: 900; white-space: nowrap; }
+.feel-simple-card.hero { border-color: var(--accent); }
+.feel-simple-card.hero .v { font-size: 30px; }
+.feel-bubble { position: relative; margin: 12px 0 2px; padding: 12px 14px; background: #2a1e08;
+  border: 1px solid var(--accent); border-radius: 14px; font-size: 16px; font-weight: 800; line-height: 1.5;
+  -webkit-user-select: text; user-select: text; }
+.feel-bubble:empty { display: none; }
+/* 단순 모드 한 화면(390x844): 상단 장식 숨김 + 압축 (미지원 브라우저는 기존처럼 스크롤) */
+body:has(#panel-feel.mode-simple.active) .badges,
+body:has(#panel-feel.mode-simple.active) .sub,
+body:has(#panel-feel.mode-simple.active) #shareLinkBtn { display: none; }
+body:has(#panel-feel.mode-simple.active) .top { padding-bottom: 2px; }
+body:has(#panel-feel.mode-simple.active) .top h1 { margin: 2px 0; font-size: 24px; }
+#panel-feel.mode-simple .feel-mode button { min-height: 42px; }
+#panel-feel.mode-simple label { margin-top: 6px; }
+#panel-feel.mode-simple input[type="number"] { padding: 8px 12px; }
+.feel-simple-cards { gap: 6px; margin-top: 10px; }
+.feel-simple-card { padding: 8px 14px; }
+.feel-bubble { margin-top: 10px; padding: 10px 14px; }

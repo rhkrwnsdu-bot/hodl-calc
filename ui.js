@@ -15,7 +15,7 @@
   var FEEL_FIELDS = ['feelLev', 'feelYears', 'feelBuy', 'feelCur', 'feelUnder', 'feelDiv'];
   var state = {
     tab: 'lev', preset: 'BITU', highlight: 2, taxCurrency: 'KRW',
-    feelPreset: 'BITU', feelTaxMode: 'pre', feelExample: true
+    feelPreset: 'BITU', feelTaxMode: 'pre', feelExample: true, feelMode: 'simple' // 첫 진입 항상 단순
   };
 
   // 분석 이벤트: 분류값만 보낸다 (입력 금액 등 개인정보는 싣지 않음, analytics.js가 한 번 더 거른다)
@@ -247,10 +247,53 @@
     document.querySelectorAll('#feelPresets button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.feelPreset === state.feelPreset);
     });
-    document.querySelectorAll('#feelTaxToggle button').forEach(function (b) {
+    document.querySelectorAll('#feelModeToggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.feelMode = b.dataset.feelMode === 'detail' ? 'detail' : 'simple';
+      renderAll();
+      track('feel_mode_toggle', { tab: 'feel', mode: state.feelMode });
+    });
+  });
+  $('feelDivSimple').addEventListener('input', function () {
+    // 단순에서 넣은 배당은 세후 금액으로 취급해 상세 토글과 같은 값으로 공유
+    state.feelExample = false;
+    state.feelTaxMode = 'post';
+    $('feelDiv').value = $('feelDivSimple').value;
+    renderAll();
+    clearTimeout(calcTrackTimer);
+    calcTrackTimer = setTimeout(function () { track('calculate', { tab: 'feel' }); }, 800);
+  });
+  document.querySelectorAll('#feelTaxToggle button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.feelTax === state.feelTaxMode);
     });
     $('feelExampleBadge').hidden = !state.feelExample;
+    $('panel-feel').classList.toggle('mode-simple', state.feelMode !== 'detail');
+    $('panel-feel').classList.toggle('mode-detail', state.feelMode === 'detail');
+    document.querySelectorAll('#feelModeToggle button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.feelMode === state.feelMode);
+    });
+  }
+  function renderFeelSimple(r) {
+    // 단순 배당 입력은 세후 금액 = 배당순액과 동기화 (입력 중에는 덮어쓰지 않음)
+    if (document.activeElement !== $('feelDivSimple')) {
+      $('feelDivSimple').value = String(Math.round(r.dividendNet));
+    }
+    if (!r.valid) {
+      $('feelSimpleResult').innerHTML = '<div class="feel-simple-card"><span class="k">넣은 돈을 입력해 주세요</span></div>';
+      $('feelBubble').textContent = '';
+      return;
+    }
+    var realMoney = r.currentAmount + r.dividendNet;
+    $('feelSimpleResult').innerHTML =
+      '<div class="feel-simple-card"><span class="k">화면 평가액<small>지금 계좌에 찍힌 돈</small></span>' +
+        '<span class="v">' + won(r.currentAmount) + '</span></div>' +
+      '<div class="feel-simple-card"><span class="k">실제 내 돈<small>지금 남은 돈 + 받은 배당</small></span>' +
+        '<span class="v">' + won(realMoney) + '</span></div>' +
+      '<div class="feel-simple-card hero"><span class="k">진짜 손익<small>배당까지 합쳐서</small></span>' +
+        '<span class="v ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span></div>';
+    $('feelBubble').textContent = r.dividendNet > 0
+      ? '화면엔 ' + pct(r.priceRate) + '처럼 보이지만 배당 합치면 진짜론 ' + pct(r.totalRate) + '예요!'
+      : '받은 배당이 없어서 화면 숫자가 곧 진짜 손익이에요.';
   }
   function renderFeel() {
     markFeel();
@@ -262,6 +305,7 @@
       underlyingReturnPct: underRaw === '' ? null : Number(underRaw)
     });
     var name = state.feelPreset === 'CUSTOM' ? '직접 입력' : state.feelPreset;
+    renderFeelSimple(r);
     if (!r.valid) {
       $('feelResult').innerHTML = '매수 금액을 입력하면 배당 포함 실체감이 나옵니다.';
       $('feelBars').innerHTML = '';
@@ -372,6 +416,22 @@
       renderAll();
       track('preset_select', { tab: 'feel', preset: state.feelPreset });
     });
+  });
+  document.querySelectorAll('#feelModeToggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.feelMode = b.dataset.feelMode === 'detail' ? 'detail' : 'simple';
+      renderAll();
+      track('feel_mode_toggle', { tab: 'feel', mode: state.feelMode });
+    });
+  });
+  $('feelDivSimple').addEventListener('input', function () {
+    // 단순에서 넣은 배당은 세후 금액으로 취급해 상세 토글과 같은 값으로 공유
+    state.feelExample = false;
+    state.feelTaxMode = 'post';
+    $('feelDiv').value = $('feelDivSimple').value;
+    renderAll();
+    clearTimeout(calcTrackTimer);
+    calcTrackTimer = setTimeout(function () { track('calculate', { tab: 'feel' }); }, 800);
   });
   document.querySelectorAll('#feelTaxToggle button').forEach(function (b) {
     b.addEventListener('click', function () {
