@@ -308,9 +308,9 @@ details.how { margin-top: 12px; } details.how summary { font-size: 13px; color: 
 #panel-feel.mode-simple .feel-bubble { padding: 7px 11px; margin-top: 8px; }
 
 /* #238 헤더 정리·링크 복사·초기화·고정 표시 */
-.top { position: relative; }
+.top { position: relative; padding-top: 38px; }
 .top h1 .brand-sub { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: 0; white-space: nowrap; }
-.link-copy { position: absolute; top: 2px; right: 0; padding: 6px 10px; font-size: 12px; min-height: 32px; }
+.top .link-copy { position: absolute; top: 2px; right: 0; width: auto; padding: 6px 10px; font-size: 12px; min-height: 32px; }
 .input-prompt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .input-prompt-row .input-prompt { margin: 2px 0 4px; }
 .prompt-reset { padding: 5px 10px; font-size: 12px; min-height: 30px; flex: none; }
