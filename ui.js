@@ -511,13 +511,13 @@
       '<span class="amt ' + (r.hasUnderlying ? cls(Math.max(-1, r.expectedRate)) : 'flat') + '">' + (r.hasUnderlying ? signedWon(r.buyAmount * Math.max(-1, r.expectedRate)) : '') + '</span></span>' +
       '<span class="pair"><span class="k">' + T('진짜 손익', 'Real P/L') + '</span><span class="v ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span>' +
       '<span class="amt ' + cls(r.totalRate) + '">' + signedWon(realMoney - r.buyAmount) + '</span></span></div>';
-    $('feelBubble').innerHTML = autoData && PAIRS[state.preset]
+    $('feelBubble').innerHTML = (PAIRS[state.preset] && PAIRS[state.preset].lev < 0 ? '<span class="line inv-warn">⚠ ' + T('인버스 ' + PAIRS[state.preset].lev + '배 — 매일 리셋이라 장기 보유하면 녹아요', 'Inverse ' + PAIRS[state.preset].lev + 'x — resets daily, melts if held long') + '</span>' : '') + (autoData && PAIRS[state.preset]
       ? '<span class="line">' + autoData.buyE.date + T(' 종가 매수 → ', ' close buy → ') + autoData.lastE.date + T(' 종가', ' close') + '</span>' +
         '<span class="line">' + T('누적 배당(세후) ', 'Dividends after tax ') + won(r.dividendNet) + T(' 합산', ' included') + '</span>'
       : (r.dividendNet > 0
         ? T('화면엔 ' + pct(r.priceRate) + '처럼 보이지만 배당 합치면 진짜론 ' + pct(r.totalRate) + '예요!',
             'On screen it looks like ' + pct(r.priceRate) + ', but with dividends it is really ' + pct(r.totalRate) + '!')
-        : T('받은 배당이 없어서 화면 숫자가 곧 진짜 손익이에요.', 'No dividends received, so the on-screen number is your real P/L.'));
+        : T('받은 배당이 없어서 화면 숫자가 곧 진짜 손익이에요.', 'No dividends received, so the on-screen number is your real P/L.')));
     if (state.calculated && state.tab === 'feel') drawFeelChart(r);
     var cagrText = r.cagrRate == null ? '—' : pct(r.cagrRate);
     var evenText = r.breakEvenRate == null ? '—'
@@ -547,7 +547,7 @@
       card: (function () {
         var ser = feelSeries();
         return {
-          kicker: name + T(' · 배당 포함 진짜 수익', ' · real return incl. div'),
+          kicker: name + (PAIRS[state.preset] && PAIRS[state.preset].lev < 0 ? T(' 인버스 ' + PAIRS[state.preset].lev + '배', ' Inverse ' + PAIRS[state.preset].lev + 'x') : '') + T(' · 배당 포함 진짜 수익', ' · real return incl. div'),
           hero: cardPct(r.totalRate),
           sub: won(r.buyAmount) + ' → ' + won(realMoney),
           tone: cls(r.totalRate),
@@ -854,13 +854,13 @@
       return !q || t.indexOf(q) === 0 || t.indexOf(q) >= 0 || (p.name && p.name.indexOf(q) >= 0) || p.group === q;
     }).sort(function (a, b) {
       var at = a.etf.replace(/\.L$/, ''), bt = b.etf.replace(/\.L$/, '');
-      return (at.indexOf(q) === 0 ? 0 : 1) - (bt.indexOf(q) === 0 ? 0 : 1) || at.localeCompare(bt);
+      return (at.indexOf(q) === 0 ? 0 : 1) - (bt.indexOf(q) === 0 ? 0 : 1) || (a.lev < 0 ? 1 : 0) - (b.lev < 0 ? 1 : 0) || at.localeCompare(bt);
     });
     if (!matches.length) { box.hidden = true; box.innerHTML = ''; return; }
     var shown = tickerExpanded ? matches : matches.slice(0, 2);
     box.innerHTML = shown.map(function (p) {
       return '<button type="button" class="ticker-item" data-ticker="' + p.etf + '"><b>' + p.etf.replace(/\.L$/, '') + '</b>' +
-        '<span>' + (LANG === 'en' ? (GROUP_EN[p.group] || p.group) : p.group) + ' · ' + locName(p.name || p.under) + ' ' + p.lev + T('배', 'x') + ' · ' + (p.since || '').slice(0, 7) + '~</span></button>';
+        '<span>' + (p.lev < 0 ? '<em class="inv-badge">' + T('인버스', 'Inverse') + '</em> ' : '') + (LANG === 'en' ? (GROUP_EN[p.group] || p.group) : p.group) + ' · ' + locName(p.name || p.under) + ' ' + p.lev + T('배', 'x') + ' · ' + (p.since || '').slice(0, 7) + '~</span></button>';
     }).join('') + (!tickerExpanded && matches.length > 2
       ? '<button type="button" class="ticker-more" id="tickerMoreBtn" aria-label="종목 더 보기">⋯</button>' : '');
     box.hidden = false;

@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-// 2·3배 롱 ETF/ETN 68쌍 (인버스·베어 제외). 기초자산은 2000-01-01부터, 상품은 실제 상장일부터만 (상장 전 가짜 데이터 없음).
+// 2·3배 롱 ETF/ETN 68쌍 + 인기 숏(인버스) 12종(#298, lev 음수). 자동 편입은 롱만. 기초자산은 2000-01-01부터, 상품은 실제 상장일부터만 (상장 전 가짜 데이터 없음).
 // 주간 종가 스냅샷 + 수익률 varint 문자열 압축으로 용량을 줄인다.
 const PAIRS = [
   { etf: 'TQQQ', under: 'QQQ', lev: 3, group: '지수', name: 'QQQ' },
@@ -81,6 +81,18 @@ const PAIRS = [
   { etf: 'NFL3.L', under: 'NFLX', lev: 3, group: '영국장', name: '넷플릭스' },
   { etf: 'QQQ3.L', under: 'QQQ', lev: 3, group: '영국장', name: 'QQQ' },
   { etf: 'GOO3.L', under: 'GOOGL', lev: 3, group: '영국장', name: '구글' },
+  { etf: 'SQQQ', under: 'QQQ', lev: -3, group: '지수', name: 'QQQ' },
+  { etf: 'SPXS', under: '^GSPC', lev: -3, group: '지수', name: 'S&P500' },
+  { etf: 'SDOW', under: '^DJI', lev: -3, group: '지수', name: '다우' },
+  { etf: 'TZA', under: 'IWM', lev: -3, group: '지수', name: '러셀2000' },
+  { etf: 'SOXS', under: '^SOX', lev: -3, group: '지수', name: '반도체' },
+  { etf: 'FAZ', under: 'XLF', lev: -3, group: '지수', name: '금융' },
+  { etf: 'LABD', under: 'XBI', lev: -3, group: '지수', name: '바이오' },
+  { etf: 'ERY', under: 'XLE', lev: -2, group: '지수', name: '에너지' },
+  { etf: 'TSLQ', under: 'TSLA', lev: -2, group: '단일', name: '테슬라' },
+  { etf: 'MSTZ', under: 'MSTR', lev: -2, group: '단일', name: 'MSTR' },
+  { etf: 'NVD', under: 'NVDA', lev: -2, group: '단일', name: '엔비디아' },
+  { etf: 'BITI', under: 'BTC-USD', lev: -1, group: '지수', name: '비트코인' },
 ];
 const SINCE = '2000-01-01';
 
