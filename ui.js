@@ -15,7 +15,7 @@
   var FEEL_FIELDS = ['feelLev', 'feelYears', 'feelBuy', 'feelCur', 'feelUnder', 'feelDiv'];
   var state = {
     tab: 'lev', preset: 'BITU', highlight: 2, taxCurrency: 'KRW',
-    feelPreset: 'BITU', feelTaxMode: 'pre', feelExample: true, feelMode: 'simple' // 첫 진입 항상 단순
+    feelPreset: 'TQQQ', feelTaxMode: 'pre', feelExample: true, feelMode: 'simple' // 첫 진입 항상 단순
   };
 
   // 분석 이벤트: 분류값만 보낸다 (입력 금액 등 개인정보는 싣지 않음, analytics.js가 한 번 더 거른다)
@@ -281,7 +281,18 @@
     if (!r.valid) {
       $('feelSimpleResult').innerHTML = '<div class="feel-simple-card"><span class="k">넣은 돈을 입력해 주세요</span></div>';
       $('feelBubble').textContent = '';
+      $('feelKiller').textContent = '';
       return;
+    }
+    // 킬러 한 줄: 원래(기초×배수) vs 진짜(배당 포함 총수익), 전문 용어 없이
+    if (r.hasUnderlying) {
+      var diff = Math.round((r.expectedRate - r.totalRate) * 100);
+      var divWord = r.dividendNet > 0 ? '배당 합쳐 ' : '';
+      $('feelKiller').textContent = diff <= 0
+        ? '원래 ' + pct(r.expectedRate, 0) + '여야 했는데 → ' + divWord + '진짜 ' + pct(r.totalRate, 0) + '예요! (더 녹은 거 없음!)'
+        : '원래 ' + pct(r.expectedRate, 0) + '여야 했는데 → ' + divWord + '진짜 ' + pct(r.totalRate, 0) + ' 됐어요! (차이 딱 ' + diff + '%)';
+    } else {
+      $('feelKiller').textContent = '레버리지가 무조건 녹아서 망하는 건 아니에요 — 배당까지 합친 진짜 숫자를 보세요!';
     }
     var realMoney = r.currentAmount + r.dividendNet;
     $('feelSimpleResult').innerHTML =
@@ -441,11 +452,11 @@
     });
   });
   $('feelExampleBtn').addEventListener('click', function () {
-    // 예시 값 (가상 둥근 숫자): 3년, 매수 1,000만원, 현재 700만원, 배당 세전 100만원, 기초 -20%, 2x
-    state.feelPreset = 'BITU';
+    // 예시 값 (가상 둥근 숫자): TQQQ 3x, 3년, 매수 1,000만원, 현재 700만원, 배당 세전 100만원, 기초 -20%
+    state.feelPreset = 'TQQQ';
     state.feelTaxMode = 'pre';
     state.feelExample = true;
-    $('feelLev').value = '2';
+    $('feelLev').value = '3';
     $('feelYears').value = '3';
     $('feelBuy').value = '10000000';
     $('feelCur').value = '7000000';
@@ -459,7 +470,7 @@
     state.feelTaxMode = 'pre';
     state.feelExample = false;
     FEEL_FIELDS.forEach(function (id) { $(id).value = ''; });
-    $('feelLev').value = '2';
+    $('feelLev').value = '3';
     renderAll();
   });
   $('evenRange').addEventListener('input', function () {

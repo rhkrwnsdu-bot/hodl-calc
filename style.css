@@ -182,3 +182,8 @@ body:has(#panel-feel.mode-simple.active) .top h1 { margin: 2px 0; font-size: 24p
 .feel-simple-cards { gap: 6px; margin-top: 10px; }
 .feel-simple-card { padding: 8px 14px; }
 .feel-bubble { margin-top: 10px; padding: 10px 14px; }
+
+.feel-killer { margin: 8px 0 0; padding: 8px 11px; background: #12283f; border: 1px solid var(--blue);
+  border-radius: 12px; font-size: 14px; font-weight: 900; line-height: 1.35; word-break: keep-all;
+  -webkit-user-select: text; user-select: text; }
+.feel-killer:empty { display: none; }

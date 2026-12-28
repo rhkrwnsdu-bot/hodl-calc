@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>호들 계산기 — 레버리지 실체감·감쇠·본전·물타기·양도세</title>
-<meta name="description" content="BITU·TQQQ·MSTU 레버리지 실체감(배당 포함), 감쇠, 본전 탈출, 물타기 평단, 해외주식 양도세 간이 계산기 허브">
+<meta name="description" content="TQQQ·BITU·MSTU 레버리지 실체감(배당 포함), 감쇠, 본전 탈출, 물타기 평단, 해외주식 양도세 간이 계산기 허브">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -157,16 +157,17 @@
         <button type="button" data-feel-mode="simple" class="active">단순</button>
         <button type="button" data-feel-mode="detail">상세</button>
       </div>
+      <p class="feel-killer only-simple" id="feelKiller"></p>
       <div class="presets" id="feelPresets" aria-label="종목 프리셋">
-        <button type="button" data-feel-preset="BITU" data-feel-lev="2">BITU</button>
         <button type="button" data-feel-preset="TQQQ" data-feel-lev="3">TQQQ</button>
+        <button type="button" data-feel-preset="BITU" data-feel-lev="2">BITU</button>
         <button type="button" data-feel-preset="MSTU" data-feel-lev="2">MSTU</button>
         <button type="button" data-feel-preset="CUSTOM">직접</button>
       </div>
       <p class="example-badge" id="feelExampleBadge" hidden>예시 값입니다 — 내 숫자로 바꿔 보세요.</p>
       <div class="row2 only-detail">
         <label>배수 (x, 음수 가능)
-          <input type="number" id="feelLev" inputmode="decimal" step="any" value="2">
+          <input type="number" id="feelLev" inputmode="decimal" step="any" value="3">
         </label>
         <label>보유 연수 (년)
           <input type="number" id="feelYears" inputmode="decimal" min="0" step="any" value="3">
