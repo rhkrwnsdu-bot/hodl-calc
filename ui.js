@@ -976,11 +976,9 @@
     b.addEventListener('click', function () {
       var r = last[b.dataset.share];
       if (!r) return;
-      var shareTicker = (state.ticker || '').replace(/\.L$/, '');
-      var shareUrl = 'https://hodlplaza.com/calc/' + (shareTicker ? '?t=' + encodeURIComponent(shareTicker) : '');
-      var shareText = r.text + T('\n너도 계산해봐', '\nTry it yourself:');
-      window.HodlShare.shareCard(r.title, r.lines, LANG, r.card, shareText, shareUrl).then(function (res) {
-        if (res === 'copied') toast(L.shareCopied);
+      window.HodlShare.shareCard(r.title, r.lines, LANG, r.card).then(function (res) {
+        if (res === 'image-copied') toast(L.shareCopied);
+        else if (res === 'downloaded') toast(L.shareDownloaded);
         else if (res === 'fail') toast(L.copyFail);
         track('card_share', { tab: b.dataset.share, result: res });
       });

@@ -246,7 +246,7 @@ window.HodlShare = (function () {
     ctx.fillStyle = '#8b95a7';
     ctx.font = '38px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(lang === 'en' ? 'hodlplaza.com/calc · simplified, not advice' : 'hodlplaza.com/calc · 간이 계산', S / 2, S - 48);
+    ctx.fillText('hodlplaza.com/calc', S / 2, S - 48);
 
     return canvas;
   }
@@ -267,24 +267,44 @@ window.HodlShare = (function () {
     for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
     return new Blob([arr], { type: mime });
   }
-  // 카드 이미지 공유: 기기 공유창(카톡 등) -> 안 되면 링크+문구 공유 -> 그래도 안 되면 복사
-  function shareCard(title, lines, lang, card, shareText, shareUrl) {
+  function downloadBlob(blob) {
+    var a = document.createElement('a');
+    a.download = 'hodl-calc-card.png';
+    a.href = URL.createObjectURL(blob);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    return 'downloaded';
+  }
+  // 이미지 자체를 클립보드에 복사해 카톡 등에 그대로 붙여넣게 한다 (링크·글 공유 아님)
+  function copyImage(blob) {
+    if (navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== 'undefined') {
+      var item = {};
+      item['image/png'] = blob;
+      return navigator.clipboard.write([new ClipboardItem(item)])
+        .then(function () { return 'image-copied'; })
+        .catch(function () { return downloadBlob(blob); });
+    }
+    return Promise.resolve(downloadBlob(blob));
+  }
+  // 카드 이미지 공유: 파일 공유 되는 기기(휴대폰)는 공유창으로 이미지 파일만,
+  // 안 되는 기기(PC 크롬 등)는 이미지 복사로 붙여넣기, 그것도 안 되면 파일 저장
+  function shareCard(title, lines, lang, card) {
     var canvas = buildCardCanvas(title, lines, lang, card);
+    var blob = dataUrlToBlob(canvas.toDataURL('image/png'));
     var file = null;
     try {
-      file = new File([dataUrlToBlob(canvas.toDataURL('image/png'))], 'hodl-calc-card.png', { type: 'image/png' });
+      file = new File([blob], 'hodl-calc-card.png', { type: 'image/png' });
     } catch (e) { file = null; }
     if (navigator.share && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      return navigator.share({ files: [file], title: title, text: shareText })
+      return navigator.share({ files: [file] })
         .then(function () { return 'shared'; })
-        .catch(function (err) { return err && err.name === 'AbortError' ? 'cancelled' : 'fail'; });
+        .catch(function (err) {
+          return err && err.name === 'AbortError' ? 'cancelled' : copyImage(blob);
+        });
     }
-    if (navigator.share) {
-      return navigator.share({ title: title, text: shareText, url: shareUrl })
-        .then(function () { return 'shared'; })
-        .catch(function (err) { return err && err.name === 'AbortError' ? 'cancelled' : 'fail'; });
-    }
-    return copyText(shareText + '\n' + shareUrl).then(function (ok) { return ok ? 'copied' : 'fail'; });
+    return copyImage(blob);
   }
 
   return { copyText: copyText, buildShareUrl: buildShareUrl, downloadCard: downloadCard, shareCard: shareCard };
