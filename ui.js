@@ -58,6 +58,12 @@
     return (v > 0 ? '+' : '') + v.toFixed(digits == null ? 1 : digits) + '%';
   }
   function signedWon(n) { return (n > 0 ? '+' : '') + won(n); }
+  // 카드용: 큰 수익률은 소수점 떼고 천 단위 쉼표 (+25,626%)
+  function cardPct(rate) {
+    var v = rate * 100;
+    var t = Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(1);
+    return (v > 0 ? '+' : '') + t + '%';
+  }
   function cls(rate) { return rate > 0.00005 ? 'up' : (rate < -0.00005 ? 'down' : 'flat'); }
   // 원 금액 -> 만 원/억 표기
   function won(n) {
@@ -513,6 +519,12 @@
       (meltLine ? ' ' + meltLine : '');
     $('feelSummary').textContent = summary;
     last.feel = {
+      card: {
+        kicker: name + T(' · 배당 포함 진짜 수익', ' · real return incl. div'),
+        hero: cardPct(r.totalRate),
+        sub: won(r.buyAmount) + ' → ' + won(realMoney),
+        tone: cls(r.totalRate)
+      },
       title: name + T(' 실체감 ', ' real ') + pct(r.totalRate) + T(' (배당 포함)', ' (incl. div)'),
       lines: [
         T('원가 ', 'Cost ') + won(r.buyAmount) + T(' · 화면 평가액 ', ' · on-screen ') + won(r.currentAmount) + T(' · 배당 합친 내 돈 ', ' · incl. div ') + won(realMoney),
@@ -546,6 +558,12 @@
       T('. 감쇠로 단순계산보다 ', '. Decay vs simple math: ') + won(Math.abs(hl.decayLoss)) + ' ' + (hl.decayLoss >= 0 ? T('덜 벌었습니다.', 'less earned.') : T('더 벌었습니다(추세 구간).', 'more earned (trending).'));
     $('levSummary').textContent = summary;
     last.lev = {
+      card: {
+        kicker: names[state.highlight] + ' · ' + sim.days + T('일 뒤', ' days later'),
+        hero: cardPct(hl.returnRate),
+        sub: won(sim.principal) + ' → ' + won(hl.final),
+        tone: cls(hl.returnRate)
+      },
       title: T('감쇠 ', 'Decay ') + sim.days + T('일 뒤 ', 'd ') + pct(hl.returnRate),
       lines: [
         T('투자금 ', 'Investment ') + won(sim.principal) + T(' · 변동성 ', ' · vol ') + $('levVol').value + T('%/일 · 기초 ', '%/day · base ') + pct(sim.totalReturn),
@@ -581,6 +599,12 @@
     var empathy = L.empathy(Math.abs(lossPct), need);
     $('evenEmpathy').textContent = empathy;
     last.even = {
+      card: {
+        kicker: lossPct + T('% 손실 → 본전까지', '% loss → break-even'),
+        hero: need,
+        sub: T('남은 돈은 원금의 ', 'Remaining: ') + Math.round(r.remainingRate * 100) + '%',
+        tone: 'up'
+      },
       title: lossPct + T('%에서 본전까지 ', '% to break-even ') + need,
       lines: [T('남은 돈은 원금의 ', 'Remaining: ') + Math.round(r.remainingRate * 100) + T('%', '% of principal'), underLine.replace(/<[^>]+>/g, ''), empathy].filter(Boolean)
     };
@@ -610,6 +634,12 @@
       : T('본전까지 현재가에서 ', 'To break even, price must rise ') + pct(r.breakEvenGainRate) + T(' 올라야 합니다.', ' from here.');
     $('avgSummary').textContent = summary;
     last.avg = {
+      card: {
+        kicker: T('물타기 후 새 평단', 'New average after buying more'),
+        hero: won(r.newAvg),
+        sub: T('손익 ', 'P/L ') + cardPct(r.pnlRate),
+        tone: cls(r.pnlRate)
+      },
       title: T('새 평단 ', 'New average ') + won(r.newAvg) + ' (' + pct(r.avgChangeRate) + ')',
       lines: [
         T('총수량 ', 'Total shares ') + r.totalQty + T(' · 총투자금 ', ' · total cost ') + won(r.totalCost),
@@ -648,6 +678,12 @@
       ? T('지금 다 팔면 손실이라 세금은 0원이에요. 다른 이익과 합산하면 절세에 쓸 수 있어요.', 'Selling all now is a loss, so tax is 0. Offsetting other gains can save tax. (Korea Tax Rule)')
       : T('지금 다 팔면 세금은 약 <span class="down">', 'Selling all now, tax is about <span class="down">') + taxMoney(r.tax) + T('</span>이에요.', '</span>. (Korea Tax Rule)');
     last.tax = {
+      card: {
+        kicker: T('예상 양도세', 'Estimated tax (Korea)'),
+        hero: taxMoney(r.tax),
+        sub: T('세후 차익 ', 'After-tax gain ') + taxMoney(r.netGain),
+        tone: 'down'
+      },
       title: T('양도차익 ', 'Gain ') + taxMoney(r.gain) + T(' → 세금 ', ' → tax ') + taxMoney(r.tax) + T('', ' (Korea Tax Rule)'),
       lines: [
         T('과세표준 ', 'Taxable ') + taxMoney(r.taxable) + T(' (기본공제 250만 원 차감) × 22%', ' (KRW 2.5M deduction) × 22%'),
@@ -886,7 +922,7 @@
   document.querySelectorAll('[data-card]').forEach(function (b) {
     b.addEventListener('click', function () {
       var r = last[b.dataset.card];
-      if (r) { window.HodlShare.downloadCard(r.title, r.lines, LANG); track('card_download', { tab: b.dataset.card }); }
+      if (r) { window.HodlShare.downloadCard(r.title, r.lines, LANG, r.card); track('card_download', { tab: b.dataset.card }); }
     });
   });
   $('linkCopyBtn').addEventListener('click', function () {

@@ -53,8 +53,16 @@ window.HodlShare = (function () {
     return lines;
   }
 
-  // 1080x1080 결과 카드 PNG 다운로드
-  function downloadCard(title, lines, lang) {
+  // 1080x1080 결과 카드: 핵심 숫자 하나만 크게 (종목·수익률·금액 변화)
+  function fitFont(ctx, text, weight, size, maxWidth) {
+    while (size > 28) {
+      ctx.font = weight + ' ' + size + 'px system-ui, sans-serif';
+      if (ctx.measureText(text).width <= maxWidth) break;
+      size -= 6;
+    }
+    return size;
+  }
+  function downloadCard(title, lines, lang, card) {
     var S = 1080;
     var canvas = document.createElement('canvas');
     canvas.width = S; canvas.height = S;
@@ -65,30 +73,41 @@ window.HodlShare = (function () {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, S, S);
     ctx.fillStyle = '#f7931a';
-    ctx.fillRect(0, 0, S, 14);
+    ctx.fillRect(0, 0, S, 16);
+    ctx.textAlign = 'center';
 
-    ctx.textAlign = 'left';
+    // 브랜드
     ctx.fillStyle = '#f7931a';
-    ctx.font = 'bold 44px system-ui, sans-serif';
-    ctx.fillText(lang === 'en' ? 'Leverage Calculator' : '레버리지 계산기', 80, 130);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 64px system-ui, sans-serif';
-    var y = 240;
-    wrapLines(ctx, title, S - 160).forEach(function (ln) {
-      ctx.fillText(ln, 80, y); y += 82;
-    });
-    y += 30;
-    ctx.font = '46px system-ui, sans-serif';
-    lines.forEach(function (line) {
+    ctx.font = 'bold 42px system-ui, sans-serif';
+    ctx.fillText(lang === 'en' ? 'Leverage Calculator' : '레버리지 계산기', S / 2, 118);
+
+    var c = card || { kicker: title, hero: '', sub: (lines && lines[0]) || '', tone: 'flat' };
+    // 종목·설명 한 줄
+    if (c.kicker) {
       ctx.fillStyle = '#d7dde8';
-      wrapLines(ctx, line, S - 160).forEach(function (ln) {
-        ctx.fillText(ln, 80, y); y += 66;
-      });
-      y += 14;
-    });
+      fitFont(ctx, c.kicker, 'bold', 62, S - 160);
+      ctx.fillText(c.kicker, S / 2, 360);
+    }
+    // 핵심 숫자 초대형
+    if (c.hero) {
+      ctx.fillStyle = c.tone === 'up' ? '#35c759' : (c.tone === 'down' ? '#ff5c5c' : '#ffffff');
+      fitFont(ctx, c.hero, 'bold', 210, S - 120);
+      ctx.fillText(c.hero, S / 2, 600);
+    }
+    // 금액 변화 한 줄
+    if (c.sub) {
+      ctx.fillStyle = '#ffffff';
+      fitFont(ctx, c.sub, 'bold', 64, S - 160);
+      ctx.fillText(c.sub, S / 2, 760);
+    }
+    if (c.note) {
+      ctx.fillStyle = '#8b95a7';
+      fitFont(ctx, c.note, 'normal', 42, S - 160);
+      ctx.fillText(c.note, S / 2, 850);
+    }
     ctx.fillStyle = '#8b95a7';
     ctx.font = '38px system-ui, sans-serif';
-    ctx.fillText(lang === 'en' ? 'hodlplaza.com · simplified, not advice' : 'hodlplaza.com · 간이 계산, 투자·세무 상담 아님', 80, S - 80);
+    ctx.fillText(lang === 'en' ? 'hodlplaza.com/calc · simplified, not advice' : 'hodlplaza.com/calc · 간이 계산', S / 2, S - 70);
 
     var a = document.createElement('a');
     a.download = 'hodl-calc-card.png';
