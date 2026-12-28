@@ -193,6 +193,8 @@
       var v = qs.get(FIELDS[id]);
       if (v != null && v !== '') $(id).value = v;
     });
+    if (!state.ticker && PAIRS[state.preset] && !qs.get('preset')) state.preset = 'CUSTOM';
+    if (qs.get('preset') && PAIRS[state.preset] && !state.ticker) state.ticker = state.preset;
     if (PAIRS[state.preset]) state.highlight = PAIRS[state.preset].lev;
   }
 
@@ -232,41 +234,16 @@
     $('feelResults').hidden = !state.calculated;
   }
   function markPreset() {
-    var pair = PAIRS[state.preset];
+    var tickerVal = $('feelTicker').value.trim();
+    var pair = tickerVal ? PAIRS[state.preset] : null;
     var panel = $('panel-feel');
     state.feelMode = 'simple';
     panel.classList.add('mode-simple');
     panel.classList.remove('mode-detail');
-    panel.classList.toggle('is-custom', !pair);
+    panel.classList.toggle('is-custom', !!tickerVal && !pair);
     document.querySelectorAll('#feelTaxToggle button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.feelTax === state.feelTaxMode);
     });
-  function renderTickerResults(q) {
-    var box = $('tickerResults');
-    q = (q || '').trim().toUpperCase();
-    var all = Object.keys(PAIRS).map(function (k) { return PAIRS[k]; });
-    var matches = all.filter(function (p) {
-      var t = p.etf.replace(/\.L$/, '');
-      return !q || t.indexOf(q) === 0 || t.indexOf(q) >= 0 || (p.name && p.name.indexOf(q) >= 0) || p.group === q;
-    }).sort(function (a, b) {
-      var at = a.etf.replace(/\.L$/, ''), bt = b.etf.replace(/\.L$/, '');
-      return (at.indexOf(q) === 0 ? 0 : 1) - (bt.indexOf(q) === 0 ? 0 : 1) || at.localeCompare(bt);
-    }).slice(0, 12);
-    if (!matches.length) { box.hidden = true; box.innerHTML = ''; return; }
-    box.innerHTML = matches.map(function (p) {
-      return '<button type="button" class="ticker-item" data-ticker="' + p.etf + '"><b>' + p.etf.replace(/\.L$/, '') + '</b>' +
-        '<span>' + p.group + ' · ' + (p.name || p.under) + ' ' + p.lev + '배 · ' + (p.since || '').slice(0, 7) + '~</span></button>';
-    }).join('');
-    box.hidden = false;
-    box.querySelectorAll('.ticker-item').forEach(function (b) {
-      b.addEventListener('mousedown', function (e) {
-        e.preventDefault();
-        box.hidden = true;
-        selectPreset(b.dataset.ticker);
-      });
-    });
-  }
-  $('feelTicker').addEventListener('focus', function () { renderTickerResults($('feelTicker').value); });
   document.querySelectorAll('#dateModeToggle button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.dateMode === state.dateMode);
     });
@@ -275,7 +252,7 @@
     $('feelExampleBadge').hidden = true;
     updateGate();
     if (document.activeElement !== $('feelTicker')) $('feelTicker').value = (state.ticker || '').replace(/\.L$/, '');
-    if (!pair) syncManualFallback();
+    if (tickerVal && !pair) syncManualFallback();
     if (pair && HIST && HIST.symbols[pair.etf]) {
       var o = HIST.symbols[pair.etf];
       $('feelDate').min = o.start; $('feelDate').max = o.end;
@@ -657,7 +634,7 @@
   function selectPreset(p) {
     markDirty();
     state.preset = p;
-    if (PAIRS[p]) state.ticker = p;
+    if (PAIRS[p]) { state.ticker = p; $('feelTicker').value = p.replace(/\.L$/, ''); }
     state.manual = false;
     state.feelExample = false;
     if (PAIRS[p]) {
@@ -673,6 +650,7 @@
     track('preset_select', { tab: state.tab, preset: p });
   }
   $('feelTicker').addEventListener('input', function () {
+    tickerExpanded = false;
     renderTickerResults($('feelTicker').value);
     var t = $('feelTicker').value.trim().toUpperCase();
     if (TICKER_ALIAS[t]) t = TICKER_ALIAS[t];
@@ -709,6 +687,7 @@
     if (!$('moreMenu').hidden && !e.target.closest('.tab-more')) $('moreMenu').hidden = true;
     if (!$('tickerResults').hidden && !e.target.closest('#tickerResults') && e.target !== $('feelTicker')) $('tickerResults').hidden = true;
   });
+  var tickerExpanded = false;
   function renderTickerResults(q) {
     var box = $('tickerResults');
     q = (q || '').trim().toUpperCase();
@@ -719,22 +698,44 @@
     }).sort(function (a, b) {
       var at = a.etf.replace(/\.L$/, ''), bt = b.etf.replace(/\.L$/, '');
       return (at.indexOf(q) === 0 ? 0 : 1) - (bt.indexOf(q) === 0 ? 0 : 1) || at.localeCompare(bt);
-    }).slice(0, 12);
+    });
     if (!matches.length) { box.hidden = true; box.innerHTML = ''; return; }
-    box.innerHTML = matches.map(function (p) {
+    var shown = tickerExpanded ? matches : matches.slice(0, 2);
+    box.innerHTML = shown.map(function (p) {
       return '<button type="button" class="ticker-item" data-ticker="' + p.etf + '"><b>' + p.etf.replace(/\.L$/, '') + '</b>' +
         '<span>' + p.group + ' · ' + (p.name || p.under) + ' ' + p.lev + '배 · ' + (p.since || '').slice(0, 7) + '~</span></button>';
-    }).join('');
+    }).join('') + (!tickerExpanded && matches.length > 2
+      ? '<button type="button" class="ticker-more" id="tickerMoreBtn" aria-label="종목 더 보기">⋯</button>' : '');
     box.hidden = false;
     box.querySelectorAll('.ticker-item').forEach(function (b) {
       b.addEventListener('mousedown', function (e) {
         e.preventDefault();
-        box.hidden = true;
+        box.hidden = true; tickerExpanded = false;
         selectPreset(b.dataset.ticker);
       });
     });
+    var more = $('tickerMoreBtn');
+    if (more) more.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+      tickerExpanded = true;
+      renderTickerResults($('feelTicker').value);
+    });
   }
-  $('feelTicker').addEventListener('focus', function () { renderTickerResults($('feelTicker').value); });
+  var tickerMouseFocus = false, tickerWasOpen = false;
+  $('feelTicker').addEventListener('mousedown', function () {
+    tickerMouseFocus = true;
+    tickerWasOpen = !$('tickerResults').hidden;
+  });
+  $('feelTicker').addEventListener('focus', function () {
+    if (tickerMouseFocus) { tickerMouseFocus = false; return; }
+    tickerExpanded = false;
+    renderTickerResults($('feelTicker').value);
+  });
+  $('feelTicker').addEventListener('click', function () {
+    if (tickerWasOpen) { $('tickerResults').hidden = true; tickerExpanded = false; }
+    else { tickerExpanded = false; renderTickerResults($('feelTicker').value); }
+    tickerWasOpen = false;
+  });
   document.querySelectorAll('#dateModeToggle button').forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.preventDefault();
@@ -832,7 +833,7 @@
       'levPrincipal', 'levDays', 'levVol', 'levRet',
       'evenLoss', 'avgQ1', 'avgA1', 'avgQ2', 'avgP2', 'avgCur', 'taxGain'
     ].forEach(function (id) { $(id).value = ''; });
-    $('tickerResults').hidden = true;
+    $('tickerResults').hidden = true; tickerExpanded = false;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     renderAll();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();

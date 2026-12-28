@@ -326,3 +326,28 @@ input[readonly] { opacity: .75; }
 /* #242 면책 한 줄 */
 footer .note.center { white-space: nowrap; font-size: min(11px, 2.15vw); }
 footer .note.center .line { display: inline; }
+
+
+/* #243 실기기 피드백 8건 */
+.top .link-copy { font-size: 10px; height: 26px; min-height: 26px; padding: 4px 8px; }
+footer .note.center { font-size: min(10px, 2.5vw); }
+.sub-accent { color: var(--accent); font-weight: 800; }
+.ticker-more {
+  display: block; width: 100%; appearance: none; border: 0; background: var(--card);
+  color: var(--muted); font-size: 18px; font-weight: 900; line-height: 1;
+  padding: 8px 13px; cursor: pointer; min-height: 34px; text-align: center;
+}
+/* 전 탭 입력 높이·수평 정렬 통일 */
+input[type="number"], input[type="text"], input[type="date"], input[type="month"] { height: 48px; }
+#panel-feel.mode-simple input[type="number"],
+#panel-feel.mode-simple input[type="text"],
+#panel-feel.mode-simple input[type="date"],
+#panel-feel.mode-simple input[type="month"] { height: 44px; margin-top: 4px; }
+#panel-feel.mode-simple .simple-inputs { margin-top: 42px; align-items: start; }
+#panel-feel.mode-simple.is-custom .simple-inputs { margin-top: 6px; }
+#panel-feel.mode-simple .simple-inputs > label,
+#panel-feel.mode-simple .simple-inputs .only-auto { padding-top: 0 !important; margin-top: 0; }
+.field-label-row, .date-label-row { display: flex; align-items: center; height: 24px; }
+.date-label-row { justify-content: space-between; }
+.row2 > label { margin-top: 12px; }
+.panel .actions .btn { min-height: 48px; }
