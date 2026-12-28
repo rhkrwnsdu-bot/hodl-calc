@@ -460,3 +460,30 @@ html[lang="en"] footer .note.center { white-space: normal; font-size: 11px; line
 .sub-dot { font-size: .9em; padding: 0 2px; vertical-align: 0; }
 /* #257 제목과 (HODL Plaza) 붙이기 */
 .top h1 .brand-sub { margin-left: 3px; }
+
+/* #258 블랙 포인트 간격 추가 축소 */
+.sub-dot { font-size: .7em; padding: 0; vertical-align: 1px; }
+/* #259 원가/날짜 입력칸 동일 행 정렬: 라벨·버튼 높이와 무관하게 윗선 일치 */
+#panel-feel.mode-simple .simple-inputs {
+  grid-template-columns: 1fr 1fr; grid-template-rows: auto 44px auto;
+  column-gap: 10px; row-gap: 4px; align-items: start;
+}
+#panel-feel.mode-simple .simple-inputs > label,
+#panel-feel.mode-simple .simple-inputs .only-auto,
+#panel-feel.mode-simple .simple-inputs .only-auto > label { display: contents; }
+#panel-feel.mode-simple .field-label-row { grid-column: 1; grid-row: 1; }
+#panel-feel.mode-simple .date-label-row { grid-column: 2; grid-row: 1; }
+#panel-feel.mode-simple .simple-inputs > label > input[type="number"] {
+  grid-column: 1; grid-row: 2; display: block; width: 100%;
+  height: 44px; min-height: 44px; max-height: 44px; margin-top: 0;
+}
+#panel-feel.mode-simple .simple-inputs .date-input-wrap {
+  grid-column: 2; grid-row: 2; display: block; width: 100%;
+  height: 44px; margin-top: 0;
+}
+#panel-feel.mode-simple .simple-inputs .date-input-wrap input[type="date"],
+#panel-feel.mode-simple .simple-inputs .date-input-wrap input[type="month"] {
+  display: block; width: 100%; height: 44px; min-height: 44px; max-height: 44px; margin-top: 0;
+}
+#panel-feel.mode-simple .simple-inputs .money-helper { grid-column: 1; grid-row: 3; }
+#panel-feel.mode-simple .simple-inputs #feelRangeNote { grid-column: 2; grid-row: 3; }
