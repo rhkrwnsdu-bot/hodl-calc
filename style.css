@@ -440,3 +440,8 @@ html[lang="en"] footer .note.center { white-space: normal; font-size: 11px; line
   border-radius: 18px; overflow: hidden; text-overflow: ellipsis;
 }
 .tab-more { min-width: 0; }
+
+/* #252 제목 간격 축소 */
+.top { padding-top: 32px; padding-bottom: 4px; }
+.top h1 { margin-top: 2px; margin-bottom: 2px; line-height: 1.15; }
+.top .sub { margin-bottom: 6px; line-height: 1.35; }
