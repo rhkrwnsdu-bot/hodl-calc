@@ -931,8 +931,8 @@
     window.HODL_UI_LANG = LANG;
     document.documentElement.lang = LANG;
     document.title = LANG === 'en'
-      ? 'Leverage Calculator — Real return? Why melt? Break-even?'
-      : '레버리지 계산기 — 진짜 수익? 왜 녹았지? 본전까지?';
+      ? 'Leverage Calculator'
+      : '레버리지 계산기';
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var v = L[el.dataset.i18n]; if (v != null) el.textContent = v;
     });
