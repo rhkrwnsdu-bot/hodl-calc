@@ -428,3 +428,15 @@ html[lang="en"] footer .note.center { white-space: normal; font-size: 11px; line
   pointer-events: none; white-space: nowrap;
 }
 .date-placeholder[hidden] { display: none; }
+
+/* #251 탭 끝단 정렬: 탭 바 좌우 끝을 아래 카드와 동일 선으로 */
+.tabs {
+  width: 100%; margin-left: 0; margin-right: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tabs.pre-calc { grid-template-columns: minmax(0, 1fr); }
+.tabs .tab {
+  width: 100%; min-width: 0; margin: 0;
+  border-radius: 18px; overflow: hidden; text-overflow: ellipsis;
+}
+.tab-more { min-width: 0; }
