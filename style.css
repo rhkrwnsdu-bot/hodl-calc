@@ -507,10 +507,19 @@ button, input, select, textarea { font-family: inherit; }
 /* #266 진짜 수익? 탭 글자 키우기: 계산 전 단일 탭을 예: TQQQ 입력 글자(18px) 크기로 */
 .tabs.pre-calc .tab[data-tab="feel"] { font-size: 18px; letter-spacing: -0.5px; }
 
-/* #268 종목 플레이스홀더 글꼴 통일: 예: TQQQ (검색) = 예: 1000만원·연·월 선택 */
-#panel-feel.mode-simple #feelTicker::placeholder {
+/* #271 세 입력 안내 글자 통일: 종목·매수금액·매수날짜 모두 같은 색·크기 */
+#panel-feel.mode-simple #feelTicker::placeholder,
+#panel-feel.mode-simple .simple-inputs input[type="number"]::placeholder,
+#panel-feel.mode-simple .simple-inputs .date-placeholder {
   font-family: inherit; font-size: 16px; font-weight: 700;
-  color: var(--muted); opacity: 1; letter-spacing: -0.5px;
+  color: #8b95a7; -webkit-text-fill-color: #8b95a7;
+  opacity: 1; letter-spacing: -0.5px;
+}
+#panel-feel.mode-simple #feelTicker::-webkit-input-placeholder,
+#panel-feel.mode-simple .simple-inputs input[type="number"]::-webkit-input-placeholder {
+  font-family: inherit; font-size: 16px; font-weight: 700;
+  color: #8b95a7; -webkit-text-fill-color: #8b95a7;
+  opacity: 1; letter-spacing: -0.5px;
 }
 /* #269 진짜 수익? 탭 글자 80%: 18px -> 14.4px */
 .tabs.pre-calc .tab[data-tab="feel"] { font-size: 14.4px; }
