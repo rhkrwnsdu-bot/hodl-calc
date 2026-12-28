@@ -416,11 +416,28 @@
       '%;width:' + width.toFixed(1) + '%"></span></span>' +
       '<span class="bar-value ' + cls(rate) + '">' + pct(rate) + '</span></div>';
   }
-  function drawFeelChart(r) {
-    var canvas = $('feelChart'), legend = $('feelLegend');
+  function fmtBuyDate(dateStr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
+    if (!m) return dateStr || '';
+    return LANG === 'en' ? m[1] + '-' + m[2] + '-' + m[3]
+      : m[1] + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일';
+  }
+  function buyDatePill() {
+    var d = autoData ? autoData.buyE.date : state.buyDate;
+    if (!d) return '';
+    var text = T('매수 ', 'Bought ') + fmtBuyDate(d);
+    if (autoData) {
+      var months = Math.round(autoData.days / 30.44);
+      var hold = months >= 12
+        ? Math.floor(months / 12) + T('년 ', 'y ') + (months % 12 ? (months % 12) + T('개월', 'm') : '')
+        : months + T('개월', 'm');
+      text += T(' · ', ' · held ') + hold.trim() + T(' 보유', '');
+    }
+    return text;
+  }
+  function feelSeries() {
     var a = autoData;
-    if (!a || !r.valid) { canvas.style.display = 'none'; legend.innerHTML = ''; return; }
-    canvas.style.display = '';
+    if (!a) return null;
     var buyWon = man('feelBuy');
     var shares = buyWon / a.buyE.close;
     var pts = a.etf.slice(a.bi);
@@ -436,10 +453,18 @@
       expected.push({ t: p.t, v: Math.max(0, buyWon * (1 + a.pair.lev * uRet)) });
       under.push({ t: p.t, v: buyWon * (1 + uRet) });
     });
+    return { actual: actual, expected: expected, under: under };
+  }
+  function drawFeelChart(r) {
+    var canvas = $('feelChart'), legend = $('feelLegend');
+    var a = autoData;
+    var ser = (a && r.valid) ? feelSeries() : null;
+    if (!ser) { canvas.style.display = 'none'; legend.innerHTML = ''; return; }
+    canvas.style.display = '';
     window.HodlChart.drawLines(canvas, [
-      { color: '#ff5c8a', points: actual },
-      { color: '#4da3ff', points: expected, dash: [5, 4] },
-      { color: '#f7931a', points: under }
+      { color: '#ff5c8a', points: ser.actual },
+      { color: '#4da3ff', points: ser.expected, dash: [5, 4] },
+      { color: '#f7931a', points: ser.under }
     ], [a.buyE.date, a.lastE.date]);
     legend.innerHTML =
       '<span><i style="background:#ff5c8a"></i>' + T('내 레버 실제(배당 합침)', 'My leverage (incl. div)') + '</span>' +
@@ -519,12 +544,24 @@
       (meltLine ? ' ' + meltLine : '');
     $('feelSummary').textContent = summary;
     last.feel = {
-      card: {
-        kicker: name + T(' · 배당 포함 진짜 수익', ' · real return incl. div'),
-        hero: cardPct(r.totalRate),
-        sub: won(r.buyAmount) + ' → ' + won(realMoney),
-        tone: cls(r.totalRate)
-      },
+      card: (function () {
+        var ser = feelSeries();
+        return {
+          kicker: name + T(' · 배당 포함 진짜 수익', ' · real return incl. div'),
+          hero: cardPct(r.totalRate),
+          sub: won(r.buyAmount) + ' → ' + won(realMoney),
+          tone: cls(r.totalRate),
+          date: buyDatePill(),
+          chart: ser ? {
+            lines: [
+              { color: '#ff5c8a', label: T('내 돈(배당 포함)', 'Mine incl. div'), main: true, points: ser.actual },
+              { color: '#4da3ff', label: T('단순 배수 기대', 'Simple multiple'), dash: [7, 7], points: ser.expected },
+              { color: '#f7931a', label: pairName(autoData.pair), points: ser.under }
+            ],
+            xLabels: [autoData.buyE.date, autoData.lastE.date]
+          } : null
+        };
+      })(),
       title: name + T(' 실체감 ', ' real ') + pct(r.totalRate) + T(' (배당 포함)', ' (incl. div)'),
       lines: [
         T('원가 ', 'Cost ') + won(r.buyAmount) + T(' · 화면 평가액 ', ' · on-screen ') + won(r.currentAmount) + T(' · 배당 합친 내 돈 ', ' · incl. div ') + won(realMoney),
@@ -562,7 +599,17 @@
         kicker: names[state.highlight] + ' · ' + sim.days + T('일 뒤', ' days later'),
         hero: cardPct(hl.returnRate),
         sub: won(sim.principal) + ' → ' + won(hl.final),
-        tone: cls(hl.returnRate)
+        tone: cls(hl.returnRate),
+        date: buyDatePill(),
+        chart: {
+          lines: [1, 2, 3].map(function (lv) {
+            return {
+              color: window.HodlChart.COLORS[lv], label: names[lv], main: lv === state.highlight,
+              points: (sim.series[lv] || []).map(function (v, i) { return { t: i, v: v }; })
+            };
+          }),
+          xLabels: [T('0일', '0d'), sim.days + T('일', 'd')]
+        }
       },
       title: T('감쇠 ', 'Decay ') + sim.days + T('일 뒤 ', 'd ') + pct(hl.returnRate),
       lines: [
@@ -603,7 +650,7 @@
         kicker: lossPct + T('% 손실 → 본전까지', '% loss → break-even'),
         hero: need,
         sub: T('남은 돈은 원금의 ', 'Remaining: ') + Math.round(r.remainingRate * 100) + '%',
-        tone: 'up'
+        tone: 'up', date: buyDatePill()
       },
       title: lossPct + T('%에서 본전까지 ', '% to break-even ') + need,
       lines: [T('남은 돈은 원금의 ', 'Remaining: ') + Math.round(r.remainingRate * 100) + T('%', '% of principal'), underLine.replace(/<[^>]+>/g, ''), empathy].filter(Boolean)
@@ -638,7 +685,7 @@
         kicker: T('물타기 후 새 평단', 'New average after buying more'),
         hero: won(r.newAvg),
         sub: T('손익 ', 'P/L ') + cardPct(r.pnlRate),
-        tone: cls(r.pnlRate)
+        tone: cls(r.pnlRate), date: buyDatePill()
       },
       title: T('새 평단 ', 'New average ') + won(r.newAvg) + ' (' + pct(r.avgChangeRate) + ')',
       lines: [
@@ -682,7 +729,7 @@
         kicker: T('예상 양도세', 'Estimated tax (Korea)'),
         hero: taxMoney(r.tax),
         sub: T('세후 차익 ', 'After-tax gain ') + taxMoney(r.netGain),
-        tone: 'down'
+        tone: 'down', date: buyDatePill()
       },
       title: T('양도차익 ', 'Gain ') + taxMoney(r.gain) + T(' → 세금 ', ' → tax ') + taxMoney(r.tax) + T('', ' (Korea Tax Rule)'),
       lines: [
@@ -923,6 +970,20 @@
     b.addEventListener('click', function () {
       var r = last[b.dataset.card];
       if (r) { window.HodlShare.downloadCard(r.title, r.lines, LANG, r.card); track('card_download', { tab: b.dataset.card }); }
+    });
+  });
+  document.querySelectorAll('[data-share]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var r = last[b.dataset.share];
+      if (!r) return;
+      var shareTicker = (state.ticker || '').replace(/\.L$/, '');
+      var shareUrl = 'https://hodlplaza.com/calc/' + (shareTicker ? '?t=' + encodeURIComponent(shareTicker) : '');
+      var shareText = r.text + T('\n너도 계산해봐', '\nTry it yourself:');
+      window.HodlShare.shareCard(r.title, r.lines, LANG, r.card, shareText, shareUrl).then(function (res) {
+        if (res === 'copied') toast(L.shareCopied);
+        else if (res === 'fail') toast(L.copyFail);
+        track('card_share', { tab: b.dataset.share, result: res });
+      });
     });
   });
   $('linkCopyBtn').addEventListener('click', function () {

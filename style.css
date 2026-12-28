@@ -525,6 +525,9 @@ button, input, select, textarea { font-family: inherit; }
 .tabs.pre-calc .tab[data-tab="feel"] { font-size: 14.4px; }
 
 /* #281 결과 이미지 저장 작은 버튼 (결과 영역 안에서만 표시) */
-.result-save-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.result-save-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.save-img-btn.share-btn { background: var(--accent); color: #10141f; }
+.actions-3 { grid-template-columns: 1fr 1fr 1.35fr; }
+.actions-3 .btn { padding: 13px 4px; font-size: 13px; }
 .save-img-btn { appearance: none; border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; min-height: 30px; cursor: pointer; }
 .save-img-btn:active { background: var(--accent); color: #10141f; }
