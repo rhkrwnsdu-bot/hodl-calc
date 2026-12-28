@@ -488,7 +488,7 @@
       drawFeelChart(r);
       $('feelResult').innerHTML = T('원가를 입력하면 배당 포함 실체감이 나옵니다.', 'Enter your cost to see the real, dividend-included result.');
       $('feelBars').innerHTML = ''; $('feelSummary').textContent = '';
-      last.feel = { title: T('실체감', 'Real return'), lines: [T('원가를 입력해 주세요.', 'Enter your cost.')], text: T('[레버리지 계산기] 실체감\n원가를 입력해 주세요.', '[Leverage Calculator] Real return\nEnter your cost.') };
+      last.feel = { title: T('실체감', 'Real return'), lines: [T('원가를 입력해 주세요.', 'Enter your cost.')], text: T('[레버 계산기] 실체감\n원가를 입력해 주세요.', '[Lever Calculator] Real return\nEnter your cost.') };
       return;
     }
     if (r.hasUnderlying) {
@@ -569,7 +569,7 @@
         summary
       ]
     };
-    last.feel.text = T('[레버리지 계산기] ', '[Leverage Calculator] ') + last.feel.title + '\n' + last.feel.lines.join('\n');
+    last.feel.text = T('[레버 계산기] ', '[Lever Calculator] ') + last.feel.title + '\n' + last.feel.lines.join('\n');
   }
 
   /* ---------- 감쇠 ---------- */
@@ -620,7 +620,7 @@
         summary
       ]
     };
-    last.lev.text = T('[레버리지 계산기] ', '[Leverage Calculator] ') + last.lev.title + '\n' + last.lev.lines.join('\n');
+    last.lev.text = T('[레버 계산기] ', '[Lever Calculator] ') + last.lev.title + '\n' + last.lev.lines.join('\n');
   }
 
   /* ---------- 본전 / 물타기 / 양도세 ---------- */
@@ -655,7 +655,7 @@
       title: lossPct + T('%에서 본전까지 ', '% to break-even ') + need,
       lines: [T('남은 돈은 원금의 ', 'Remaining: ') + Math.round(r.remainingRate * 100) + T('%', '% of principal'), underLine.replace(/<[^>]+>/g, ''), empathy].filter(Boolean)
     };
-    last.even.text = T('[레버리지 계산기] ', '[Leverage Calculator] ') + last.even.title + '\n' + empathy;
+    last.even.text = T('[레버 계산기] ', '[Lever Calculator] ') + last.even.title + '\n' + empathy;
   }
   function renderAvg() {
     var r = Calc.averagingDown({
@@ -666,7 +666,7 @@
       $('avgResult').innerHTML = T('숫자를 넣어 주세요.', 'Enter numbers.');
       $('answer-avg').innerHTML = T('숫자를 넣어 주세요.', 'Enter numbers.');
       $('avgSummary').textContent = T('기존 보유·추가 매수·현재가를 넣으면 새 평단이 계산돼요.', 'Enter holdings, add amount and current price to get the new average.');
-      last.avg = { title: L.tabAvg, lines: [T('숫자를 넣어 주세요.', 'Enter numbers.')], text: T('[레버리지 계산기] 물타기\n숫자를 넣어 주세요.', '[Leverage Calculator] Avg down\nEnter numbers.') };
+      last.avg = { title: L.tabAvg, lines: [T('숫자를 넣어 주세요.', 'Enter numbers.')], text: T('[레버 계산기] 물타기\n숫자를 넣어 주세요.', '[Lever Calculator] Avg down\nEnter numbers.') };
       return;
     }
     $('avgResult').innerHTML =
@@ -694,7 +694,7 @@
         summary
       ]
     };
-    last.avg.text = T('[레버리지 계산기] ', '[Leverage Calculator] ') + last.avg.title + '\n' + last.avg.lines.join('\n');
+    last.avg.text = T('[레버 계산기] ', '[Lever Calculator] ') + last.avg.title + '\n' + last.avg.lines.join('\n');
   }
   function usd(n) { return '$' + n.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
   function markTaxCurrency() {
@@ -709,7 +709,7 @@
     if ($('taxGain').value === '') {
       $('taxResult').innerHTML = T('숫자를 넣어 주세요.', 'Enter numbers.');
       $('answer-tax').innerHTML = T('숫자를 넣어 주세요.', 'Enter numbers.');
-      last.tax = { title: L.tabTax, lines: [T('숫자를 넣어 주세요.', 'Enter numbers.')], text: T('[레버리지 계산기] 양도세\n숫자를 넣어 주세요.', '[Leverage Calculator] Tax (Korea Tax Rule)\nEnter numbers.') };
+      last.tax = { title: L.tabTax, lines: [T('숫자를 넣어 주세요.', 'Enter numbers.')], text: T('[레버 계산기] 양도세\n숫자를 넣어 주세요.', '[Lever Calculator] Tax (Korea Tax Rule)\nEnter numbers.') };
       return;
     }
     var amountWon = state.taxCurrency === 'USD' ? val('taxGain') * val('taxRate') : val('taxGain') * 10000;
@@ -738,7 +738,7 @@
         T('간이 계산이며 세무상담이 아닙니다.', 'Simplified estimate, not tax advice. (Korea Tax Rule)')
       ]
     };
-    last.tax.text = T('[레버리지 계산기] ', '[Leverage Calculator] ') + last.tax.title + '\n' + last.tax.lines.join('\n');
+    last.tax.text = T('[레버 계산기] ', '[Lever Calculator] ') + last.tax.title + '\n' + last.tax.lines.join('\n');
   }
 
   function renderAll() {
@@ -1028,8 +1028,8 @@
     window.HODL_UI_LANG = LANG;
     document.documentElement.lang = LANG;
     document.title = LANG === 'en'
-      ? 'Leverage Calculator | hodlplaza.com'
-      : '레버리지 계산기 | hodlplaza.com';
+      ? 'Lever Calculator | hodlplaza.com'
+      : '레버 계산기 | hodlplaza.com';
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var v = L[el.dataset.i18n]; if (v != null) el.textContent = v;
     });
