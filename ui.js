@@ -373,7 +373,7 @@
       drawFeelChart(r);
       $('feelResult').innerHTML = '원가를 입력하면 배당 포함 실체감이 나옵니다.';
       $('feelBars').innerHTML = ''; $('feelSummary').textContent = '';
-      last.feel = { title: '실체감', lines: ['원가를 입력해 주세요.'], text: '[호들 계산기] 실체감\n원가를 입력해 주세요.' };
+      last.feel = { title: '실체감', lines: ['원가를 입력해 주세요.'], text: '[HODL (레버리지) 계산기] 실체감\n원가를 입력해 주세요.' };
       return;
     }
     if (r.hasUnderlying) {
@@ -431,7 +431,7 @@
         summary
       ]
     };
-    last.feel.text = '[호들 계산기] ' + last.feel.title + '\n' + last.feel.lines.join('\n');
+    last.feel.text = '[HODL (레버리지) 계산기] ' + last.feel.title + '\n' + last.feel.lines.join('\n');
   }
 
   /* ---------- 감쇠 ---------- */
@@ -466,7 +466,7 @@
         summary
       ]
     };
-    last.lev.text = '[호들 계산기] ' + last.lev.title + '\n' + last.lev.lines.join('\n');
+    last.lev.text = '[HODL (레버리지) 계산기] ' + last.lev.title + '\n' + last.lev.lines.join('\n');
   }
 
   /* ---------- 본전 / 물타기 / 양도세 ---------- */
@@ -492,7 +492,7 @@
       title: lossPct + '%에서 본전까지 ' + need,
       lines: ['남은 돈은 원금의 ' + Math.round(r.remainingRate * 100) + '%', empathy]
     };
-    last.even.text = '[호들 계산기] ' + last.even.title + '\n' + empathy;
+    last.even.text = '[HODL (레버리지) 계산기] ' + last.even.title + '\n' + empathy;
   }
   function renderAvg() {
     var r = Calc.averagingDown({
@@ -518,7 +518,7 @@
         summary
       ]
     };
-    last.avg.text = '[호들 계산기] ' + last.avg.title + '\n' + last.avg.lines.join('\n');
+    last.avg.text = '[HODL (레버리지) 계산기] ' + last.avg.title + '\n' + last.avg.lines.join('\n');
   }
   function usd(n) { return '$' + n.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
   function markTaxCurrency() {
@@ -549,7 +549,7 @@
         '간이 계산이며 세무상담이 아닙니다.'
       ]
     };
-    last.tax.text = '[호들 계산기] ' + last.tax.title + '\n' + last.tax.lines.join('\n');
+    last.tax.text = '[HODL (레버리지) 계산기] ' + last.tax.title + '\n' + last.tax.lines.join('\n');
   }
 
   function renderAll() {

@@ -2,7 +2,7 @@
 /* hodl-calc 문구 모음 (다국어 확장 자리 — 현재 ko만) */
 window.HODL_LANG = {
   ko: {
-    appTitle: '호들 계산기',
+    appTitle: 'HODL (레버리지) 계산기',
     appSub: '실체감 · 감쇠 · 본전 · 물타기 · 양도세',
     pricePlaceholder: '시세 연동 예정',
     tabs: ['실체감', '감쇠', '본전', '물타기', '양도세'],
