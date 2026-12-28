@@ -2,7 +2,14 @@
 /* hodl-calc UI: 실체감(원가+날짜 실데이터) · 감쇠 · 본전 · 물타기 · 양도세
    금액 입력은 전부 만 원 단위, 내부 계산은 원 단위. */
 (function () {
-  var L = window.HODL_LANG.ko;
+  var LANG = 'ko';
+  try { if (localStorage.getItem('hodl-calc-lang') === 'en') LANG = 'en'; } catch (e) { /* 무시 */ }
+  var L = window.HODL_LANG[LANG];
+  function T(ko, en) { return LANG === 'en' ? en : ko; }
+  var NAME_EN = { '반도체지수':'Semis index','반도체':'Semiconductors','기술주':'Tech','미국채':'US Treasuries','테슬라':'Tesla','엔비디아':'NVIDIA','코인베이스':'Coinbase','러셀2000':'Russell 2000','다우':'Dow','금융':'Financials','구글':'Google','넷플릭스':'Netflix','로빈후드':'Robinhood','리게티':'Rigetti','리츠':'REITs','마이크로소프트':'Microsoft','마이크론':'Micron','메타':'Meta','바이오':'Biotech','브라질':'Brazil','신흥국':'Emerging mkts','아마존':'Amazon','아이온큐':'IonQ','알리바바':'Alibaba','애플':'Apple','비트코인':'Bitcoin','슈퍼마이크로':'Super Micro','비트코인/이더리움':'BTC/ETH','이더리움':'Ethereum' };
+  var GROUP_EN = { '지수':'Index','단일':'Single','영국장':'London' };
+  function locName(n) { return LANG === 'en' && NAME_EN[n] ? NAME_EN[n] : n; }
+  function pairName(pair) { return locName(pair.name || UNDER_NAME[pair.under] || pair.under); }
   var Calc = window.HodlCalc;
   var HIST = window.HODL_HISTORY || null;
   var LS_KEY = 'hodl-calc-v2';
@@ -45,6 +52,11 @@
   function won(n) {
     var sign = n < 0 ? '-' : '';
     var a = Math.abs(n);
+    if (LANG === 'en') {
+      if (a >= 1e6) return sign + (Math.round(a / 1e5) / 10).toLocaleString('en-US') + 'M KRW';
+      if (a >= 1e3) return sign + (Math.round(a / 100) / 10).toLocaleString('en-US') + 'K KRW';
+      return sign + Math.round(a).toLocaleString('en-US') + ' KRW';
+    }
     if (a >= 1e8) {
       var eok = Math.floor(a / 1e8);
       var rest = Math.round((a - eok * 1e8) / 1e4);
@@ -166,6 +178,7 @@
       };
       Object.keys(FIELDS).concat(FEEL_FIELDS).forEach(function (id) { data.fields[id] = $(id).value; });
       localStorage.setItem(LS_KEY, JSON.stringify(data));
+      try { localStorage.setItem('hodl-calc-lang', LANG); } catch (e2) { /* 무시 */ }
     } catch (e) { /* 무시 */ }
   }
   function restore() {
@@ -241,8 +254,9 @@
     });
     var btn = $('calcBtn');
     btn.disabled = !inputsValid();
-    btn.textContent = state.dirty && !state.calculated ? '값이 바뀌었어요 — 다시 계산하기' : '계산기 돌려 보기';
+    btn.textContent = state.dirty && !state.calculated ? L.calcAgain : L.calcBtn;
     $('feelResults').hidden = !state.calculated;
+    $('tabsNav').classList.toggle('pre-calc', !state.calculated);
   }
   function markPreset() {
     var tickerVal = $('feelTicker').value.trim();
@@ -268,22 +282,26 @@
       var o = HIST.symbols[pair.etf];
       $('feelDate').min = o.start; $('feelDate').max = o.end;
       $('feelMonth').min = o.start.slice(0, 7); $('feelMonth').max = o.end.slice(0, 7);
-      $('feelRangeNote').textContent = pair.etf.replace(/\.L$/, '') + ' 상장 ' + o.start + '부터 선택 가능 · ' + (pair.name || UNDER_NAME[pair.under] || pair.under) + ' · 배당 세후 합산 · 주간 종가';
-      $('levAutoNote').textContent = '진짜 수익? 탭 입력 기준 고정 표시입니다 (' + pair.etf.replace(/\.L$/, '') + ' · ' + state.buyDate + ' 매수 가정).';
+      $('feelRangeNote').textContent = LANG === 'en'
+        ? pair.etf.replace(/\.L$/, '') + ' listed ' + o.start + ' · ' + pairName(pair) + ' · dividends after tax · weekly closes'
+        : pair.etf.replace(/\.L$/, '') + ' 상장 ' + o.start + '부터 선택 가능 · ' + (pair.name || UNDER_NAME[pair.under] || pair.under) + ' · 배당 세후 합산 · 주간 종가';
+      $('levAutoNote').textContent = LANG === 'en'
+        ? 'Fixed to your Real return? inputs (' + pair.etf.replace(/\.L$/, '') + ' · bought ' + state.buyDate + ').'
+        : '진짜 수익? 탭 입력 기준 고정 표시입니다 (' + pair.etf.replace(/\.L$/, '') + ' · ' + state.buyDate + ' 매수 가정).';
     } else {
       $('feelRangeNote').textContent = '';
-      $('levAutoNote').textContent = '진짜 수익? 탭에서 종목·원가·날짜를 넣고 계산하면 여기에 표시됩니다.';
+      $('levAutoNote').textContent = T('진짜 수익? 탭에서 종목·원가·날짜를 넣고 계산하면 여기에 표시됩니다.', 'Enter ticker, cost and date in Real return? and run it — results show here.');
     }
     if (document.activeElement !== $('feelDate')) $('feelDate').value = state.buyDate;
     if (document.activeElement !== $('feelMonth')) $('feelMonth').value = state.buyDate ? state.buyDate.slice(0, 7) : '';
   }
   function setTab(tab) {
-    if (!$('panel-' + tab)) tab = 'feel';
+    if (!$('panel-' + tab) || !state.calculated) tab = 'feel';
     state.tab = tab;
     document.querySelectorAll('.tabs .tab').forEach(function (b) {
       b.classList.toggle('active', b.dataset.tab === tab || (b.id === 'moreTabBtn' && (tab === 'avg' || tab === 'tax')));
     });
-    $('moreTabBtn').textContent = tab === 'avg' ? '물타기 ▾' : (tab === 'tax' ? '양도세 ▾' : '기타 ▾');
+    $('moreTabBtn').textContent = tab === 'avg' ? L.tabAvg + ' ▾' : (tab === 'tax' ? L.tabTax + ' ▾' : L.tabMore);
     $('moreMenu').hidden = true;
     $('moreTabBtn').setAttribute('aria-expanded', 'false');
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + tab); });
@@ -390,9 +408,9 @@
       { color: '#f7931a', points: under }
     ], [a.buyE.date, a.lastE.date]);
     legend.innerHTML =
-      '<span><i style="background:#ff5c8a"></i>내 레버 실제(배당 합침)</span>' +
-      '<span><i style="background:#4da3ff"></i>단순 배수 기대</span>' +
-      '<span><i style="background:#f7931a"></i>' + (a.pair.name || UNDER_NAME[a.pair.under] || a.pair.under) + '</span>';
+      '<span><i style="background:#ff5c8a"></i>' + T('내 레버 실제(배당 합침)', 'My leverage (incl. div)') + '</span>' +
+      '<span><i style="background:#4da3ff"></i>' + T('단순 배수 기대', 'Simple multiple') + '</span>' +
+      '<span><i style="background:#f7931a"></i>' + pairName(a.pair) + '</span>';
   }
   function renderFeel() {
     markPreset();
@@ -403,75 +421,78 @@
       leverage: val('feelLev'),
       underlyingReturnPct: underRaw === '' ? null : Number(underRaw)
     });
-    var name = state.preset === 'CUSTOM' ? (state.ticker || '직접 입력') : state.preset.replace(/\.L$/, '');
+    var name = state.preset === 'CUSTOM' ? (state.ticker || T('직접 입력', 'Manual')) : state.preset.replace(/\.L$/, '');
     if (!r.valid) {
       $('feelKiller').textContent = '';
-      $('feelSimpleResult').innerHTML = '<div class="feel-simple-card"><span class="k">원가를 입력해 주세요</span></div>';
+      $('feelSimpleResult').innerHTML = '<div class="feel-simple-card"><span class="k">' + T('원가를 입력해 주세요', 'Enter your cost') + '</span></div>';
       $('feelBubble').textContent = '';
       drawFeelChart(r);
-      $('feelResult').innerHTML = '원가를 입력하면 배당 포함 실체감이 나옵니다.';
+      $('feelResult').innerHTML = T('원가를 입력하면 배당 포함 실체감이 나옵니다.', 'Enter your cost to see the real, dividend-included result.');
       $('feelBars').innerHTML = ''; $('feelSummary').textContent = '';
-      last.feel = { title: '실체감', lines: ['원가를 입력해 주세요.'], text: '[레버리지 계산기] 실체감\n원가를 입력해 주세요.' };
+      last.feel = { title: T('실체감', 'Real return'), lines: [T('원가를 입력해 주세요.', 'Enter your cost.')], text: T('[레버리지 계산기] 실체감\n원가를 입력해 주세요.', '[Leverage Calculator] Real return\nEnter your cost.') };
       return;
     }
     if (r.hasUnderlying) {
       var expRate = Math.max(-1, r.expectedRate);
       var diff = Math.round((expRate - r.totalRate) * 100);
-      $('feelKiller').textContent = (state.feelExample ? '예시: ' : '') + (diff <= 0
-        ? '원래 ' + pct(expRate, 0) + '여야 했는데 → 진짜 ' + pct(r.totalRate, 0) + '예요! (더 녹은 거 없음!)'
-        : '원래 ' + pct(expRate, 0) + '여야 했는데 → 진짜 ' + pct(r.totalRate, 0) + ' 됐어요! (차이 딱 ' + diff + '%)');
+      $('feelKiller').textContent = (state.feelExample ? T('예시: ', 'Example: ') : '') + (diff <= 0
+        ? T('원래 ' + pct(expRate, 0) + '여야 했는데 → 진짜 ' + pct(r.totalRate, 0) + '예요! (더 녹은 거 없음!)',
+            'Should have been ' + pct(expRate, 0) + ' → really ' + pct(r.totalRate, 0) + '! (no extra melt!)')
+        : T('원래 ' + pct(expRate, 0) + '여야 했는데 → 진짜 ' + pct(r.totalRate, 0) + ' 됐어요! (차이 딱 ' + diff + '%)',
+            'Should have been ' + pct(expRate, 0) + ' → really ' + pct(r.totalRate, 0) + '! (gap: ' + diff + '%)'));
     } else {
-      $('feelKiller').textContent = (state.feelExample ? '예시: ' : '') + '배당까지 합친 진짜 숫자를 보세요!';
+      $('feelKiller').textContent = (state.feelExample ? T('예시: ', 'Example: ') : '') + T('배당까지 합친 진짜 숫자를 보세요!', 'See the real number, dividends included!');
     }
     var realMoney = r.currentAmount + r.dividendNet;
     $('feelSimpleResult').innerHTML =
-      '<div class="feel-simple-card"><span class="k">화면 평가액</span><span class="v">' + won(r.currentAmount) + '</span></div>' +
-      '<div class="feel-simple-card"><span class="k">배당 합친 내 돈</span><span class="v">' + won(realMoney) + '</span></div>' +
+      '<div class="feel-simple-card"><span class="k">' + T('화면 평가액', 'On-screen value') + '</span><span class="v">' + won(r.currentAmount) + '</span></div>' +
+      '<div class="feel-simple-card"><span class="k">' + T('배당 합친 내 돈', 'My money incl. div') + '</span><span class="v">' + won(realMoney) + '</span></div>' +
       '<div class="feel-simple-card hero">' +
-      '<span class="pair"><span class="k">이론상 손익</span><span class="v ' + (r.hasUnderlying ? cls(Math.max(-1, r.expectedRate)) : 'flat') + '">' + (r.hasUnderlying ? pct(Math.max(-1, r.expectedRate)) : '—') + '</span>' +
+      '<span class="pair"><span class="k">' + T('이론상 손익', 'Theory P/L') + '</span><span class="v ' + (r.hasUnderlying ? cls(Math.max(-1, r.expectedRate)) : 'flat') + '">' + (r.hasUnderlying ? pct(Math.max(-1, r.expectedRate)) : '—') + '</span>' +
       '<span class="amt ' + (r.hasUnderlying ? cls(Math.max(-1, r.expectedRate)) : 'flat') + '">' + (r.hasUnderlying ? signedWon(r.buyAmount * Math.max(-1, r.expectedRate)) : '') + '</span></span>' +
-      '<span class="pair"><span class="k">진짜 손익</span><span class="v ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span>' +
+      '<span class="pair"><span class="k">' + T('진짜 손익', 'Real P/L') + '</span><span class="v ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span>' +
       '<span class="amt ' + cls(r.totalRate) + '">' + signedWon(realMoney - r.buyAmount) + '</span></span></div>';
     $('feelBubble').innerHTML = autoData && PAIRS[state.preset]
-      ? '<span class="line">' + autoData.buyE.date + ' 종가 매수 → ' + autoData.lastE.date + ' 종가</span>' +
-        '<span class="line">누적 배당(세후) ' + won(r.dividendNet) + ' 합산</span>'
+      ? '<span class="line">' + autoData.buyE.date + T(' 종가 매수 → ', ' close buy → ') + autoData.lastE.date + T(' 종가', ' close') + '</span>' +
+        '<span class="line">' + T('누적 배당(세후) ', 'Dividends after tax ') + won(r.dividendNet) + T(' 합산', ' included') + '</span>'
       : (r.dividendNet > 0
-        ? '화면엔 ' + pct(r.priceRate) + '처럼 보이지만 배당 합치면 진짜론 ' + pct(r.totalRate) + '예요!'
-        : '받은 배당이 없어서 화면 숫자가 곧 진짜 손익이에요.');
+        ? T('화면엔 ' + pct(r.priceRate) + '처럼 보이지만 배당 합치면 진짜론 ' + pct(r.totalRate) + '예요!',
+            'On screen it looks like ' + pct(r.priceRate) + ', but with dividends it is really ' + pct(r.totalRate) + '!')
+        : T('받은 배당이 없어서 화면 숫자가 곧 진짜 손익이에요.', 'No dividends received, so the on-screen number is your real P/L.'));
     if (state.calculated && state.tab === 'feel') drawFeelChart(r);
     var cagrText = r.cagrRate == null ? '—' : pct(r.cagrRate);
     var evenText = r.breakEvenRate == null ? '—'
-      : (r.breakEvenRate <= 0 ? '이미 배당 포함 본전 이상' : pct(r.breakEvenRate) + ' 더 올라야 본전');
+      : (r.breakEvenRate <= 0 ? T('이미 배당 포함 본전 이상', 'Already above break-even incl. div') : pct(r.breakEvenRate) + T(' 더 올라야 본전', ' more to break even'));
     $('feelResult').innerHTML =
-      '<span class="row-line">' + name + ' · 배당 포함 총수익률</span>' +
+      '<span class="row-line">' + name + T(' · 배당 포함 총수익률', ' · total return incl. div') + '</span>' +
       '<span class="big ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span><br>' +
-      '가격 손익률 <b class="' + cls(r.priceRate) + '">' + pct(r.priceRate) + '</b> · 배당순액 <b class="nowrap">' + won(r.dividendNet) + '</b><br>' +
-      '배당이 메운 몫 <b>' + ppText(r.dividendPp) + '</b> · 연환산 <b>' + cagrText + '</b><br>' +
-      '본전까지 <b>' + evenText + '</b>';
+      T('가격 손익률 ', 'Price return ') + '<b class="' + cls(r.priceRate) + '">' + pct(r.priceRate) + '</b> · ' + T('배당순액 ', 'Net div ') + '<b class="nowrap">' + won(r.dividendNet) + '</b><br>' +
+      T('배당이 메운 몫 ', 'Div offset ') + '<b>' + ppText(r.dividendPp) + '</b> · ' + T('연환산 ', 'CAGR ') + '<b>' + cagrText + '</b><br>' +
+      T('본전까지 ', 'To break-even ') + '<b>' + evenText + '</b>';
     var scale = Math.max(10, Math.abs(r.priceRate * 100), Math.abs(r.totalRate * 100),
       r.hasUnderlying ? Math.abs(r.expectedRate * 100) : 0);
-    var bars = '<div class="bar-block">' + barRow('가격 손익률', r.priceRate, scale) +
-      barRow('배당 포함 총수익률', r.totalRate, scale) + '</div>';
+    var bars = '<div class="bar-block">' + barRow(T('가격 손익률', 'Price return'), r.priceRate, scale) +
+      barRow(T('배당 포함 총수익률', 'Total incl. div'), r.totalRate, scale) + '</div>';
     var meltLine = '';
     if (r.hasUnderlying) {
-      bars += '<div class="bar-block">' + barRow('기대 배수 수익률', r.expectedRate, scale) +
-        barRow('실제 가격 수익률', r.priceRate, scale) +
-        barRow('배당 포함 총수익률', r.totalRate, scale) + '</div>';
-      meltLine = '녹은 차이 (실제−기대) ' + ppText(r.meltPp) + '.';
+      bars += '<div class="bar-block">' + barRow(T('기대 배수 수익률', 'Expected multiple'), r.expectedRate, scale) +
+        barRow(T('실제 가격 수익률', 'Actual price'), r.priceRate, scale) +
+        barRow(T('배당 포함 총수익률', 'Total incl. div'), r.totalRate, scale) + '</div>';
+      meltLine = T('녹은 차이 (실제−기대) ', 'Melt gap (actual−expected) ') + ppText(r.meltPp) + '.';
     }
     $('feelBars').innerHTML = bars;
-    var summary = name + ', 가격으로는 ' + pct(r.priceRate) + ', 배당까지 합치면 ' + pct(r.totalRate) + '입니다.' +
+    var summary = name + T(', 가격으로는 ', ': price ') + pct(r.priceRate) + T(', 배당까지 합치면 ', ', with dividends ') + pct(r.totalRate) + T('입니다.', '.') +
       (meltLine ? ' ' + meltLine : '');
     $('feelSummary').textContent = summary;
     last.feel = {
-      title: name + ' 실체감 ' + pct(r.totalRate) + ' (배당 포함)',
+      title: name + T(' 실체감 ', ' real ') + pct(r.totalRate) + T(' (배당 포함)', ' (incl. div)'),
       lines: [
-        '원가 ' + won(r.buyAmount) + ' · 화면 평가액 ' + won(r.currentAmount) + ' · 배당 합친 내 돈 ' + won(realMoney),
-        '가격 손익률 ' + pct(r.priceRate) + ' · 배당순액 ' + won(r.dividendNet),
+        T('원가 ', 'Cost ') + won(r.buyAmount) + T(' · 화면 평가액 ', ' · on-screen ') + won(r.currentAmount) + T(' · 배당 합친 내 돈 ', ' · incl. div ') + won(realMoney),
+        T('가격 손익률 ', 'Price return ') + pct(r.priceRate) + T(' · 배당순액 ', ' · net div ') + won(r.dividendNet),
         summary
       ]
     };
-    last.feel.text = '[레버리지 계산기] ' + last.feel.title + '\n' + last.feel.lines.join('\n');
+    last.feel.text = T('[레버리지 계산기] ', '[Leverage Calculator] ') + last.feel.title + '\n' + last.feel.lines.join('\n');
   }
 
   /* ---------- 감쇠 ---------- */
@@ -480,33 +501,33 @@
       principal: man('levPrincipal'), days: val('levDays'),
       volatility: val('levVol') / 100, totalReturn: val('levRet') / 100
     });
-    var names = { 1: '기초', 2: '2배', 3: '3배' };
+    var names = { 1: L.base, 2: L.lev2, 3: L.lev3 };
     $('levCards').innerHTML = [1, 2, 3].map(function (lv) {
       var r = sim.results[lv];
       return '<div class="lev-card' + (lv === state.highlight ? ' hl' : '') + '">' +
         '<div class="lv" style="color:' + window.HodlChart.COLORS[lv] + '">' + names[lv] + '</div>' +
         '<div class="fin">' + won(r.final) + '</div>' +
         '<div class="ret ' + cls(r.returnRate) + '">' + pct(r.returnRate) + '</div>' +
-        '<div class="decay">감쇠손실<br>' + (lv === 1 ? '—' : won(r.decayLoss)) + '</div></div>';
+        '<div class="decay">' + T('감쇠손실', 'Decay loss') + '<br>' + (lv === 1 ? '—' : won(r.decayLoss)) + '</div></div>';
     }).join('');
     if (state.tab === 'lev') window.HodlChart.draw($('levChart'), sim.series, state.highlight);
     var hl = sim.results[state.highlight], one = sim.results[1];
-    $('answer-lev').innerHTML = '오르내림 반복으로 녹은 돈은 약 <span class="' + (hl.decayLoss > 0 ? 'down' : 'up') + '">' + won(Math.abs(hl.decayLoss)) + '</span>이에요.';
-    var summary = (state.preset === 'CUSTOM' ? '직접' : state.preset) + ' 기준: ' + sim.days + '일 뒤 ' +
-      won(hl.final) + ' (' + pct(hl.returnRate) + '), 기초는 ' + pct(one.returnRate) +
-      '. 감쇠로 단순계산보다 ' + won(Math.abs(hl.decayLoss)) + ' ' + (hl.decayLoss >= 0 ? '덜 벌었습니다.' : '더 벌었습니다(추세 구간).');
+    $('answer-lev').innerHTML = T('오르내림 반복으로 녹은 돈은 약 ', 'Money melted by repeated swings: about ') + '<span class="' + (hl.decayLoss > 0 ? 'down' : 'up') + '">' + won(Math.abs(hl.decayLoss)) + '</span>' + T('이에요.', '.');
+    var summary = (state.preset === 'CUSTOM' ? T('직접', 'Manual') : state.preset) + T(' 기준: ', ': after ') + sim.days + T('일 뒤 ', ' days ') +
+      won(hl.final) + ' (' + pct(hl.returnRate) + ')' + T(', 기초는 ', ', base ') + pct(one.returnRate) +
+      T('. 감쇠로 단순계산보다 ', '. Decay vs simple math: ') + won(Math.abs(hl.decayLoss)) + ' ' + (hl.decayLoss >= 0 ? T('덜 벌었습니다.', 'less earned.') : T('더 벌었습니다(추세 구간).', 'more earned (trending).'));
     $('levSummary').textContent = summary;
     last.lev = {
-      title: '감쇠 ' + sim.days + '일 뒤 ' + pct(hl.returnRate),
+      title: T('감쇠 ', 'Decay ') + sim.days + T('일 뒤 ', 'd ') + pct(hl.returnRate),
       lines: [
-        '투자금 ' + won(sim.principal) + ' · 변동성 ' + $('levVol').value + '%/일 · 기초 ' + pct(sim.totalReturn),
-        '기초 ' + won(one.final) + ' (' + pct(one.returnRate) + ')',
-        '2배 ' + won(sim.results[2].final) + ' (' + pct(sim.results[2].returnRate) + ') 감쇠 ' + won(sim.results[2].decayLoss),
-        '3배 ' + won(sim.results[3].final) + ' (' + pct(sim.results[3].returnRate) + ') 감쇠 ' + won(sim.results[3].decayLoss),
+        T('투자금 ', 'Investment ') + won(sim.principal) + T(' · 변동성 ', ' · vol ') + $('levVol').value + T('%/일 · 기초 ', '%/day · base ') + pct(sim.totalReturn),
+        L.base + ' ' + won(one.final) + ' (' + pct(one.returnRate) + ')',
+        L.lev2 + ' ' + won(sim.results[2].final) + ' (' + pct(sim.results[2].returnRate) + ') ' + T('감쇠 ', 'decay ') + won(sim.results[2].decayLoss),
+        L.lev3 + ' ' + won(sim.results[3].final) + ' (' + pct(sim.results[3].returnRate) + ') ' + T('감쇠 ', 'decay ') + won(sim.results[3].decayLoss),
         summary
       ]
     };
-    last.lev.text = '[레버리지 계산기] ' + last.lev.title + '\n' + last.lev.lines.join('\n');
+    last.lev.text = T('[레버리지 계산기] ', '[Leverage Calculator] ') + last.lev.title + '\n' + last.lev.lines.join('\n');
   }
 
   /* ---------- 본전 / 물타기 / 양도세 ---------- */
@@ -516,26 +537,26 @@
     var need = pct(r.requiredGainRate, r.requiredGainRate >= 1 ? 0 : 1);
     $('evenRange').value = Math.min(-10, Math.max(-80, lossPct));
     $('answer-even').innerHTML = lossPct >= 0
-      ? '배당까지 합치면 이미 본전 위예요. 🎉'
-      : '본전까지 <span class="up">' + need + '</span> 더 올라야 해요.';
+      ? T('배당까지 합치면 이미 본전 위예요. 🎉', 'With dividends you are already above break-even. 🎉')
+      : T('본전까지 <span class="up">', 'Needs <span class="up">') + need + T('</span> 더 올라야 해요.', '</span> more to break even.');
     var pair = PAIRS[state.preset];
     var lev = pair ? pair.lev : val('feelLev');
-    var underName = pair ? (UNDER_NAME[pair.under] || pair.name || pair.under) : '기초자산';
+    var underName = pair ? locName(UNDER_NAME[pair.under] || pair.name || pair.under) : T('기초자산', 'Underlying');
     var underLine = (lossPct < 0 && lev > 0)
-      ? '<br>기초자산(' + underName + ')이 이론상 <b class="up">' + pct(r.requiredGainRate / lev, r.requiredGainRate / lev >= 1 ? 0 : 1) + '</b> 오르면 본전이에요. (' + lev + '배 기준)'
+      ? T('<br>기초자산(', '<br>Underlying (') + underName + T(')이 이론상 <b class="up">', ') theoretically <b class="up">') + pct(r.requiredGainRate / lev, r.requiredGainRate / lev >= 1 ? 0 : 1) + T('</b> 오르면 본전이에요. (', '</b> up = break-even (') + lev + T('배 기준)', 'x basis)')
       : '';
     $('evenResult').innerHTML =
-      (lossPct >= 0 ? '배당 포함 진짜 손익이 플러스라 본전 회복이 필요 없어요.<br>' :
-      '손실 <b>' + lossPct + '%</b> → 원금 회복까지<br>') +
+      (lossPct >= 0 ? T('배당 포함 진짜 손익이 플러스라 본전 회복이 필요 없어요.<br>', 'Real P/L incl. dividends is positive — no recovery needed.<br>') :
+      T('손실 <b>', 'Loss <b>') + lossPct + T('%</b> → 원금 회복까지<br>', '%</b> → to recover principal<br>')) +
       '<span class="big up">' + need + '</span><br>' +
-      '남은 돈은 원금의 ' + Math.round(r.remainingRate * 100) + '%입니다.' + underLine;
+      T('남은 돈은 원금의 ', 'Remaining: ') + Math.round(r.remainingRate * 100) + T('%입니다.', '% of principal.') + underLine;
     var empathy = L.empathy(Math.abs(lossPct), need);
     $('evenEmpathy').textContent = empathy;
     last.even = {
-      title: lossPct + '%에서 본전까지 ' + need,
-      lines: ['남은 돈은 원금의 ' + Math.round(r.remainingRate * 100) + '%', underLine.replace(/<[^>]+>/g, ''), empathy].filter(Boolean)
+      title: lossPct + T('%에서 본전까지 ', '% to break-even ') + need,
+      lines: [T('남은 돈은 원금의 ', 'Remaining: ') + Math.round(r.remainingRate * 100) + T('%', '% of principal'), underLine.replace(/<[^>]+>/g, ''), empathy].filter(Boolean)
     };
-    last.even.text = '[레버리지 계산기] ' + last.even.title + '\n' + empathy;
+    last.even.text = T('[레버리지 계산기] ', '[Leverage Calculator] ') + last.even.title + '\n' + empathy;
   }
   function renderAvg() {
     var r = Calc.averagingDown({
@@ -543,69 +564,70 @@
       addQty: val('avgQ2'), addPrice: man('avgP2'), currentPrice: man('avgCur')
     });
     if (!(r.totalQty > 0 && man('avgCur') > 0 && r.totalCost > 0)) {
-      $('avgResult').innerHTML = '숫자를 넣어 주세요.';
-      $('answer-avg').innerHTML = '숫자를 넣어 주세요.';
-      $('avgSummary').textContent = '기존 보유·추가 매수·현재가를 넣으면 새 평단이 계산돼요.';
-      last.avg = { title: '물타기', lines: ['숫자를 넣어 주세요.'], text: '[레버리지 계산기] 물타기\n숫자를 넣어 주세요.' };
+      $('avgResult').innerHTML = T('숫자를 넣어 주세요.', 'Enter numbers.');
+      $('answer-avg').innerHTML = T('숫자를 넣어 주세요.', 'Enter numbers.');
+      $('avgSummary').textContent = T('기존 보유·추가 매수·현재가를 넣으면 새 평단이 계산돼요.', 'Enter holdings, add amount and current price to get the new average.');
+      last.avg = { title: L.tabAvg, lines: [T('숫자를 넣어 주세요.', 'Enter numbers.')], text: T('[레버리지 계산기] 물타기\n숫자를 넣어 주세요.', '[Leverage Calculator] Avg down\nEnter numbers.') };
       return;
     }
     $('avgResult').innerHTML =
-      '새 평단 <span class="big">' + won(r.newAvg) + '</span> ' +
+      T('새 평단 ', 'New average ') + '<span class="big">' + won(r.newAvg) + '</span> ' +
       '<span class="' + cls(r.avgChangeRate) + '">(' + pct(r.avgChangeRate) + ')</span><br>' +
-      '총수량 <b>' + r.totalQty.toLocaleString('ko-KR') + '</b> · 총투자금 <b>' + won(r.totalCost) + '</b><br>' +
-      '현재 평가 <b>' + won(r.currentValue) + '</b> · 손익 ' +
+      T('총수량 <b>', 'Total shares <b>') + r.totalQty.toLocaleString('ko-KR') + T('</b> · 총투자금 <b>', '</b> · total cost <b>') + won(r.totalCost) + '</b><br>' +
+      T('현재 평가 <b>', 'Current value <b>') + won(r.currentValue) + T('</b> · 손익 ', '</b> · P/L ') +
       '<span class="' + cls(r.pnlRate) + '"><b>' + won(r.pnlAmount) + ' (' + pct(r.pnlRate) + ')</b></span>';
-    $('answer-avg').innerHTML = '더 사면 새 평단은 <span class="' + cls(r.avgChangeRate) + '">' + won(r.newAvg) + '</span> (' + pct(r.avgChangeRate) + ')가 돼요.';
+    $('answer-avg').innerHTML = T('더 사면 새 평단은 <span class="', 'Buying more makes the new average <span class="') + cls(r.avgChangeRate) + '">' + won(r.newAvg) + '</span> (' + pct(r.avgChangeRate) + T(')가 돼요.', ').');
     var summary = r.pnlRate >= 0
-      ? '물타기 후 플러스 구간입니다. 평단 ' + won(r.newAvg) + ' 아래로 내려오면 다시 마이너스입니다.'
-      : '본전까지 현재가에서 ' + pct(r.breakEvenGainRate) + ' 올라야 합니다.';
+      ? T('물타기 후 플러스 구간입니다. 평단 ', 'In profit after averaging down. Below the average ') + won(r.newAvg) + T(' 아래로 내려오면 다시 마이너스입니다.', ' it turns negative again.')
+      : T('본전까지 현재가에서 ', 'To break even, price must rise ') + pct(r.breakEvenGainRate) + T(' 올라야 합니다.', ' from here.');
     $('avgSummary').textContent = summary;
     last.avg = {
-      title: '새 평단 ' + won(r.newAvg) + ' (' + pct(r.avgChangeRate) + ')',
+      title: T('새 평단 ', 'New average ') + won(r.newAvg) + ' (' + pct(r.avgChangeRate) + ')',
       lines: [
-        '총수량 ' + r.totalQty + ' · 총투자금 ' + won(r.totalCost),
-        '현재 평가 ' + won(r.currentValue) + ' · 손익 ' + won(r.pnlAmount) + ' (' + pct(r.pnlRate) + ')',
+        T('총수량 ', 'Total shares ') + r.totalQty + T(' · 총투자금 ', ' · total cost ') + won(r.totalCost),
+        T('현재 평가 ', 'Current value ') + won(r.currentValue) + T(' · 손익 ', ' · P/L ') + won(r.pnlAmount) + ' (' + pct(r.pnlRate) + ')',
         summary
       ]
     };
-    last.avg.text = '[레버리지 계산기] ' + last.avg.title + '\n' + last.avg.lines.join('\n');
+    last.avg.text = T('[레버리지 계산기] ', '[Leverage Calculator] ') + last.avg.title + '\n' + last.avg.lines.join('\n');
   }
   function usd(n) { return '$' + n.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
   function markTaxCurrency() {
     document.querySelectorAll('#taxCurrencyToggle button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.taxCurrency === state.taxCurrency);
     });
-    $('taxGainLabel').textContent = state.taxCurrency === 'USD'
-      ? '해외주식 양도차익 (달러 USD, 1년 합산)' : '해외주식 양도차익 (만 원, 1년 합산)';
+    $('taxGainLabel').textContent = state.taxCurrency === 'USD' ? L.taxGainUsd : L.taxGainKrw;
+    $('taxRateLabel').textContent = L.taxRateLabel;
+    $('taxRuleNote').hidden = LANG !== 'en';
   }
   function renderTax() {
     if ($('taxGain').value === '') {
-      $('taxResult').innerHTML = '숫자를 넣어 주세요.';
-      $('answer-tax').innerHTML = '숫자를 넣어 주세요.';
-      last.tax = { title: '양도세', lines: ['숫자를 넣어 주세요.'], text: '[레버리지 계산기] 양도세\n숫자를 넣어 주세요.' };
+      $('taxResult').innerHTML = T('숫자를 넣어 주세요.', 'Enter numbers.');
+      $('answer-tax').innerHTML = T('숫자를 넣어 주세요.', 'Enter numbers.');
+      last.tax = { title: L.tabTax, lines: [T('숫자를 넣어 주세요.', 'Enter numbers.')], text: T('[레버리지 계산기] 양도세\n숫자를 넣어 주세요.', '[Leverage Calculator] Tax (Korea Tax Rule)\nEnter numbers.') };
       return;
     }
     var amountWon = state.taxCurrency === 'USD' ? val('taxGain') * val('taxRate') : man('taxGain');
     var r = Calc.capitalGainsTax({ gain: amountWon });
     var fxLine = state.taxCurrency === 'USD'
-      ? '양도차익 <b>' + usd(val('taxGain')) + '</b> × 환율 <b>' + val('taxRate').toLocaleString('ko-KR') + '원</b> = <b>' + won(r.gain) + '</b><br>'
-      : '양도차익 <b>' + won(r.gain) + '</b><br>';
+      ? T('양도차익 <b>', 'Gain <b>') + usd(val('taxGain')) + T('</b> × 환율 <b>', '</b> × FX <b>') + val('taxRate').toLocaleString('ko-KR') + T('원</b> = <b>', ' KRW</b> = <b>') + won(r.gain) + '</b><br>'
+      : T('양도차익 <b>', 'Gain <b>') + won(r.gain) + '</b><br>';
     $('taxResult').innerHTML = fxLine +
-      '기본공제 <b>' + won(r.deduction) + '</b> 차감 → 과세표준 <b>' + won(r.taxable) + '</b> × 22%<br>' +
-      '예상 세금 <span class="big down">' + won(r.tax) + '</span><br>' +
-      '세후 차익 <b>' + won(r.netGain) + '</b> (실효세율 ' + pct(r.effectiveRate) + ')';
+      T('기본공제 <b>', 'Deduction <b>') + won(r.deduction) + T('</b> 차감 → 과세표준 <b>', '</b> → taxable <b>') + won(r.taxable) + '</b> × 22%<br>' +
+      T('예상 세금 ', 'Estimated tax ') + '<span class="big down">' + won(r.tax) + '</span><br>' +
+      T('세후 차익 <b>', 'After-tax gain <b>') + won(r.netGain) + T('</b> (실효세율 ', '</b> (effective ') + pct(r.effectiveRate) + ')';
     $('answer-tax').innerHTML = r.gain <= 0
-      ? '지금 다 팔면 손실이라 세금은 0원이에요. 다른 이익과 합산하면 절세에 쓸 수 있어요.'
-      : '지금 다 팔면 세금은 약 <span class="down">' + won(r.tax) + '</span>이에요.';
+      ? T('지금 다 팔면 손실이라 세금은 0원이에요. 다른 이익과 합산하면 절세에 쓸 수 있어요.', 'Selling all now is a loss, so tax is 0. Offsetting other gains can save tax. (Korea Tax Rule)')
+      : T('지금 다 팔면 세금은 약 <span class="down">', 'Selling all now, tax is about <span class="down">') + won(r.tax) + T('</span>이에요.', '</span>. (Korea Tax Rule)');
     last.tax = {
-      title: '양도차익 ' + won(r.gain) + ' → 세금 ' + won(r.tax),
+      title: T('양도차익 ', 'Gain ') + won(r.gain) + T(' → 세금 ', ' → tax ') + won(r.tax) + T('', ' (Korea Tax Rule)'),
       lines: [
-        '과세표준 ' + won(r.taxable) + ' (기본공제 250만 원 차감) × 22%',
-        '세후 차익 ' + won(r.netGain) + ' · 실효세율 ' + pct(r.effectiveRate),
-        '간이 계산이며 세무상담이 아닙니다.'
+        T('과세표준 ', 'Taxable ') + won(r.taxable) + T(' (기본공제 250만 원 차감) × 22%', ' (KRW 2.5M deduction) × 22%'),
+        T('세후 차익 ', 'After-tax gain ') + won(r.netGain) + T(' · 실효세율 ', ' · effective ') + pct(r.effectiveRate),
+        T('간이 계산이며 세무상담이 아닙니다.', 'Simplified estimate, not tax advice. (Korea Tax Rule)')
       ]
     };
-    last.tax.text = '[레버리지 계산기] ' + last.tax.title + '\n' + last.tax.lines.join('\n');
+    last.tax.text = T('[레버리지 계산기] ', '[Leverage Calculator] ') + last.tax.title + '\n' + last.tax.lines.join('\n');
   }
 
   function renderAll() {
@@ -727,7 +749,7 @@
     var shown = tickerExpanded ? matches : matches.slice(0, 2);
     box.innerHTML = shown.map(function (p) {
       return '<button type="button" class="ticker-item" data-ticker="' + p.etf + '"><b>' + p.etf.replace(/\.L$/, '') + '</b>' +
-        '<span>' + p.group + ' · ' + (p.name || p.under) + ' ' + p.lev + '배 · ' + (p.since || '').slice(0, 7) + '~</span></button>';
+        '<span>' + (LANG === 'en' ? (GROUP_EN[p.group] || p.group) : p.group) + ' · ' + locName(p.name || p.under) + ' ' + p.lev + T('배', 'x') + ' · ' + (p.since || '').slice(0, 7) + '~</span></button>';
     }).join('') + (!tickerExpanded && matches.length > 2
       ? '<button type="button" class="ticker-more" id="tickerMoreBtn" aria-label="종목 더 보기">⋯</button>' : '');
     box.hidden = false;
@@ -826,7 +848,7 @@
       var r = last[b.dataset.copy];
       if (!r) return;
       var copyTicker = (state.ticker || '').replace(/\.L$/, '');
-      var copyText = r.text + '\n너도 계산해봐 https://hodlplaza.com/calc/' + (copyTicker ? '?t=' + encodeURIComponent(copyTicker) : '');
+      var copyText = r.text + T('\n너도 계산해봐 ', '\nTry it yourself: ') + 'https://hodlplaza.com/calc/' + (copyTicker ? '?t=' + encodeURIComponent(copyTicker) : '');
       window.HodlShare.copyText(copyText).then(function (ok) {
         toast(ok ? L.copied : L.copyFail);
         track('result_copy', { tab: b.dataset.copy, result: ok ? 'ok' : 'fail' });
@@ -836,7 +858,7 @@
   document.querySelectorAll('[data-card]').forEach(function (b) {
     b.addEventListener('click', function () {
       var r = last[b.dataset.card];
-      if (r) { window.HodlShare.downloadCard(r.title, r.lines); track('card_download', { tab: b.dataset.card }); }
+      if (r) { window.HodlShare.downloadCard(r.title, r.lines, LANG); track('card_download', { tab: b.dataset.card }); }
     });
   });
   $('linkCopyBtn').addEventListener('click', function () {
@@ -875,8 +897,46 @@
     }, 150);
   });
 
+  /* ---------- KR/EN ---------- */
+  function applyLang() {
+    L = window.HODL_LANG[LANG];
+    window.HODL_UI_LANG = LANG;
+    document.documentElement.lang = LANG;
+    document.title = LANG === 'en'
+      ? 'Leverage Calculator — Real return? Why melt? Break-even?'
+      : '레버리지 계산기 — 진짜 수익? 왜 녹았지? 본전까지?';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var v = L[el.dataset.i18n]; if (v != null) el.textContent = v;
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      var v = L[el.dataset.i18nHtml]; if (v != null) el.innerHTML = v;
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (el) {
+      var v = L[el.dataset.i18nPh]; if (v != null) el.placeholder = v;
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      var v = L[el.dataset.i18nAria]; if (v != null) el.setAttribute('aria-label', v);
+    });
+    document.querySelectorAll('.lang-toggle button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.lang === LANG);
+    });
+    $('taxGuide').innerHTML = L.taxGuide.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    markTaxCurrency();
+  }
+  document.querySelectorAll('.lang-toggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (LANG === b.dataset.lang) return;
+      LANG = b.dataset.lang;
+      try { localStorage.setItem('hodl-calc-lang', LANG); } catch (e) { /* 무시 */ }
+      applyLang();
+      renderAll();
+      setTab(state.tab);
+      track('lang_toggle', { tab: state.tab, lang: LANG });
+    });
+  });
+
   /* ---------- 초기화 ---------- */
-  $('taxGuide').innerHTML = L.taxGuide.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  applyLang();
   restore();
   markTaxCurrency();
   applyAuto();

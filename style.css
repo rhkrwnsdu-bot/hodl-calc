@@ -351,3 +351,54 @@ input[type="number"], input[type="text"], input[type="date"], input[type="month"
 .date-label-row { justify-content: space-between; }
 .row2 > label { margin-top: 12px; }
 .panel .actions .btn { min-height: 48px; }
+
+/* #247 부제 괄호·정렬 1px·1탭→4탭·스크롤바 숨김·KR/EN */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; }
+.sub-accent { color: var(--accent); font-weight: 400; }
+.sub-dot { font-size: 1.3em; padding: 0 3px; vertical-align: -1px; }
+.top-actions { position: absolute; top: 2px; right: 0; display: flex; gap: 6px; align-items: center; }
+.top .link-copy { position: static; }
+.lang-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; height: 26px; }
+.lang-toggle button {
+  appearance: none; border: 0; background: var(--card2); color: var(--muted);
+  font-size: 10px; font-weight: 800; padding: 4px 8px; height: 26px; cursor: pointer; line-height: 1;
+}
+.lang-toggle button.active { background: var(--accent); color: #1a1206; }
+/* 계산 전 1탭 */
+.tabs.pre-calc { grid-template-columns: 1fr; }
+.tabs.pre-calc .tab[data-tab="lev"],
+.tabs.pre-calc .tab[data-tab="even"],
+.tabs.pre-calc .tab-more { display: none; }
+/* 원가/날짜 1px 정렬: 동일 라벨 영역(24+4+24) 뒤 입력 시작, 동일 1fr 폭 */
+#panel-feel.mode-simple .simple-inputs {
+  grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; align-items: start;
+}
+#panel-feel.mode-simple.is-custom .simple-inputs { margin-top: 6px; }
+#panel-feel.mode-simple .simple-inputs > *,
+#panel-feel.mode-simple .simple-inputs label { min-width: 0; }
+#panel-feel.mode-simple .field-label-row,
+#panel-feel.mode-simple .date-label-row {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
+  height: 52px; gap: 4px; overflow: hidden;
+}
+#panel-feel.mode-simple .field-label-row > span,
+#panel-feel.mode-simple .date-label-row > span:first-child {
+  display: flex; align-items: center; height: 24px; line-height: 24px; white-space: nowrap;
+}
+#panel-feel.mode-simple .date-mode { display: inline-flex; gap: 4px; height: 24px; flex: none; }
+#panel-feel.mode-simple .date-mode button { height: 24px; min-height: 24px; }
+#panel-feel.mode-simple .simple-inputs input[type="number"],
+#panel-feel.mode-simple .simple-inputs input[type="date"],
+#panel-feel.mode-simple .simple-inputs input[type="month"] {
+  width: 100%; min-width: 0; height: 44px; min-height: 44px; margin-top: 4px;
+  padding-top: 0; padding-bottom: 0; line-height: 42px;
+}
+/* 전 탭 행 정렬: 라벨 길이가 달라도 입력 하단 수평선 일치 */
+.row2 { align-items: stretch; }
+.row2 > label { display: flex; flex-direction: column; min-width: 0; }
+.row2 > label > input { margin-top: auto; }
+.money-helper { min-height: 15px; }
+.money-helper:empty { min-height: 15px; margin-top: 4px; }
+html[lang="en"] .top h1 { font-size: 26px; }
+html[lang="en"] footer .note.center { white-space: normal; font-size: 11px; line-height: 1.5; }

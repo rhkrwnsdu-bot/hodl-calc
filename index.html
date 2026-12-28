@@ -24,20 +24,25 @@
 <div class="wrap">
 
   <header class="top">
-    <button type="button" class="btn ghost link-copy" id="linkCopyBtn">링크 복사</button>
-    <h1>레버리지 계산기 <small class="brand-sub">(HODL Plaza)</small></h1>
-    <p class="sub"><b class="sub-accent">종목</b>·<b class="sub-accent">원가</b>·<b class="sub-accent">날짜</b>만 넣으면 다 계산돼요</p>
+    <div class="top-actions">
+      <span class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="ko" class="active">KR</button><button type="button" data-lang="en">EN</button>
+      </span>
+      <button type="button" class="btn ghost link-copy" id="linkCopyBtn" data-i18n="linkCopy">링크 복사</button>
+    </div>
+    <h1><span data-i18n="appTitle">레버리지 계산기</span> <small class="brand-sub">(HODL Plaza)</small></h1>
+    <p class="sub"><span class="sub-accent" data-i18n-html="subAccent">(종목 <span class="sub-dot">•</span> 원가 <span class="sub-dot">•</span> 날짜)</span><span data-i18n="subRest">만 넣으면 다 계산돼요</span></p>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="계산기 탭">
-    <button type="button" role="tab" data-tab="feel" class="tab active">진짜 수익?</button>
-    <button type="button" role="tab" data-tab="lev" class="tab">왜 녹았지?</button>
-    <button type="button" role="tab" data-tab="even" class="tab">본전까지?</button>
+  <nav class="tabs pre-calc" id="tabsNav" role="tablist" aria-label="계산기 탭">
+    <button type="button" role="tab" data-tab="feel" class="tab active" data-i18n="tabFeel">진짜 수익?</button>
+    <button type="button" role="tab" data-tab="lev" class="tab" data-i18n="tabLev">왜 녹았지?</button>
+    <button type="button" role="tab" data-tab="even" class="tab" data-i18n="tabEven">본전까지?</button>
     <div class="tab-more">
       <button type="button" class="tab" id="moreTabBtn" aria-haspopup="true" aria-expanded="false">기타 ▾</button>
       <div class="more-menu" id="moreMenu" hidden>
-        <button type="button" data-more-tab="avg">물타기</button>
-        <button type="button" data-more-tab="tax">양도세</button>
+        <button type="button" data-more-tab="avg" data-i18n="tabAvg">물타기</button>
+        <button type="button" data-more-tab="tax" data-i18n="tabTax">양도세</button>
       </div>
     </div>
   </nav>
@@ -45,21 +50,21 @@
   <main>
     <!-- 진짜 수익: 입력 3개 게이트, 상세 마크업은 숨김 -->
     <section class="panel active mode-simple" id="panel-feel">
-      <div class="input-prompt-row"><p class="input-prompt">아래 3가지만 넣으세요</p><button type="button" class="btn ghost prompt-reset" id="feelGateResetBtn">초기화</button></div>
-      <label class="only-simple req-field" id="fieldTicker">내 종목 <span class="check">✓</span>
-        <input type="text" id="feelTicker" value="" placeholder="예: TQQQ (검색)" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="내 종목 티커 검색·직접 입력">
+      <div class="input-prompt-row"><p class="input-prompt" data-i18n="prompt">아래 3가지만 넣으세요</p><button type="button" class="btn ghost prompt-reset" id="feelGateResetBtn" data-i18n="reset">초기화</button></div>
+      <label class="only-simple req-field" id="fieldTicker"><span data-i18n="myTicker">내 종목</span> <span class="check">✓</span>
+        <input type="text" id="feelTicker" value="" placeholder="예: TQQQ (검색)" data-i18n-ph="tickerPh" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="내 종목 티커 검색·직접 입력" data-i18n-aria="tickerAria">
       </label>
       <div class="ticker-results" id="tickerResults" hidden></div>
       <p class="example-badge" id="feelExampleBadge" hidden></p>
 
       <div class="simple-inputs">
-      <label class="req-field" id="fieldBuy"><span class="field-label-row"><span>내 원가 (만 원) <span class="check">✓</span></span></span>
-        <input type="number" id="feelBuy" inputmode="numeric" min="0" step="any" value="" placeholder="예: 1000">
+      <label class="req-field" id="fieldBuy"><span class="field-label-row"><span><span data-i18n="myCost">내 원가 (만 원)</span> <span class="check">✓</span></span></span>
+        <input type="number" id="feelBuy" inputmode="numeric" min="0" step="any" value="" placeholder="예: 1000" data-i18n-ph="ex1000">
         <span class="money-helper" data-helper-for="feelBuy"></span>
       </label>
 
       <div class="only-auto">
-        <label class="req-field" id="fieldDate"><span class="date-label-row"><span>내 매수 날짜 <span class="check">✓</span></span><span class="presets date-mode" id="dateModeToggle" role="group" aria-label="날짜 입력 방식"><button type="button" data-date-mode="month" class="active">연·월로</button><button type="button" data-date-mode="date">날짜로</button></span></span>
+        <label class="req-field" id="fieldDate"><span class="date-label-row"><span><span data-i18n="myDate">내 매수 날짜</span> <span class="check">✓</span></span><span class="presets date-mode" id="dateModeToggle" role="group" aria-label="날짜 입력 방식" data-i18n-aria="dateModeAria"><button type="button" data-date-mode="month" class="active" data-i18n="byMonth">연·월로</button><button type="button" data-date-mode="date" data-i18n="byDate">날짜로</button></span></span>
           <input type="date" id="feelDate" value="">
           <input type="month" id="feelMonth" value="" hidden>
         </label>
@@ -67,18 +72,18 @@
       </div>
       </div>
       <div class="only-custom only-simple manual-fallback" id="feelManualFallback">
-        <p class="note">내장 실데이터에 없는 종목이에요. 아래 수동 입력으로 바로 계산해 보세요.</p>
+        <p class="note" data-i18n="manualNote">내장 실데이터에 없는 종목이에요. 아래 수동 입력으로 바로 계산해 보세요.</p>
         <div class="row2">
-          <label>기초자산 수익률 (%)
-            <input type="number" id="feelManualUnder" inputmode="decimal" step="any" placeholder="예: 30">
+          <label><span data-i18n="manualUnder">기초자산 수익률 (%)</span>
+            <input type="number" id="feelManualUnder" inputmode="decimal" step="any" placeholder="예: 30" data-i18n-ph="ex30">
           </label>
-          <label>배수
+          <label><span data-i18n="levMult">배수</span>
             <input type="number" id="feelManualLev" inputmode="decimal" step="any" value="2">
           </label>
-          <label>지금 남은 돈 (만 원)
+          <label><span data-i18n="curMoney">지금 남은 돈 (만 원)</span>
             <input type="number" id="feelManualCur" inputmode="numeric" min="0" step="any">
           </label>
-          <label>받은 배당 (만 원, 세후)
+          <label><span data-i18n="divReceived">받은 배당 (만 원, 세후)</span>
             <input type="number" id="feelManualDiv" inputmode="numeric" min="0" step="any" value="0">
           </label>
         </div>
@@ -86,39 +91,39 @@
 
       <div class="only-detail">
         <div class="row2">
-          <label>배수
+          <label><span data-i18n="levMult">배수</span>
             <input type="number" id="feelLev" inputmode="decimal" step="any" value="3">
           </label>
-          <label>보유 연수 (년)
+          <label><span data-i18n="years">보유 연수 (년)</span>
             <input type="number" id="feelYears" inputmode="decimal" min="0" step="any" value="3">
           </label>
         </div>
-        <label>지금 남은 돈 (만 원)
+        <label><span data-i18n="curMoney">지금 남은 돈 (만 원)</span>
           <input type="number" id="feelCur" inputmode="numeric" min="0" step="any" value="700">
           <span class="money-helper" data-helper-for="feelCur"></span>
         </label>
-        <label>기초자산 같은 기간 수익률 (%, 선택)
-          <input type="number" id="feelUnder" inputmode="decimal" step="any" value="" placeholder="자동 계산">
+        <label><span data-i18n="underRetOpt">기초자산 같은 기간 수익률 (%, 선택)</span>
+          <input type="number" id="feelUnder" inputmode="decimal" step="any" value="" placeholder="자동 계산" data-i18n-ph="autoCalc">
         </label>
-        <label>누적 배당 (만 원)
+        <label><span data-i18n="divCum">누적 배당 (만 원)</span>
           <input type="number" id="feelDiv" inputmode="numeric" min="0" step="any" value="100">
           <span class="money-helper" data-helper-for="feelDiv"></span>
         </label>
         <div class="presets tax-currency" id="feelTaxToggle" role="group" aria-label="배당 세전 세후 선택">
-          <button type="button" data-feel-tax="pre" class="active">세전 (15% 차감)</button>
-          <button type="button" data-feel-tax="post">세후 (받은 금액)</button>
+          <button type="button" data-feel-tax="pre" class="active" data-i18n="preTax">세전 (15% 차감)</button>
+          <button type="button" data-feel-tax="post" data-i18n="postTax">세후 (받은 금액)</button>
         </div>
         <div class="actions">
-          <button type="button" class="btn ghost" id="feelExampleBtn">예시 값 넣기</button>
-          <button type="button" class="btn ghost" id="feelResetBtn">초기화</button>
+          <button type="button" class="btn ghost" id="feelExampleBtn" data-i18n="exampleBtn">예시 값 넣기</button>
+          <button type="button" class="btn ghost" id="feelResetBtn" data-i18n="reset">초기화</button>
         </div>
       </div>
 
-      <button type="button" class="btn calc-btn" id="calcBtn" disabled>계산기 돌려 보기</button>
+      <button type="button" class="btn calc-btn" id="calcBtn" disabled data-i18n="calcBtn">계산기 돌려 보기</button>
       <div class="only-simple" id="feelResults" hidden>
         <p class="feel-killer" id="feelKiller"></p>
         <div class="feel-simple-cards" id="feelSimpleResult"></div>
-        <canvas id="feelChart" class="chart feel-chart" height="200" aria-label="매수일부터 최신일까지 실제 3선 비교 그래프"></canvas>
+        <canvas id="feelChart" class="chart feel-chart" height="200" aria-label="매수일부터 최신일까지 실제 3선 비교 그래프" data-i18n-aria="feelChartAria"></canvas>
         <div class="legend" id="feelLegend"></div>
         <p class="feel-bubble" id="feelBubble"></p>
       </div>
@@ -126,12 +131,12 @@
         <div class="big-result feel-result" id="feelResult"></div>
         <div id="feelBars"></div>
         <p class="summary" id="feelSummary"></p>
-        <p class="note">수식: 가격수익률 = 현재÷원가−1, 총수익률 = (현재+배당순액−원가)÷원가, 녹은 차이 = 실제 가격수익률 − 기초수익률×배수. 실데이터는 내장 스냅샷(주간 갱신) 기준이며 입력값은 이 기기에만 저장됩니다.</p>
+        <p class="note" data-i18n="feelFormula">수식: 가격수익률 = 현재÷원가−1, 총수익률 = (현재+배당순액−원가)÷원가, 녹은 차이 = 실제 가격수익률 − 기초수익률×배수. 실데이터는 내장 스냅샷(주간 갱신) 기준이며 입력값은 이 기기에만 저장됩니다.</p>
         <div class="actions">
-          <button type="button" class="btn" data-copy="feel">결과 복사</button>
-          <button type="button" class="btn ghost" data-card="feel">이미지 카드 저장</button>
+          <button type="button" class="btn" data-copy="feel"><span data-i18n="copyResult">결과 복사</span></button>
+          <button type="button" class="btn ghost" data-card="feel"><span data-i18n="saveCard">이미지 카드 저장</span></button>
         </div>
-        <p class="note">복사가 안 되면 결과 문장을 길게 눌러 직접 복사해 주세요.</p>
+        <p class="note" data-i18n="copyHelp">복사가 안 되면 결과 문장을 길게 눌러 직접 복사해 주세요.</p>
       </div>
     </section>
 
@@ -139,95 +144,96 @@
     <section class="panel" id="panel-lev">
       <p class="big-answer" id="answer-lev"></p>
       <p class="note" id="levAutoNote"></p>
-      <label>투자금 (만 원)
+      <label><span data-i18n="principal">투자금 (만 원)</span>
         <input type="number" id="levPrincipal" inputmode="numeric" min="0" step="any" value="1000" readonly>
         <span class="money-helper" data-helper-for="levPrincipal"></span>
       </label>
       <div class="row2">
-        <label>기간 (일)
+        <label><span data-i18n="days">기간 (일)</span>
           <input type="number" id="levDays" inputmode="numeric" min="1" max="3650" step="1" value="60" readonly>
         </label>
-        <label>일간 변동성 (%)
+        <label><span data-i18n="vol">일간 변동성 (%)</span>
           <input type="number" id="levVol" inputmode="decimal" min="0" max="50" step="0.1" value="3" readonly>
         </label>
       </div>
-      <label>기초자산 총수익률 (%)
+      <label><span data-i18n="underTotal">기초자산 총수익률 (%)</span>
         <input type="number" id="levRet" inputmode="decimal" step="any" value="0" readonly>
       </label>
       <div class="cards" id="levCards"></div>
-      <canvas id="levChart" class="chart" height="220" aria-label="기초·2배·3배 잔액 그래프"></canvas>
+      <canvas id="levChart" class="chart" height="220" aria-label="기초·2배·3배 잔액 그래프" data-i18n-aria="levChartAria"></canvas>
       <div class="legend">
-        <span><i style="background:#f7931a"></i>기초</span>
-        <span><i style="background:#4da3ff"></i>2배</span>
-        <span><i style="background:#ff5c8a"></i>3배</span>
+        <span><i style="background:#f7931a"></i><span data-i18n="base">기초</span></span>
+        <span><i style="background:#4da3ff"></i><span data-i18n="lev2">2배</span></span>
+        <span><i style="background:#ff5c8a"></i><span data-i18n="lev3">3배</span></span>
       </div>
       <p class="summary" id="levSummary"></p>
-      <details class="how"><summary>계산 방법</summary><p class="note">진짜 수익에서 종목·날짜를 고르면 기간·실제 일간 변동성·기초자산 수익률이 자동 채워집니다. 값은 진짜 수익? 탭 입력 기준으로 고정 표시됩니다. 녹은 돈 = 단순계산 − 실제 복리 잔액.</p></details>
+      <details class="how"><summary data-i18n="how">계산 방법</summary><p class="note" data-i18n="levHow">진짜 수익에서 종목·날짜를 고르면 기간·실제 일간 변동성·기초자산 수익률이 자동 채워집니다. 값은 진짜 수익? 탭 입력 기준으로 고정 표시됩니다. 녹은 돈 = 단순계산 − 실제 복리 잔액.</p></details>
       <div class="actions">
-        <button type="button" class="btn" data-copy="lev">결과 복사</button>
-        <button type="button" class="btn ghost" data-card="lev">이미지 카드 저장</button>
+        <button type="button" class="btn" data-copy="lev"><span data-i18n="copyResult">결과 복사</span></button>
+        <button type="button" class="btn ghost" data-card="lev"><span data-i18n="saveCard">이미지 카드 저장</span></button>
       </div>
     </section>
 
     <!-- 본전 -->
     <section class="panel" id="panel-even">
       <p class="big-answer" id="answer-even"></p>
-      <button type="button" class="btn ghost link-reset" data-link-reset="even" hidden>↩ 진짜 수익 기준값으로 되돌리기</button>
-      <label>현재 손실률 (%)
+      <button type="button" class="btn ghost link-reset" data-link-reset="even" hidden data-i18n="linkReset">↩ 진짜 수익 기준값으로 되돌리기</button>
+      <label><span data-i18n="lossNow">현재 손실률 (%)</span>
         <input type="number" id="evenLoss" inputmode="decimal" min="-99" max="0" step="1" value="-50">
       </label>
-      <input type="range" id="evenRange" min="-80" max="-10" step="1" value="-50" aria-label="손실률 슬라이더">
+      <input type="range" id="evenRange" min="-80" max="-10" step="1" value="-50" aria-label="손실률 슬라이더" data-i18n-aria="lossSliderAria">
       <div class="big-result" id="evenResult"></div>
       <p class="summary" id="evenEmpathy"></p>
-      <details class="how"><summary>계산 방법</summary><p class="note">수식: 필요 상승률 = 1 ÷ (1 + 손실률) − 1. -50%면 남은 돈이 절반이라 +100%가 필요합니다.</p></details>
+      <details class="how"><summary data-i18n="how">계산 방법</summary><p class="note" data-i18n="evenHow">수식: 필요 상승률 = 1 ÷ (1 + 손실률) − 1. -50%면 남은 돈이 절반이라 +100%가 필요합니다.</p></details>
       <div class="actions">
-        <button type="button" class="btn" data-copy="even">문구 복사</button>
-        <button type="button" class="btn ghost" data-card="even">이미지 카드 저장</button>
+        <button type="button" class="btn" data-copy="even"><span data-i18n="copyText">문구 복사</span></button>
+        <button type="button" class="btn ghost" data-card="even"><span data-i18n="saveCard">이미지 카드 저장</span></button>
       </div>
     </section>
 
     <!-- 물타기 -->
     <section class="panel" id="panel-avg">
       <p class="big-answer" id="answer-avg"></p>
-      <button type="button" class="btn ghost link-reset" data-link-reset="avg" hidden>↩ 진짜 수익 기준값으로 되돌리기</button>
+      <button type="button" class="btn ghost link-reset" data-link-reset="avg" hidden data-i18n="linkReset">↩ 진짜 수익 기준값으로 되돌리기</button>
       <div class="row2">
-        <label>기존 보유수량
+        <label><span data-i18n="avgQ1">기존 보유수량</span>
           <input type="number" id="avgQ1" inputmode="decimal" min="0" step="any" value="10">
         </label>
-        <label>기존 평단 (만 원)
+        <label><span data-i18n="avgA1">기존 평단 (만 원)</span>
           <input type="number" id="avgA1" inputmode="numeric" min="0" step="any" value="10">
           <span class="money-helper" data-helper-for="avgA1"></span>
         </label>
       </div>
       <div class="row2">
-        <label>추가 매수수량
+        <label><span data-i18n="avgQ2">추가 매수수량</span>
           <input type="number" id="avgQ2" inputmode="decimal" min="0" step="any" value="10">
         </label>
-        <label>추가 매수가격 (만 원)
+        <label><span data-i18n="avgP2">추가 매수가격 (만 원)</span>
           <input type="number" id="avgP2" inputmode="numeric" min="0" step="any" value="7">
           <span class="money-helper" data-helper-for="avgP2"></span>
         </label>
       </div>
-      <label>현재가 (만 원)
+      <label><span data-i18n="avgCur">현재가 (만 원)</span>
         <input type="number" id="avgCur" inputmode="numeric" min="0" step="any" value="8">
         <span class="money-helper" data-helper-for="avgCur"></span>
       </label>
       <div class="big-result" id="avgResult"></div>
       <p class="summary" id="avgSummary"></p>
-      <details class="how"><summary>계산 방법</summary><p class="note">수식: 새 평단 = (기존수량×평단 + 추가수량×매수가) ÷ 총수량. 수수료·세금은 제외했습니다. 주수·평단은 매수일·최신 종가와 환율 가정으로 역산합니다.</p></details>
+      <details class="how"><summary data-i18n="how">계산 방법</summary><p class="note" data-i18n="avgHow">수식: 새 평단 = (기존수량×평단 + 추가수량×매수가) ÷ 총수량. 수수료·세금은 제외했습니다. 주수·평단은 매수일·최신 종가와 환율 가정으로 역산합니다.</p></details>
       <div class="actions">
-        <button type="button" class="btn" data-copy="avg">결과 복사</button>
-        <button type="button" class="btn ghost" data-card="avg">이미지 카드 저장</button>
+        <button type="button" class="btn" data-copy="avg"><span data-i18n="copyResult">결과 복사</span></button>
+        <button type="button" class="btn ghost" data-card="avg"><span data-i18n="saveCard">이미지 카드 저장</span></button>
       </div>
     </section>
 
     <!-- 양도세 -->
     <section class="panel" id="panel-tax">
       <p class="big-answer" id="answer-tax"></p>
-      <button type="button" class="btn ghost link-reset" data-link-reset="tax" hidden>↩ 진짜 수익 기준값으로 되돌리기</button>
-      <div class="presets tax-currency" id="taxCurrencyToggle" role="group" aria-label="양도차익 통화 선택">
-        <button type="button" data-tax-currency="KRW" class="active">원화</button>
-        <button type="button" data-tax-currency="USD">달러 USD</button>
+      <p class="note" id="taxRuleNote" hidden>(Korea Tax Rule) Korean capital-gains tax rules apply.</p>
+      <button type="button" class="btn ghost link-reset" data-link-reset="tax" hidden data-i18n="linkReset">↩ 진짜 수익 기준값으로 되돌리기</button>
+      <div class="presets tax-currency" id="taxCurrencyToggle" role="group" aria-label="양도차익 통화 선택" data-i18n-aria="taxCcyAria">
+        <button type="button" data-tax-currency="KRW" class="active" data-i18n="krw">원화</button>
+        <button type="button" data-tax-currency="USD" data-i18n="usd">달러 USD</button>
       </div>
       <label><span id="taxGainLabel">해외주식 양도차익 (만 원, 1년 합산)</span>
         <input type="number" id="taxGain" inputmode="decimal" step="any" value="1000">
@@ -238,25 +244,24 @@
       </label>
       <div class="big-result" id="taxResult"></div>
       <ul class="guide" id="taxGuide"></ul>
-      <details class="how"><summary>계산 방법</summary><p class="note">수식: 과세표준 = max(0, 양도차익 − 기본공제 250만 원), 세금 = 과세표준 × 22%. 달러 입력 시 입력 환율로 간이 환산합니다.
-        <b>간이 계산이며 세무상담이 아닙니다.</b></p></details>
+      <details class="how"><summary data-i18n="how">계산 방법</summary><p class="note" data-i18n="taxHow">수식: 과세표준 = max(0, 양도차익 − 기본공제 250만 원), 세금 = 과세표준 × 22%. 달러 입력 시 입력 환율로 간이 환산합니다. 간이 계산이며 세무상담이 아닙니다.</p></details>
       <div class="actions">
-        <button type="button" class="btn" data-copy="tax">결과 복사</button>
-        <button type="button" class="btn ghost" data-card="tax">이미지 카드 저장</button>
+        <button type="button" class="btn" data-copy="tax"><span data-i18n="copyResult">결과 복사</span></button>
+        <button type="button" class="btn ghost" data-card="tax"><span data-i18n="saveCard">이미지 카드 저장</span></button>
       </div>
     </section>
 
-    <div class="ad-slot" aria-label="광고 슬롯 자리">광고 슬롯 (빈 자리)</div>
+    <div class="ad-slot" aria-label="광고 슬롯 자리" data-i18n="adSlot">광고 슬롯 (빈 자리)</div>
 
     <a class="plaza-card" href="https://hodlplaza.com" target="_blank" rel="noopener">
       <span class="plaza-emoji">🏛️</span>
-      <span><b>비트코인 광장 놀러 가기 <span class="plaza-arrow">→</span></b><br><small>hodlplaza.com — 호들러들이 모이는 3D 광장</small></span>
+      <span><b><span data-i18n="plazaGo">비트코인 광장 놀러 가기</span> <span class="plaza-arrow">→</span></b><br><small data-i18n="plazaSub">hodlplaza.com — 호들러들이 모이는 3D 광장</small></span>
     </a>
   </main>
 
   <footer>
-    <p class="note center"><span class="line">간이 시뮬레이션입니다. 실제 수익률·세금과 다를 수 있으며</span> <span class="line">투자·세무 상담이 아닙니다.</span></p>
-    <div class="ad-slot" aria-label="광고 슬롯 자리">광고 슬롯 (빈 자리)</div>
+    <p class="note center"><span class="line" data-i18n="disclaimer">간이 시뮬레이션입니다. 실제 수익률·세금과 다를 수 있으며 투자·세무 상담이 아닙니다.</span></p>
+    <div class="ad-slot" aria-label="광고 슬롯 자리" data-i18n="adSlot">광고 슬롯 (빈 자리)</div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -54,7 +54,7 @@ window.HodlShare = (function () {
   }
 
   // 1080x1080 결과 카드 PNG 다운로드
-  function downloadCard(title, lines) {
+  function downloadCard(title, lines, lang) {
     var S = 1080;
     var canvas = document.createElement('canvas');
     canvas.width = S; canvas.height = S;
@@ -70,7 +70,7 @@ window.HodlShare = (function () {
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f7931a';
     ctx.font = 'bold 44px system-ui, sans-serif';
-    ctx.fillText('레버리지 계산기', 80, 130);
+    ctx.fillText(lang === 'en' ? 'Leverage Calculator' : '레버리지 계산기', 80, 130);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 64px system-ui, sans-serif';
     var y = 240;
@@ -88,7 +88,7 @@ window.HodlShare = (function () {
     });
     ctx.fillStyle = '#8b95a7';
     ctx.font = '38px system-ui, sans-serif';
-    ctx.fillText('hodlplaza.com · 간이 계산, 투자·세무 상담 아님', 80, S - 80);
+    ctx.fillText(lang === 'en' ? 'hodlplaza.com · simplified, not advice' : 'hodlplaza.com · 간이 계산, 투자·세무 상담 아님', 80, S - 80);
 
     var a = document.createElement('a');
     a.download = 'hodl-calc-card.png';
