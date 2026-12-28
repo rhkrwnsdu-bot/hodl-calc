@@ -65,8 +65,7 @@
 
       <div class="only-auto">
         <label class="req-field" id="fieldDate"><span class="date-label-row"><span><span data-i18n="myDate">내 매수 날짜</span> <span class="check">✓</span></span><span class="presets date-mode" id="dateModeToggle" role="group" aria-label="날짜 입력 방식" data-i18n-aria="dateModeAria"><button type="button" data-date-mode="month" class="active" data-i18n="byMonth">연·월로</button><button type="button" data-date-mode="date" data-i18n="byDate">날짜로</button></span></span>
-          <input type="date" id="feelDate" value="">
-          <input type="month" id="feelMonth" value="" hidden>
+          <span class="date-input-wrap"><input type="date" id="feelDate" value=""><input type="month" id="feelMonth" value="" hidden><span class="date-placeholder" id="feelDatePlaceholder" aria-hidden="true">연·월 선택</span></span>
         </label>
         <p class="note" id="feelRangeNote"></p>
       </div>

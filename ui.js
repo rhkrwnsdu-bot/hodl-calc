@@ -294,6 +294,12 @@
     }
     if (document.activeElement !== $('feelDate')) $('feelDate').value = state.buyDate;
     if (document.activeElement !== $('feelMonth')) $('feelMonth').value = state.buyDate ? state.buyDate.slice(0, 7) : '';
+    var dateEmpty = !state.buyDate;
+    $('feelDate').classList.toggle('is-empty', dateEmpty);
+    $('feelMonth').classList.toggle('is-empty', dateEmpty);
+    var datePh = $('feelDatePlaceholder');
+    datePh.hidden = !dateEmpty;
+    datePh.textContent = state.dateMode === 'date' ? L.pickDate : L.pickMonth;
   }
   function setTab(tab) {
     if (!$('panel-' + tab) || !state.calculated) tab = 'feel';

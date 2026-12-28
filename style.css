@@ -402,3 +402,29 @@ input[type="number"], input[type="text"], input[type="date"], input[type="month"
 .money-helper:empty { min-height: 15px; margin-top: 4px; }
 html[lang="en"] .top h1 { font-size: 26px; }
 html[lang="en"] footer .note.center { white-space: normal; font-size: 11px; line-height: 1.5; }
+
+/* #249 라벨 top 0px 정렬 + 빈 날짜 안내 */
+#panel-feel.mode-simple .simple-inputs > label,
+#panel-feel.mode-simple .simple-inputs .only-auto,
+#panel-feel.mode-simple .simple-inputs .only-auto > label {
+  margin-top: 0; padding-top: 0;
+}
+#panel-feel.mode-simple .field-label-row,
+#panel-feel.mode-simple .date-label-row {
+  align-items: flex-start; justify-content: flex-start;
+  height: 52px; padding-top: 0; margin-top: 0;
+}
+#panel-feel.mode-simple .field-label-row > span,
+#panel-feel.mode-simple .date-label-row > span:first-child {
+  height: 24px; line-height: 24px; margin-top: 0; padding-top: 0;
+}
+.date-input-wrap { position: relative; display: block; margin-top: 4px; height: 44px; }
+.date-input-wrap input[type="date"],
+.date-input-wrap input[type="month"] { margin-top: 0; }
+.date-input-wrap input.is-empty { color: transparent; }
+.date-placeholder {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 15px; font-weight: 700;
+  pointer-events: none; white-space: nowrap;
+}
+.date-placeholder[hidden] { display: none; }
