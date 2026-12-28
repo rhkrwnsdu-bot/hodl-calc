@@ -834,11 +834,21 @@
   $('feelGateResetBtn').addEventListener('click', function () {
     state.preset = 'CUSTOM'; state.ticker = ''; state.buyDate = '';
     state.calculated = false; state.dirty = false; state.manual = false; state.feelExample = false;
+    state.feelTaxMode = 'pre'; state.avgTouched = false;
+    state.linked = { lev: true, even: true, avg: true, tax: true };
     autoData = null;
-    ['feelTicker', 'feelBuy', 'feelDate', 'feelMonth', 'feelManualCur', 'feelManualUnder'].forEach(function (id) { $(id).value = ''; });
+    last = {};
+    [
+      'feelTicker', 'feelBuy', 'feelDate', 'feelMonth',
+      'feelManualUnder', 'feelManualLev', 'feelManualCur', 'feelManualDiv',
+      'feelUnder', 'feelLev', 'feelYears', 'feelCur', 'feelDiv',
+      'levPrincipal', 'levDays', 'levVol', 'levRet',
+      'evenLoss', 'avgQ1', 'avgA1', 'avgQ2', 'avgP2', 'avgCur', 'taxGain'
+    ].forEach(function (id) { $(id).value = ''; });
     $('tickerResults').hidden = true;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     renderAll();
-    $('feelTicker').focus();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   });
   var plazaCard = document.querySelector('.plaza-card');
   if (plazaCard) plazaCard.addEventListener('click', function () { track('plaza_click', { tab: state.tab }); });
