@@ -462,14 +462,14 @@
     if (!ser) { canvas.style.display = 'none'; legend.innerHTML = ''; return; }
     canvas.style.display = '';
     window.HodlChart.drawLines(canvas, [
-      { color: '#ff5c8a', points: ser.actual },
-      { color: '#4da3ff', points: ser.expected, dash: [5, 4] },
-      { color: '#f7931a', points: ser.under }
+      { color: '#f7931a', endColor: r.totalRate >= 0 ? '#35c759' : '#ff5c5c', points: ser.actual },
+      { color: '#8b95a7', points: ser.expected, dash: [5, 4] },
+      { color: '#4da3ff', points: ser.under }
     ], [a.buyE.date, a.lastE.date]);
     legend.innerHTML =
-      '<span><i style="background:#ff5c8a"></i>' + T('내 레버 실제(배당 합침)', 'My leverage (incl. div)') + '</span>' +
-      '<span><i style="background:#4da3ff"></i>' + T('단순 배수 기대', 'Simple multiple') + '</span>' +
-      '<span><i style="background:#f7931a"></i>' + pairName(a.pair) + '</span>';
+      '<span><i style="background:#f7931a"></i>' + T('내 레버 실제(배당 합침)', 'My leverage (incl. div)') + '</span>' +
+      '<span><i style="background:#8b95a7"></i>' + T('단순 배수 기대', 'Simple multiple') + '</span>' +
+      '<span><i style="background:#4da3ff"></i>' + pairName(a.pair) + '</span>';
   }
   function renderFeel() {
     markPreset();
@@ -554,9 +554,9 @@
           date: buyDatePill(),
           chart: ser ? {
             lines: [
-              { color: '#ff5c8a', label: T('내 돈(배당 포함)', 'Mine incl. div'), main: true, points: ser.actual },
-              { color: '#4da3ff', label: T('단순 배수 기대', 'Simple multiple'), dash: [7, 7], points: ser.expected },
-              { color: '#f7931a', label: pairName(autoData.pair), points: ser.under }
+              { color: '#f7931a', endColor: r.totalRate >= 0 ? '#35c759' : '#ff5c5c', label: T('내 돈(배당 포함)', 'Mine incl. div'), main: true, points: ser.actual },
+              { color: '#8b95a7', label: T('단순 배수 기대', 'Simple multiple'), dash: [7, 7], points: ser.expected },
+              { color: '#4da3ff', label: pairName(autoData.pair), points: ser.under }
             ],
             xLabels: [autoData.buyE.date, autoData.lastE.date]
           } : null

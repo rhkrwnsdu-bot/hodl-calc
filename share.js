@@ -165,7 +165,7 @@ window.HodlShare = (function () {
       ctx.beginPath(); ctx.arc(X(first.t), Y(first.v), ln.main ? 9 : 6, 0, Math.PI * 2);
       ctx.fillStyle = ln.color; ctx.fill();
       ctx.beginPath(); ctx.arc(X(last.t), Y(last.v), ln.main ? 13 : 7, 0, Math.PI * 2);
-      ctx.fillStyle = ln.color; ctx.fill();
+      ctx.fillStyle = ln.endColor || ln.color; ctx.fill();
       if (ln.main) {
         ctx.beginPath(); ctx.arc(X(last.t), Y(last.v), 6, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff'; ctx.fill();

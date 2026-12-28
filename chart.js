@@ -130,7 +130,8 @@ window.HodlChart = (function () {
       var lastP = ln.points[ln.points.length - 1];
       if (lastP) {
         ctx.beginPath(); ctx.arc(x(lastP.t), y(lastP.v), 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = ln.color; ctx.fill();
+        ctx.fillStyle = ln.endColor || ln.color; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
       }
     });
   }
