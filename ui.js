@@ -749,7 +749,8 @@
   }
   $('feelTicker').addEventListener('focus', function () { renderTickerResults($('feelTicker').value); });
   document.querySelectorAll('#dateModeToggle button').forEach(function (b) {
-    b.addEventListener('click', function () {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
       state.dateMode = b.dataset.dateMode;
       renderAll();
     });

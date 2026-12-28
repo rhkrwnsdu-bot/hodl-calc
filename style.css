@@ -315,3 +315,10 @@ details.how { margin-top: 12px; } details.how summary { font-size: 13px; color: 
 .input-prompt-row .input-prompt { margin: 2px 0 4px; }
 .prompt-reset { padding: 5px 10px; font-size: 12px; min-height: 30px; flex: none; }
 input[readonly] { opacity: .75; }
+
+/* #240 날짜 버튼 축소: 내 매수 날짜 옆 작은 버튼, 위 여백 높이 유지 */
+.date-label-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#panel-feel.mode-simple .date-mode { display: inline-flex; gap: 4px; margin-top: 0; flex: none; }
+#panel-feel.mode-simple .date-mode button { min-height: 24px; padding: 2px 6px; font-size: 11px; letter-spacing: -0.5px; border-radius: 999px; white-space: nowrap; }
+#panel-feel.mode-simple .simple-inputs .only-auto { padding-top: 42px; }
+#panel-feel.mode-simple.is-custom .simple-inputs .only-auto { padding-top: 0; }
