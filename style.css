@@ -523,3 +523,8 @@ button, input, select, textarea { font-family: inherit; }
 }
 /* #269 진짜 수익? 탭 글자 80%: 18px -> 14.4px */
 .tabs.pre-calc .tab[data-tab="feel"] { font-size: 14.4px; }
+
+/* #281 결과 이미지 저장 작은 버튼 (결과 영역 안에서만 표시) */
+.result-save-row { display: flex; justify-content: flex-end; margin-top: 8px; }
+.save-img-btn { appearance: none; border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; min-height: 30px; cursor: pointer; }
+.save-img-btn:active { background: var(--accent); color: #10141f; }
