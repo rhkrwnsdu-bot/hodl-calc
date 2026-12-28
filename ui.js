@@ -1,6 +1,6 @@
 'use strict';
 /* hodl-calc UI: 실체감(원가+날짜 실데이터) · 감쇠 · 본전 · 물타기 · 양도세
-   금액 입력은 전부 만 원 단위, 내부 계산은 원 단위. */
+   금액 입력은 KR 만 원 / EN 달러($) 단위, 내부 계산은 KR 원 / EN 달러 단위. */
 (function () {
   var LANG = 'ko';
   try { if (localStorage.getItem('hodl-calc-lang') === 'en') LANG = 'en'; } catch (e) { /* 무시 */ }
@@ -41,7 +41,18 @@
 
   function $(id) { return document.getElementById(id); }
   function val(id) { return Number($(id).value) || 0; }
-  function man(id) { return val(id) * 10000; } // 만 원 입력 -> 원
+  function man(id) { return LANG === 'en' ? val(id) : val(id) * 10000; } // KR 만 원->원, EN 달러 그대로
+  function toInput(amount) { return LANG === 'en' ? String(Math.round(amount)) : String(Math.round(amount / 1000) / 10); }
+  var MONEY_FIELDS = ['feelBuy', 'feelCur', 'feelDiv', 'feelManualCur', 'feelManualDiv', 'levPrincipal', 'avgA1', 'avgP2', 'avgCur'];
+  function convertMoneyFields(from, to) {
+    if (from === to) return;
+    var fx = val('taxRate') || 1400;
+    MONEY_FIELDS.forEach(function (id) {
+      if ($(id).value === '') return;
+      var v = val(id);
+      $(id).value = to === 'en' ? String(Math.round(v * 10000 / fx)) : String(Math.round(v * fx / 1000) / 10);
+    });
+  }
   function pct(rate, digits) {
     var v = rate * 100;
     return (v > 0 ? '+' : '') + v.toFixed(digits == null ? 1 : digits) + '%';
@@ -53,9 +64,8 @@
     var sign = n < 0 ? '-' : '';
     var a = Math.abs(n);
     if (LANG === 'en') {
-      if (a >= 1e6) return sign + (Math.round(a / 1e5) / 10).toLocaleString('en-US') + 'M KRW';
-      if (a >= 1e3) return sign + (Math.round(a / 100) / 10).toLocaleString('en-US') + 'K KRW';
-      return sign + Math.round(a).toLocaleString('en-US') + ' KRW';
+      if (a >= 1e6) return sign + '$' + (Math.round(a / 1e4) / 100).toLocaleString('en-US') + 'M';
+      return sign + '$' + Math.round(a).toLocaleString('en-US');
     }
     if (a >= 1e8) {
       var eok = Math.floor(a / 1e8);
@@ -69,6 +79,14 @@
     }
     return sign + Math.round(a).toLocaleString('ko-KR') + '원';
   }
+  function wonKrw(n) {
+    if (LANG !== 'en') return won(n);
+    var sign = n < 0 ? '-' : '', a = Math.abs(n);
+    if (a >= 1e6) return sign + (Math.round(a / 1e5) / 10).toLocaleString('en-US') + 'M KRW';
+    if (a >= 1e3) return sign + (Math.round(a / 100) / 10).toLocaleString('en-US') + 'K KRW';
+    return sign + Math.round(a).toLocaleString('en-US') + ' KRW';
+  }
+  function taxMoney(krwAmount) { return LANG === 'en' ? won(krwAmount / (val('taxRate') || 1400)) : won(krwAmount); }
   function track(name, props) { if (window.HodlAnalytics) window.HodlAnalytics.track(name, props); }
   var toastTimer = null;
   function toast(msg) {
@@ -156,8 +174,8 @@
     if (!state.manual) {
       $('feelLev').value = a.pair.lev;
       $('feelYears').value = String(Math.round(a.years * 100) / 100);
-      $('feelCur').value = String(Math.round(a.curWon / 1000) / 10);
-      $('feelDiv').value = String(Math.round(a.divWon / 1000) / 10);
+      $('feelCur').value = toInput(a.curWon);
+      $('feelDiv').value = toInput(a.divWon);
       state.feelTaxMode = 'pre';
       $('feelUnder').value = String(Math.round(a.underRet * 1000) / 10);
       $('levPrincipal').value = $('feelBuy').value;
@@ -174,7 +192,7 @@
       var data = {
         tab: state.tab, preset: state.preset, taxCurrency: state.taxCurrency,
         feelTaxMode: state.feelTaxMode, feelExample: state.feelExample,
-        dateMode: state.dateMode, buyDate: state.buyDate, ticker: state.ticker, fields: {}
+        dateMode: state.dateMode, buyDate: state.buyDate, ticker: state.ticker, lang: LANG, fields: {}
       };
       Object.keys(FIELDS).concat(FEEL_FIELDS).forEach(function (id) { data.fields[id] = $(id).value; });
       localStorage.setItem(LS_KEY, JSON.stringify(data));
@@ -196,6 +214,7 @@
         Object.keys(FIELDS).concat(FEEL_FIELDS).forEach(function (id) {
           if (data.fields && data.fields[id] != null) $(id).value = data.fields[id];
         });
+        if (data.lang && data.lang !== LANG) convertMoneyFields(data.lang, LANG);
       }
     } catch (e) { /* 무시 */ }
     var qs = new URLSearchParams(location.search);
@@ -226,8 +245,10 @@
   function updateHelpers() {
     document.querySelectorAll('[data-helper-for]').forEach(function (el) {
       var id = el.dataset.helperFor;
-      if (id === 'taxGain' && state.taxCurrency === 'USD') {
-        el.textContent = val(id) ? '= $' + val(id).toLocaleString('ko-KR') : '';
+      if (id === 'taxGain') {
+        el.textContent = !val(id) ? '' : (state.taxCurrency === 'USD'
+          ? '= $' + val(id).toLocaleString('en-US')
+          : '= ' + wonKrw(val(id) * 10000));
       } else {
         el.textContent = val(id) ? '= ' + won(man(id)) : '';
       }
@@ -354,10 +375,10 @@
     if (state.linked.avg) {
       var fx = val('taxRate') || 1400;
       if (a && pair && a.buyE.close > 0) {
-        var shares = man('feelBuy') / (a.buyE.close * fx);
+        var shares = LANG === 'en' ? man('feelBuy') / a.buyE.close : man('feelBuy') / (a.buyE.close * fx);
         $('avgQ1').value = String(Math.round(shares * 100) / 100);
-        $('avgA1').value = String(Math.round(a.buyE.close * fx / 100) / 100);
-        $('avgCur').value = String(Math.round(a.lastE.close * fx / 100) / 100);
+        $('avgA1').value = LANG === 'en' ? String(Math.round(a.buyE.close * 100) / 100) : String(Math.round(a.buyE.close * fx / 100) / 100);
+        $('avgCur').value = LANG === 'en' ? String(Math.round(a.lastE.close * 100) / 100) : String(Math.round(a.lastE.close * fx / 100) / 100);
       } else {
         $('avgQ1').value = '1';
         $('avgA1').value = $('feelBuy').value;
@@ -369,10 +390,11 @@
       }
     }
     if (state.linked.tax) {
-      var gainWon = r.currentAmount - r.buyAmount; // 가격 차익만 (배당 제외)
+      var gainAmt = r.currentAmount - r.buyAmount; // 가격 차익만 (배당 제외), KR 원 / EN 달러
+      var gainKrw = LANG === 'en' ? gainAmt * (val('taxRate') || 1400) : gainAmt;
       $('taxGain').value = state.taxCurrency === 'USD'
-        ? String(Math.round(gainWon / (val('taxRate') || 1400) * 100) / 100)
-        : String(Math.round(gainWon / 1000) / 10);
+        ? String(Math.round(gainKrw / (val('taxRate') || 1400) * 100) / 100)
+        : String(Math.round(gainKrw / 1000) / 10);
     }
     return r;
   }
@@ -613,23 +635,23 @@
       last.tax = { title: L.tabTax, lines: [T('숫자를 넣어 주세요.', 'Enter numbers.')], text: T('[레버리지 계산기] 양도세\n숫자를 넣어 주세요.', '[Leverage Calculator] Tax (Korea Tax Rule)\nEnter numbers.') };
       return;
     }
-    var amountWon = state.taxCurrency === 'USD' ? val('taxGain') * val('taxRate') : man('taxGain');
+    var amountWon = state.taxCurrency === 'USD' ? val('taxGain') * val('taxRate') : val('taxGain') * 10000;
     var r = Calc.capitalGainsTax({ gain: amountWon });
     var fxLine = state.taxCurrency === 'USD'
-      ? T('양도차익 <b>', 'Gain <b>') + usd(val('taxGain')) + T('</b> × 환율 <b>', '</b> × FX <b>') + val('taxRate').toLocaleString('ko-KR') + T('원</b> = <b>', ' KRW</b> = <b>') + won(r.gain) + '</b><br>'
-      : T('양도차익 <b>', 'Gain <b>') + won(r.gain) + '</b><br>';
+      ? T('양도차익 <b>', 'Gain <b>') + usd(val('taxGain')) + T('</b> × 환율 <b>', '</b> × FX <b>') + val('taxRate').toLocaleString('ko-KR') + T('원</b> = <b>', ' KRW</b> = <b>') + (LANG === 'en' ? wonKrw(r.gain) : won(r.gain)) + '</b><br>'
+      : T('양도차익 <b>', 'Gain <b>') + taxMoney(r.gain) + '</b><br>';
     $('taxResult').innerHTML = fxLine +
-      T('기본공제 <b>', 'Deduction <b>') + won(r.deduction) + T('</b> 차감 → 과세표준 <b>', '</b> → taxable <b>') + won(r.taxable) + '</b> × 22%<br>' +
-      T('예상 세금 ', 'Estimated tax ') + '<span class="big down">' + won(r.tax) + '</span><br>' +
-      T('세후 차익 <b>', 'After-tax gain <b>') + won(r.netGain) + T('</b> (실효세율 ', '</b> (effective ') + pct(r.effectiveRate) + ')';
+      T('기본공제 <b>', 'Deduction <b>') + taxMoney(r.deduction) + T('</b> 차감 → 과세표준 <b>', '</b> → taxable <b>') + taxMoney(r.taxable) + '</b> × 22%<br>' +
+      T('예상 세금 ', 'Estimated tax ') + '<span class="big down">' + taxMoney(r.tax) + '</span><br>' +
+      T('세후 차익 <b>', 'After-tax gain <b>') + taxMoney(r.netGain) + T('</b> (실효세율 ', '</b> (effective ') + pct(r.effectiveRate) + ')';
     $('answer-tax').innerHTML = r.gain <= 0
       ? T('지금 다 팔면 손실이라 세금은 0원이에요. 다른 이익과 합산하면 절세에 쓸 수 있어요.', 'Selling all now is a loss, so tax is 0. Offsetting other gains can save tax. (Korea Tax Rule)')
-      : T('지금 다 팔면 세금은 약 <span class="down">', 'Selling all now, tax is about <span class="down">') + won(r.tax) + T('</span>이에요.', '</span>. (Korea Tax Rule)');
+      : T('지금 다 팔면 세금은 약 <span class="down">', 'Selling all now, tax is about <span class="down">') + taxMoney(r.tax) + T('</span>이에요.', '</span>. (Korea Tax Rule)');
     last.tax = {
-      title: T('양도차익 ', 'Gain ') + won(r.gain) + T(' → 세금 ', ' → tax ') + won(r.tax) + T('', ' (Korea Tax Rule)'),
+      title: T('양도차익 ', 'Gain ') + taxMoney(r.gain) + T(' → 세금 ', ' → tax ') + taxMoney(r.tax) + T('', ' (Korea Tax Rule)'),
       lines: [
-        T('과세표준 ', 'Taxable ') + won(r.taxable) + T(' (기본공제 250만 원 차감) × 22%', ' (KRW 2.5M deduction) × 22%'),
-        T('세후 차익 ', 'After-tax gain ') + won(r.netGain) + T(' · 실효세율 ', ' · effective ') + pct(r.effectiveRate),
+        T('과세표준 ', 'Taxable ') + taxMoney(r.taxable) + T(' (기본공제 250만 원 차감) × 22%', ' (KRW 2.5M deduction) × 22%'),
+        T('세후 차익 ', 'After-tax gain ') + taxMoney(r.netGain) + T(' · 실효세율 ', ' · effective ') + pct(r.effectiveRate),
         T('간이 계산이며 세무상담이 아닙니다.', 'Simplified estimate, not tax advice. (Korea Tax Rule)')
       ]
     };
@@ -827,7 +849,7 @@
   $('feelExampleBtn').addEventListener('click', function () {
     state.preset = 'TQQQ'; state.ticker = 'TQQQ'; state.manual = false; state.feelExample = true;
     state.buyDate = '2024-01-02'; state.dateMode = 'month';
-    $('feelBuy').value = '1000';
+    $('feelBuy').value = LANG === 'en' ? '10000' : '1000';
     applyAuto(); renderAll();
   });
   $('feelResetBtn').addEventListener('click', function () {
@@ -842,7 +864,7 @@
       if (next === state.taxCurrency) return;
       var fx = val('taxRate') || 1400;
       $('taxGain').value = next === 'USD'
-        ? String(Math.round(man('taxGain') / fx * 100) / 100)
+        ? String(Math.round(val('taxGain') * 10000 / fx * 100) / 100)
         : String(Math.round(val('taxGain') * fx / 10000 * 10) / 10);
       state.taxCurrency = next;
       markTaxCurrency(); renderAll();
@@ -932,7 +954,16 @@
   document.querySelectorAll('.lang-toggle button').forEach(function (b) {
     b.addEventListener('click', function () {
       if (LANG === b.dataset.lang) return;
+      convertMoneyFields(LANG, b.dataset.lang);
       LANG = b.dataset.lang;
+      var taxNext = LANG === 'en' ? 'USD' : 'KRW';
+      if (state.taxCurrency !== taxNext && $('taxGain').value !== '') {
+        var fx2 = val('taxRate') || 1400;
+        $('taxGain').value = taxNext === 'USD'
+          ? String(Math.round(val('taxGain') * 10000 / fx2 * 100) / 100)
+          : String(Math.round(val('taxGain') * fx2 / 10000 * 10) / 10);
+      }
+      state.taxCurrency = taxNext;
       try { localStorage.setItem('hodl-calc-lang', LANG); } catch (e) { /* 무시 */ }
       applyLang();
       renderAll();
@@ -944,6 +975,14 @@
   /* ---------- 초기화 ---------- */
   applyLang();
   restore();
+  var taxInit = LANG === 'en' ? 'USD' : 'KRW';
+  if (state.taxCurrency !== taxInit && $('taxGain').value !== '') {
+    var fxInit = val('taxRate') || 1400;
+    $('taxGain').value = taxInit === 'USD'
+      ? String(Math.round(val('taxGain') * 10000 / fxInit * 100) / 100)
+      : String(Math.round(val('taxGain') * fxInit / 10000 * 10) / 10);
+  }
+  state.taxCurrency = taxInit;
   markTaxCurrency();
   applyAuto();
   renderAll();

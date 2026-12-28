@@ -6,9 +6,9 @@ window.HodlChart = (function () {
   function fmtCompact(v) {
     var a = Math.abs(v);
     if (window.HODL_UI_LANG === 'en') {
-      if (a >= 1e6) return trimNum(v / 1e6) + 'M';
-      if (a >= 1e3) return trimNum(v / 1e3) + 'K';
-      return String(Math.round(v));
+      if (a >= 1e6) return '$' + trimNum(v / 1e6) + 'M';
+      if (a >= 1e3) return '$' + trimNum(v / 1e3) + 'K';
+      return '$' + Math.round(v);
     }
     if (a >= 1e8) return trimNum(v / 1e8) + '억';
     if (a >= 1e4) return trimNum(v / 1e4) + '만';
