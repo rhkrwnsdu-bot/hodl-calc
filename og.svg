@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0d1119"/>
+  <rect x="60" y="60" width="1080" height="510" rx="36" fill="#171e2c" stroke="#2a3550" stroke-width="3"/>
+  <rect x="60" y="60" width="1080" height="18" rx="9" fill="#f7931a"/>
+  <text x="600" y="285" text-anchor="middle" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="110" font-weight="800" fill="#f7931a">레버리지 계산기</text>
+  <text x="600" y="375" text-anchor="middle" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="44" fill="#eef2f8">종목·원가·날짜만 넣으면 다 계산돼요</text>
+  <text x="600" y="445" text-anchor="middle" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="36" fill="#8b95a7">배당까지 합친 진짜 수익, 한눈에</text>
+</svg>

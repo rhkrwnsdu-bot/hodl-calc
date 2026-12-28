@@ -290,7 +290,7 @@ details.how { margin-top: 12px; } details.how summary { font-size: 13px; color: 
 
 /* #236 헤더 통일 + #237 입력 게이트 */
 .top { padding: 6px 0 10px; }
-.top h1 { font-size: 30px; }
+.top h1 { font-size: 30px; color: var(--accent); }
 .input-prompt { margin: 2px 0 4px; font-size: 17px; font-weight: 900; }
 .req-field { font-size: 15px; font-weight: 800; color: var(--text); }
 .req-field .check { display: none; color: var(--good); font-weight: 900; }

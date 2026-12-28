@@ -195,6 +195,17 @@
     });
     if (!state.ticker && PAIRS[state.preset] && !qs.get('preset')) state.preset = 'CUSTOM';
     if (qs.get('preset') && PAIRS[state.preset] && !state.ticker) state.ticker = state.preset;
+    var deepTicker = (qs.get('t') || '').trim().toUpperCase();
+    if (TICKER_ALIAS[deepTicker]) deepTicker = TICKER_ALIAS[deepTicker];
+    if (deepTicker && PAIRS[deepTicker]) {
+      state.preset = deepTicker; state.ticker = deepTicker; state.manual = false; state.feelExample = false;
+      var deepY = (qs.get('y') || qs.get('d') || '').trim();
+      if (/^\d{4}-\d{2}$/.test(deepY)) { state.buyDate = deepY + '-01'; state.dateMode = 'month'; }
+      else if (/^\d{4}-\d{2}-\d{2}$/.test(deepY)) { state.buyDate = deepY; state.dateMode = 'date'; }
+      var deepO = HIST && HIST.symbols[deepTicker];
+      if (deepO && state.buyDate && state.buyDate < deepO.start) state.buyDate = deepO.start;
+      if (deepO && state.buyDate && state.buyDate > deepO.end) state.buyDate = deepO.end;
+    }
     if (PAIRS[state.preset]) state.highlight = PAIRS[state.preset].lev;
   }
 
@@ -814,7 +825,9 @@
     b.addEventListener('click', function () {
       var r = last[b.dataset.copy];
       if (!r) return;
-      window.HodlShare.copyText(r.text).then(function (ok) {
+      var copyTicker = (state.ticker || '').replace(/\.L$/, '');
+      var copyText = r.text + '\n너도 계산해봐 https://hodlplaza.com/calc/' + (copyTicker ? '?t=' + encodeURIComponent(copyTicker) : '');
+      window.HodlShare.copyText(copyText).then(function (ok) {
         toast(ok ? L.copied : L.copyFail);
         track('result_copy', { tab: b.dataset.copy, result: ok ? 'ok' : 'fail' });
       });
