@@ -24,7 +24,7 @@
   var state = {
     tab: 'feel', preset: 'TQQQ', highlight: 3, taxCurrency: 'KRW',
     feelTaxMode: 'pre', feelExample: true, feelMode: 'simple',
-    dateMode: 'date', buyDate: '2024-01-02', manual: false
+    dateMode: 'month', buyDate: '2024-01-02', manual: false, ticker: 'TQQQ'
   };
   var last = {};
   var autoData = null;
@@ -148,7 +148,7 @@
       var data = {
         tab: state.tab, preset: state.preset, taxCurrency: state.taxCurrency,
         feelTaxMode: state.feelTaxMode, feelExample: state.feelExample,
-        dateMode: state.dateMode, buyDate: state.buyDate, fields: {}
+        dateMode: state.dateMode, buyDate: state.buyDate, ticker: state.ticker, fields: {}
       };
       Object.keys(FIELDS).concat(FEEL_FIELDS).forEach(function (id) { data.fields[id] = $(id).value; });
       localStorage.setItem(LS_KEY, JSON.stringify(data));
@@ -162,7 +162,8 @@
         state.preset = data.preset || state.preset;
         if (data.taxCurrency === 'USD' || data.taxCurrency === 'KRW') state.taxCurrency = data.taxCurrency;
         if (data.feelTaxMode === 'pre' || data.feelTaxMode === 'post') state.feelTaxMode = data.feelTaxMode;
-        if (typeof data.feelExample === 'boolean') state.feelExample = data.feelExample;
+        state.feelExample = false; // 복원된 저장값은 사용자 상태
+        if (data.ticker) state.ticker = data.ticker;
         if (data.dateMode === 'month' || data.dateMode === 'date') state.dateMode = data.dateMode;
         if (data.buyDate) state.buyDate = data.buyDate;
         Object.keys(FIELDS).concat(FEEL_FIELDS).forEach(function (id) {
@@ -193,7 +194,7 @@
     });
   }
   function markPreset() {
-    document.querySelectorAll('#feelPresets button, #levPresets button').forEach(function (b) {
+    document.querySelectorAll('#levPresets button').forEach(function (b) {
       var p = b.dataset.feelPreset || b.dataset.preset;
       b.classList.toggle('active', p === state.preset);
     });
@@ -214,6 +215,8 @@
     $('feelDate').hidden = state.dateMode !== 'date';
     $('feelMonth').hidden = state.dateMode !== 'month';
     $('feelExampleBadge').hidden = !state.feelExample;
+    if (document.activeElement !== $('feelTicker')) $('feelTicker').value = state.ticker || state.preset;
+    if (!pair) syncManualFallback();
     if (pair && HIST && HIST.symbols[pair.etf]) {
       var o = HIST.symbols[pair.etf];
       $('feelDate').min = o.start; $('feelDate').max = o.end;
@@ -288,7 +291,7 @@
       leverage: val('feelLev'),
       underlyingReturnPct: underRaw === '' ? null : Number(underRaw)
     });
-    var name = state.preset === 'CUSTOM' ? '직접 입력' : state.preset;
+    var name = state.preset === 'CUSTOM' ? (state.ticker || '직접 입력') : state.preset;
     if (!r.valid) {
       $('feelKiller').textContent = '';
       $('feelSimpleResult').innerHTML = '<div class="feel-simple-card"><span class="k">원가를 입력해 주세요</span></div>';
@@ -302,17 +305,19 @@
     if (r.hasUnderlying) {
       var expRate = Math.max(-1, r.expectedRate);
       var diff = Math.round((expRate - r.totalRate) * 100);
-      $('feelKiller').textContent = diff <= 0
+      $('feelKiller').textContent = (state.feelExample ? '예시: ' : '') + (diff <= 0
         ? '원래 ' + pct(expRate, 0) + '여야 했는데 → 진짜 ' + pct(r.totalRate, 0) + '예요! (더 녹은 거 없음!)'
-        : '원래 ' + pct(expRate, 0) + '여야 했는데 → 진짜 ' + pct(r.totalRate, 0) + ' 됐어요! (차이 딱 ' + diff + '%)';
+        : '원래 ' + pct(expRate, 0) + '여야 했는데 → 진짜 ' + pct(r.totalRate, 0) + ' 됐어요! (차이 딱 ' + diff + '%)');
     } else {
-      $('feelKiller').textContent = '배당까지 합친 진짜 숫자를 보세요!';
+      $('feelKiller').textContent = (state.feelExample ? '예시: ' : '') + '배당까지 합친 진짜 숫자를 보세요!';
     }
     var realMoney = r.currentAmount + r.dividendNet;
     $('feelSimpleResult').innerHTML =
       '<div class="feel-simple-card"><span class="k">화면 평가액</span><span class="v">' + won(r.currentAmount) + '</span></div>' +
       '<div class="feel-simple-card"><span class="k">배당 합친 내 돈</span><span class="v">' + won(realMoney) + '</span></div>' +
-      '<div class="feel-simple-card hero"><span class="k">진짜 손익</span><span class="v ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span></div>';
+      '<div class="feel-simple-card hero">' +
+      '<span class="pair"><span class="k">이론상 손익</span><span class="v ' + (r.hasUnderlying ? cls(Math.max(-1, r.expectedRate)) : 'flat') + '">' + (r.hasUnderlying ? pct(Math.max(-1, r.expectedRate)) : '—') + '</span></span>' +
+      '<span class="pair"><span class="k">진짜 손익</span><span class="v ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span></span></div>';
     $('feelBubble').textContent = autoData && PAIRS[state.preset]
       ? autoData.buyE.date + ' 종가 매수 → ' + autoData.lastE.date + ' 종가 · 누적 배당(세후) ' + won(r.dividendNet) + ' 합산'
       : (r.dividendNet > 0
@@ -493,8 +498,15 @@
       renderAll(); queueTrack('feel');
     });
   });
+  function syncManualFallback() {
+    var map = { feelManualUnder: 'feelUnder', feelManualLev: 'feelLev', feelManualCur: 'feelCur', feelManualDiv: 'feelDiv' };
+    Object.keys(map).forEach(function (id) {
+      if (document.activeElement !== $(id)) $(id).value = $(map[id]).value;
+    });
+  }
   function selectPreset(p) {
     state.preset = p;
+    if (PAIRS[p]) state.ticker = p;
     state.manual = false;
     state.feelExample = false;
     if (PAIRS[p]) {
@@ -509,8 +521,27 @@
     renderAll();
     track('preset_select', { tab: state.tab, preset: p });
   }
-  document.querySelectorAll('#feelPresets button').forEach(function (b) {
-    b.addEventListener('click', function () { selectPreset(b.dataset.feelPreset); });
+  $('feelTicker').addEventListener('input', function () {
+    var t = $('feelTicker').value.trim().toUpperCase();
+    state.ticker = t;
+    state.feelExample = false;
+    if (PAIRS[t]) { selectPreset(t); return; }
+    state.preset = 'CUSTOM';
+    state.manual = true;
+    autoData = null;
+    if ($('feelUnder').value === '') $('feelUnder').value = '0';
+    syncManualFallback();
+    renderAll(); queueTrack('feel');
+  });
+  [['feelManualUnder', 'feelUnder'], ['feelManualLev', 'feelLev'],
+   ['feelManualCur', 'feelCur'], ['feelManualDiv', 'feelDiv']].forEach(function (pair) {
+    $(pair[0]).addEventListener('input', function () {
+      state.feelExample = false;
+      state.manual = true;
+      $(pair[1]).value = $(pair[0]).value;
+      if (pair[0] === 'feelManualDiv') state.feelTaxMode = 'post';
+      renderAll(); queueTrack('feel');
+    });
   });
   document.querySelectorAll('#levPresets button').forEach(function (b) {
     b.addEventListener('click', function () { selectPreset(b.dataset.preset); });
@@ -549,8 +580,8 @@
     });
   });
   $('feelExampleBtn').addEventListener('click', function () {
-    state.preset = 'TQQQ'; state.manual = false; state.feelExample = true;
-    state.buyDate = '2024-01-02'; state.dateMode = 'date';
+    state.preset = 'TQQQ'; state.ticker = 'TQQQ'; state.manual = false; state.feelExample = true;
+    state.buyDate = '2024-01-02'; state.dateMode = 'month';
     $('feelBuy').value = '1000';
     applyAuto(); renderAll();
   });

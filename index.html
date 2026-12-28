@@ -36,13 +36,14 @@
       </div>
       <p class="feel-killer only-simple" id="feelKiller"></p>
 
-      <label class="only-simple field-label">종목 선택</label>
-      <div class="presets" id="feelPresets" aria-label="종목 선택">
-        <button type="button" data-feel-preset="TQQQ">TQQQ</button>
-        <button type="button" data-feel-preset="BITU">BITU</button>
-        <button type="button" data-feel-preset="MSTU">MSTU</button>
-        <button type="button" data-feel-preset="CUSTOM">직접</button>
-      </div>
+      <label class="only-simple">종목 (직접 입력)
+        <input type="text" id="feelTicker" value="TQQQ" list="feelTickerList" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 티커 직접 입력">
+        <datalist id="feelTickerList">
+          <option value="TQQQ"></option>
+          <option value="BITU"></option>
+          <option value="MSTU"></option>
+        </datalist>
+      </label>
       <p class="example-badge" id="feelExampleBadge" hidden>예시 값입니다 — 내 원가·날짜로 바꿔 보세요.</p>
 
       <div class="simple-inputs">
@@ -53,8 +54,8 @@
 
       <div class="only-auto">
         <div class="presets date-mode" id="dateModeToggle" role="group" aria-label="날짜 입력 방식">
-          <button type="button" data-date-mode="date" class="active">날짜로</button>
-          <button type="button" data-date-mode="month">연·월로</button>
+          <button type="button" data-date-mode="month" class="active">연·월로</button>
+          <button type="button" data-date-mode="date">날짜로</button>
         </div>
         <label id="buyDateLabel">매수 날짜
           <input type="date" id="feelDate" value="2024-01-02">
@@ -63,7 +64,23 @@
         <p class="note" id="feelRangeNote"></p>
       </div>
       </div>
-      <p class="note only-custom">직접 모드는 상세에서 지금 남은 돈·배당을 수동으로 넣는 방식입니다. 상세 탭을 눌러 주세요.</p>
+      <div class="only-custom only-simple manual-fallback" id="feelManualFallback">
+        <p class="note">내장 실데이터에 없는 종목이에요. 아래 수동 입력으로 바로 계산해 보세요.</p>
+        <div class="row2">
+          <label>기초자산 수익률 (%)
+            <input type="number" id="feelManualUnder" inputmode="decimal" step="any" placeholder="예: 30">
+          </label>
+          <label>배수
+            <input type="number" id="feelManualLev" inputmode="decimal" step="any" value="2">
+          </label>
+          <label>지금 남은 돈 (만 원)
+            <input type="number" id="feelManualCur" inputmode="numeric" min="0" step="any">
+          </label>
+          <label>받은 배당 (만 원, 세후)
+            <input type="number" id="feelManualDiv" inputmode="numeric" min="0" step="any" value="0">
+          </label>
+        </div>
+      </div>
 
       <div class="only-detail">
         <div class="row2">

@@ -221,3 +221,24 @@ input[type="date"]:focus, input[type="month"]:focus { border-color: var(--accent
 #panel-feel.mode-simple .feel-chart { height: 150px; }
 #panel-feel.mode-simple .feel-bubble { font-size: 13px; padding: 8px 11px; }
 #panel-feel.mode-simple #feelRangeNote { font-size: 11px; margin-top: 4px; }
+
+/* 51706 피드백: 티커 직접 입력·이론상/진짜 병기·원가/날짜 정렬 */
+input[type="text"] {
+  width: 100%; margin-top: 6px; padding: 13px 12px; font-size: 17px; font-weight: 800;
+  color: var(--text); background: var(--card2); border: 1px solid var(--line);
+  border-radius: 12px; outline: none; text-transform: uppercase;
+}
+input[type="text"]:focus { border-color: var(--accent); }
+#panel-feel.mode-simple input[type="text"] { margin-top: 4px; padding: 8px 12px; font-size: 18px; }
+.manual-fallback { margin-top: 8px; }
+.manual-fallback .note { margin-top: 0; }
+.manual-fallback label { margin-top: 6px; }
+.feel-simple-card.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.feel-simple-card.hero .pair { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.feel-simple-card.hero .pair + .pair { text-align: right; align-items: flex-end; }
+.feel-simple-card.hero .k { white-space: nowrap; }
+#panel-feel.mode-simple .simple-inputs > label { padding-top: 42px; }
+#panel-feel.mode-simple.is-custom .simple-inputs > label { padding-top: 0; }
+#panel-feel.mode-simple .simple-inputs input[type="number"],
+#panel-feel.mode-simple .simple-inputs input[type="date"],
+#panel-feel.mode-simple .simple-inputs input[type="month"] { height: 44px; }
