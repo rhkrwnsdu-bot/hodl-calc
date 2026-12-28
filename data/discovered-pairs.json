@@ -1,0 +1,1518 @@
+{
+ "updatedAt": "2026-12-28T15:32:05.260Z",
+ "pairs": [
+  {
+   "etf": "AALG",
+   "under": "AAL",
+   "lev": 2,
+   "group": "단일",
+   "name": "AAL",
+   "label": "Leverage Shares 2X Long AAL Daily ETF"
+  },
+  {
+   "etf": "AAPB",
+   "under": "AAPL",
+   "lev": 2,
+   "group": "단일",
+   "name": "AAPL",
+   "label": "GraniteShares 2x Long AAPL Daily ETF"
+  },
+  {
+   "etf": "AAPX",
+   "under": "AAPL",
+   "lev": 2,
+   "group": "단일",
+   "name": "AAPL",
+   "label": "T-Rex 2X Long Apple Daily Target ETF"
+  },
+  {
+   "etf": "AGQ",
+   "under": "SLV",
+   "lev": 2,
+   "group": "지수",
+   "name": "은",
+   "label": "ProShares Ultra Silver 2X"
+  },
+  {
+   "etf": "AIBU",
+   "under": "AIQ",
+   "lev": 2,
+   "group": "지수",
+   "name": "AI",
+   "label": "Direxion Daily AI and Big Data Bull 2X ETF"
+  },
+  {
+   "etf": "AMZZ",
+   "under": "AMZN",
+   "lev": 2,
+   "group": "단일",
+   "name": "AMZN",
+   "label": "GraniteShares 2x Long AMZN Daily ETF"
+  },
+  {
+   "etf": "ANEL",
+   "under": "ANET",
+   "lev": 2,
+   "group": "단일",
+   "name": "ANET",
+   "label": "Defiance Daily Target 2x Long ANET ETF"
+  },
+  {
+   "etf": "ARCX",
+   "under": "ACHR",
+   "lev": 2,
+   "group": "단일",
+   "name": "ACHR",
+   "label": "Tradr 2X Long ACHR Daily ETF"
+  },
+  {
+   "etf": "ARM3.L",
+   "under": "ARM",
+   "lev": 3,
+   "group": "영국장",
+   "name": "ARM",
+   "label": "Leverage Shares 3x Long ARM ETP Securities"
+  },
+  {
+   "etf": "ASTX",
+   "under": "ASTS",
+   "lev": 2,
+   "group": "단일",
+   "name": "ASTS",
+   "label": "Tradr 2X Long ASTS Daily ETF"
+  },
+  {
+   "etf": "AVG3.L",
+   "under": "AVGO",
+   "lev": 3,
+   "group": "영국장",
+   "name": "AVGO",
+   "label": "Leverage Shares 3x Long Broadcom (AVGO) ETP Securities"
+  },
+  {
+   "etf": "AVGG",
+   "under": "AVGO",
+   "lev": 2,
+   "group": "단일",
+   "name": "AVGO",
+   "label": "Leverage Shares 2X Long AVGO Daily ETF"
+  },
+  {
+   "etf": "AVGX",
+   "under": "AVGO",
+   "lev": 2,
+   "group": "단일",
+   "name": "AVGO",
+   "label": "Defiance Daily Target 2X Long AVGO ETF"
+  },
+  {
+   "etf": "AVXX",
+   "under": "AVAV",
+   "lev": 2,
+   "group": "단일",
+   "name": "AVAV",
+   "label": "Defiance Daily Target 2x Long AVAV ETF"
+  },
+  {
+   "etf": "BIB",
+   "under": "IBB",
+   "lev": 2,
+   "group": "지수",
+   "name": "바이오",
+   "label": "ProShares Ultra Nasdaq Biotechnology 2X"
+  },
+  {
+   "etf": "BITX",
+   "under": "BTC-USD",
+   "lev": 2,
+   "group": "지수",
+   "name": "비트코인",
+   "label": "2x Bitcoin Strategy ETF"
+  },
+  {
+   "etf": "BMN3.L",
+   "under": "BMNR",
+   "lev": 3,
+   "group": "영국장",
+   "name": "BMNR",
+   "label": "Leverage Shares 3x Long Bitmine Immersion (BMNR) ETP"
+  },
+  {
+   "etf": "BMNU",
+   "under": "BMNR",
+   "lev": 2,
+   "group": "단일",
+   "name": "BMNR",
+   "label": "T-REX 2X Long BMNR Daily Target ETF"
+  },
+  {
+   "etf": "BOIL",
+   "under": "UNG",
+   "lev": 2,
+   "group": "지수",
+   "name": "천연가스",
+   "label": "Proshares Ultra DJ-UBS Natural Gas ETF 2X"
+  },
+  {
+   "etf": "BULZ",
+   "under": "^NYFANG",
+   "lev": 3,
+   "group": "지수",
+   "name": "FANG+",
+   "label": "MicroSectors Solactive FANG & Innovation 3X Leveraged ETN"
+  },
+  {
+   "etf": "CHAU",
+   "under": "FXI",
+   "lev": 2,
+   "group": "지수",
+   "name": "중국",
+   "label": "Direxion Daily CSI 300 China A Share Bull 2X ETF"
+  },
+  {
+   "etf": "COIG",
+   "under": "COIN",
+   "lev": 2,
+   "group": "단일",
+   "name": "COIN",
+   "label": "Leverage Shares 2X Long COIN Daily ETF"
+  },
+  {
+   "etf": "CRC3.L",
+   "under": "CRCL",
+   "lev": 3,
+   "group": "영국장",
+   "name": "CRCL",
+   "label": "Leverage Shares 3x Long Circle (CRCL) ETP"
+  },
+  {
+   "etf": "CRCA",
+   "under": "CRCL",
+   "lev": 2,
+   "group": "단일",
+   "name": "CRCL",
+   "label": "ProShares Ultra CRCL"
+  },
+  {
+   "etf": "CRCG",
+   "under": "CRCL",
+   "lev": 2,
+   "group": "단일",
+   "name": "CRCL",
+   "label": "Leverage Shares 2X Long CRCL Daily ETF"
+  },
+  {
+   "etf": "CRW3.L",
+   "under": "CRWV",
+   "lev": 3,
+   "group": "영국장",
+   "name": "CRWV",
+   "label": "Leverage Shares 3x Long CoreWeave (CRWV) ETP"
+  },
+  {
+   "etf": "CRWL",
+   "under": "CRWD",
+   "lev": 2,
+   "group": "단일",
+   "name": "CRWD",
+   "label": "GraniteShares 2x Long CRWD Daily ETF"
+  },
+  {
+   "etf": "CWEB",
+   "under": "KWEB",
+   "lev": 2,
+   "group": "지수",
+   "name": "중국인터넷",
+   "label": "Direxion Daily CSI China Internet Index Bull 2x ETF"
+  },
+  {
+   "etf": "CWVX",
+   "under": "CRWV",
+   "lev": 2,
+   "group": "단일",
+   "name": "CRWV",
+   "label": "Tradr 2X Long CRWV Daily ETF"
+  },
+  {
+   "etf": "DAGXF",
+   "under": "DBA",
+   "lev": 2,
+   "group": "지수",
+   "name": "농산물",
+   "label": "DB Agriculture Double Long ETN 2X"
+  },
+  {
+   "etf": "DFEN",
+   "under": "ITA",
+   "lev": 3,
+   "group": "지수",
+   "name": "방산",
+   "label": "Direxion Daily Aerospace & Defense Bull 3X ETF"
+  },
+  {
+   "etf": "DGP",
+   "under": "GLD",
+   "lev": 2,
+   "group": "지수",
+   "name": "금",
+   "label": "DB Gold Double Long ETN 2X"
+  },
+  {
+   "etf": "DIG",
+   "under": "XLE",
+   "lev": 2,
+   "group": "지수",
+   "name": "에너지",
+   "label": "ProShares Ultra Energy"
+  },
+  {
+   "etf": "DUSL",
+   "under": "XLI",
+   "lev": 3,
+   "group": "지수",
+   "name": "산업재",
+   "label": "Direxion Daily Industrials Bull 3x ETF"
+  },
+  {
+   "etf": "DYYXF",
+   "under": "DBC",
+   "lev": 2,
+   "group": "지수",
+   "name": "원자재",
+   "label": "DB Commodity Double Long ETN 2X"
+  },
+  {
+   "etf": "EET",
+   "under": "EEM",
+   "lev": 2,
+   "group": "지수",
+   "name": "신흥국",
+   "label": "ProShares Ultra MSCI Emerging Markets 2X"
+  },
+  {
+   "etf": "EFO",
+   "under": "EFA",
+   "lev": 2,
+   "group": "지수",
+   "name": "선진국",
+   "label": "ProShares Ultra MSCI EAFE 2X"
+  },
+  {
+   "etf": "ETHT",
+   "under": "ETH-USD",
+   "lev": 2,
+   "group": "지수",
+   "name": "이더리움",
+   "label": "ProShares Ultra Ether ETF"
+  },
+  {
+   "etf": "EURL",
+   "under": "VGK",
+   "lev": 3,
+   "group": "지수",
+   "name": "유럽",
+   "label": "Direxion Daily FTSE Europe Bull 3X ETF"
+  },
+  {
+   "etf": "EZJ",
+   "under": "EWJ",
+   "lev": 2,
+   "group": "지수",
+   "name": "일본",
+   "label": "ProShares Ultra MSCI Japan 2X"
+  },
+  {
+   "etf": "FBL",
+   "under": "META",
+   "lev": 2,
+   "group": "단일",
+   "name": "META",
+   "label": "GraniteShares 2x Long META Daily ETF"
+  },
+  {
+   "etf": "FLYU",
+   "under": "JETS",
+   "lev": 3,
+   "group": "지수",
+   "name": "여행",
+   "label": "MicroSectors Travel 3x Leveraged ETN"
+  },
+  {
+   "etf": "FNGG",
+   "under": "^NYFANG",
+   "lev": 2,
+   "group": "지수",
+   "name": "FANG+",
+   "label": "Direxion Daily NYSE FANG+ Bull 2X ETF"
+  },
+  {
+   "etf": "FNGO",
+   "under": "^NYFANG",
+   "lev": 2,
+   "group": "지수",
+   "name": "FANG+",
+   "label": "MicroSectors FANG+ Index 2X Leveraged ETNs"
+  },
+  {
+   "etf": "FNGU",
+   "under": "^NYFANG",
+   "lev": 3,
+   "group": "지수",
+   "name": "FANG+",
+   "label": "MicroSectors FANG+ 3 Leveraged ETNs"
+  },
+  {
+   "etf": "GDXU",
+   "under": "GDX",
+   "lev": 3,
+   "group": "지수",
+   "name": "금광",
+   "label": "MicroSectors Gold Miners 3X Leveraged ETN"
+  },
+  {
+   "etf": "GEVX",
+   "under": "GEV",
+   "lev": 2,
+   "group": "단일",
+   "name": "GEV",
+   "label": "Tradr 2X Long GEV Daily ETF"
+  },
+  {
+   "etf": "GLXU",
+   "under": "GLXY",
+   "lev": 2,
+   "group": "단일",
+   "name": "GLXY",
+   "label": "T-REX 2X Long GLXY Daily Target ETF"
+  },
+  {
+   "etf": "GOOX",
+   "under": "GOOGL",
+   "lev": 2,
+   "group": "단일",
+   "name": "GOOGL",
+   "label": "T-Rex 2X Long Alphabet Daily Target ETF"
+  },
+  {
+   "etf": "HIBL",
+   "under": "^GSPC",
+   "lev": 3,
+   "group": "지수",
+   "name": "S&P500",
+   "label": "Direxion Daily S&P 500 High Beta Bull 3X ETF"
+  },
+  {
+   "etf": "HIM3.L",
+   "under": "HIMS",
+   "lev": 3,
+   "group": "영국장",
+   "name": "HIMS",
+   "label": "Leverage Shares 3x Long Hims & Hers Health (HIMS) ETP Securities"
+  },
+  {
+   "etf": "HIMZ",
+   "under": "HIMS",
+   "lev": 2,
+   "group": "단일",
+   "name": "HIMS",
+   "label": "Defiance Daily Target 2X Long HIMS ETF"
+  },
+  {
+   "etf": "HOOX",
+   "under": "HOOD",
+   "lev": 2,
+   "group": "단일",
+   "name": "HOOD",
+   "label": "Defiance Daily Target 2X Long HOOD ETF"
+  },
+  {
+   "etf": "INDL",
+   "under": "INDA",
+   "lev": 2,
+   "group": "지수",
+   "name": "인도",
+   "label": "Direxion Daily MSCI India Bull 2x ETF"
+  },
+  {
+   "etf": "INT3.L",
+   "under": "INTC",
+   "lev": 3,
+   "group": "영국장",
+   "name": "INTC",
+   "label": "Leverage Shares 3x Long Intel (INTC) ETP Securities"
+  },
+  {
+   "etf": "INTW",
+   "under": "INTC",
+   "lev": 2,
+   "group": "단일",
+   "name": "INTC",
+   "label": "GraniteShares 2x Long INTC Daily ETF"
+  },
+  {
+   "etf": "ION3.L",
+   "under": "IONQ",
+   "lev": 3,
+   "group": "영국장",
+   "name": "IONQ",
+   "label": "Leverage Shares 3x Long IONQ ETP"
+  },
+  {
+   "etf": "IRE",
+   "under": "IREN",
+   "lev": 2,
+   "group": "단일",
+   "name": "IREN",
+   "label": "Defiance Daily Target 2X Long IREN ETF"
+  },
+  {
+   "etf": "JNUG",
+   "under": "GDX",
+   "lev": 2,
+   "group": "지수",
+   "name": "금광",
+   "label": "Direxion Daily Junior Gold Miners Index Bull 2x ETF"
+  },
+  {
+   "etf": "LABX",
+   "under": "ALAB",
+   "lev": 2,
+   "group": "단일",
+   "name": "ALAB",
+   "label": "Tradr 2X Long ALAB Daily ETF"
+  },
+  {
+   "etf": "LITX",
+   "under": "LITE",
+   "lev": 2,
+   "group": "단일",
+   "name": "LITE",
+   "label": "Tradr 2X Long LITE Daily ETF"
+  },
+  {
+   "etf": "LLY3.L",
+   "under": "LLY",
+   "lev": 3,
+   "group": "영국장",
+   "name": "LLY",
+   "label": "Leverage Shares 3x Long Eli Lilly (LLY) ETP Securities"
+  },
+  {
+   "etf": "LLYX",
+   "under": "LLY",
+   "lev": 2,
+   "group": "단일",
+   "name": "LLY",
+   "label": "Defiance Daily Target 2X Long LLY ETF"
+  },
+  {
+   "etf": "LOFF",
+   "under": "SPCX",
+   "lev": 2,
+   "group": "단일",
+   "name": "SPCX",
+   "label": "Direxion Daily SpaceX Bull 2X ETF"
+  },
+  {
+   "etf": "LTL",
+   "under": "XLC",
+   "lev": 2,
+   "group": "지수",
+   "name": "커뮤니케이션",
+   "label": "ProShares Ultra Communication Services"
+  },
+  {
+   "etf": "MAGX",
+   "under": "MAGS",
+   "lev": 2,
+   "group": "지수",
+   "name": "매그니피센트7",
+   "label": "Roundhill Daily 2X Long Magnificent Seven ETF"
+  },
+  {
+   "etf": "MEXX",
+   "under": "EWW",
+   "lev": 3,
+   "group": "지수",
+   "name": "멕시코",
+   "label": "Direxion Daily MSCI Mexico Bull 3X ETF"
+  },
+  {
+   "etf": "MQQQ",
+   "under": "QQQ",
+   "lev": 2,
+   "group": "지수",
+   "name": "QQQ",
+   "label": "Tradr 2X Long Innovation 100 Monthly ETF"
+  },
+  {
+   "etf": "MSFL",
+   "under": "MSFT",
+   "lev": 2,
+   "group": "단일",
+   "name": "MSFT",
+   "label": "GraniteShares 2x Long MSFT Daily ETF"
+  },
+  {
+   "etf": "MSTP",
+   "under": "MSTR",
+   "lev": 2,
+   "group": "단일",
+   "name": "MSTR",
+   "label": "GraniteShares 2x Long MSTR Daily ETF"
+  },
+  {
+   "etf": "MSTX",
+   "under": "MSTR",
+   "lev": 2,
+   "group": "단일",
+   "name": "MSTR",
+   "label": "Defiance Daily Target 2x Long MSTR ETF"
+  },
+  {
+   "etf": "MULL",
+   "under": "MU",
+   "lev": 2,
+   "group": "단일",
+   "name": "MU",
+   "label": "GraniteShares 2x Long MU Daily ETF"
+  },
+  {
+   "etf": "MVLL",
+   "under": "MRVL",
+   "lev": 2,
+   "group": "단일",
+   "name": "MRVL",
+   "label": "GraniteShares 2x Long MRVL Daily ETF"
+  },
+  {
+   "etf": "MVV",
+   "under": "MDY",
+   "lev": 2,
+   "group": "지수",
+   "name": "중형주",
+   "label": "Ultra MidCap400 ProShares 2X"
+  },
+  {
+   "etf": "NBI3.L",
+   "under": "NBIS",
+   "lev": 3,
+   "group": "영국장",
+   "name": "NBIS",
+   "label": "Leverage Shares 3x Long Nebius (NBIS) ETP"
+  },
+  {
+   "etf": "NBIG",
+   "under": "NBIS",
+   "lev": 2,
+   "group": "단일",
+   "name": "NBIS",
+   "label": "Leverage Shares 2X Long NBIS Daily ETF"
+  },
+  {
+   "etf": "NEBX",
+   "under": "NBIS",
+   "lev": 2,
+   "group": "단일",
+   "name": "NBIS",
+   "label": "Tradr 2X Long NBIS Daily ETF"
+  },
+  {
+   "etf": "NUGT",
+   "under": "GDX",
+   "lev": 2,
+   "group": "지수",
+   "name": "금광",
+   "label": "Direxion Daily Gold Miners Index Bull 2x ETF"
+  },
+  {
+   "etf": "NVDU",
+   "under": "NVDA",
+   "lev": 2,
+   "group": "단일",
+   "name": "NVDA",
+   "label": "Direxion Daily NVDA Bull 2X ETF"
+  },
+  {
+   "etf": "NVDX",
+   "under": "NVDA",
+   "lev": 2,
+   "group": "단일",
+   "name": "NVDA",
+   "label": "T-Rex 2X Long NVIDIA Daily Target ETF"
+  },
+  {
+   "etf": "NVOX",
+   "under": "NVO",
+   "lev": 2,
+   "group": "단일",
+   "name": "NVO",
+   "label": "Defiance Daily Target 2X Long NVO ETF"
+  },
+  {
+   "etf": "NVTX",
+   "under": "NVTS",
+   "lev": 2,
+   "group": "단일",
+   "name": "NVTS",
+   "label": "Tradr 2X Long NVTS Daily ETF"
+  },
+  {
+   "etf": "OILU",
+   "under": "USO",
+   "lev": 3,
+   "group": "지수",
+   "name": "원유",
+   "label": "MicroSectors Oil & Gas Exp. & Prod. 3x Leveraged ETN"
+  },
+  {
+   "etf": "OKL3.L",
+   "under": "OKLO",
+   "lev": 3,
+   "group": "영국장",
+   "name": "OKLO",
+   "label": "Leverage Shares 3x Long Oklo ETP Share Class A"
+  },
+  {
+   "etf": "ONDL",
+   "under": "ONDS",
+   "lev": 2,
+   "group": "단일",
+   "name": "ONDS",
+   "label": "Defiance Daily Target 2X Long ONDS ETF"
+  },
+  {
+   "etf": "ORC3.L",
+   "under": "ORCL",
+   "lev": 3,
+   "group": "영국장",
+   "name": "ORCL",
+   "label": "Leverage Shares 3x Long Oracle (ORCL) ETP Share Class A"
+  },
+  {
+   "etf": "ORCX",
+   "under": "ORCL",
+   "lev": 2,
+   "group": "단일",
+   "name": "ORCL",
+   "label": "Defiance Daily Target 2X Long ORCL ETF"
+  },
+  {
+   "etf": "OSCX",
+   "under": "OSCR",
+   "lev": 2,
+   "group": "단일",
+   "name": "OSCR",
+   "label": "Defiance Daily Target 2x Long OSCR ETF"
+  },
+  {
+   "etf": "PILL",
+   "under": "IHE",
+   "lev": 3,
+   "group": "지수",
+   "name": "제약",
+   "label": "Direxion Daily Pharmaceutical & Medical Bull 3X ETF"
+  },
+  {
+   "etf": "PTIR",
+   "under": "PLTR",
+   "lev": 2,
+   "group": "단일",
+   "name": "PLTR",
+   "label": "GraniteShares 2x Long PLTR Daily ETF"
+  },
+  {
+   "etf": "PUR",
+   "under": "PURR",
+   "lev": 2,
+   "group": "단일",
+   "name": "PURR",
+   "label": "Defiance Daily Target 2X Long PURR ETF"
+  },
+  {
+   "etf": "QBT3.L",
+   "under": "QBTS",
+   "lev": 3,
+   "group": "영국장",
+   "name": "QBTS",
+   "label": "Leverage Shares 3x Long D-Wave Quantum (QBTS) ETP Share Class A"
+  },
+  {
+   "etf": "QBTX",
+   "under": "QBTS",
+   "lev": 2,
+   "group": "단일",
+   "name": "QBTS",
+   "label": "Tradr 2X Long QBTS Daily ETF"
+  },
+  {
+   "etf": "QPUX",
+   "under": "QTUM",
+   "lev": 2,
+   "group": "지수",
+   "name": "양자",
+   "label": "Defiance 2X Daily Long Pure Quantum ETF"
+  },
+  {
+   "etf": "QQQU",
+   "under": "MAGS",
+   "lev": 2,
+   "group": "지수",
+   "name": "매그니피센트7",
+   "label": "Direxion Daily Magnificent 7 Bull 2X ETF"
+  },
+  {
+   "etf": "QQUP",
+   "under": "QQQ",
+   "lev": 2,
+   "group": "지수",
+   "name": "QQQ",
+   "label": "Proshares Ultra QQQ Mega ETF"
+  },
+  {
+   "etf": "QQXL",
+   "under": "QQQ",
+   "lev": 2,
+   "group": "지수",
+   "name": "QQQ",
+   "label": "ProShares Ultra QQQ Top 30"
+  },
+  {
+   "etf": "QSU",
+   "under": "QS",
+   "lev": 2,
+   "group": "단일",
+   "name": "QS",
+   "label": "Defiance Daily Target 2X Long QS ETF"
+  },
+  {
+   "etf": "RDTL",
+   "under": "RDDT",
+   "lev": 2,
+   "group": "단일",
+   "name": "RDDT",
+   "label": "GraniteShares 2x Long RDDT Daily ETF"
+  },
+  {
+   "etf": "RETL",
+   "under": "XRT",
+   "lev": 2,
+   "group": "지수",
+   "name": "소매",
+   "label": "Direxion Daily Retail Bull 2x ETF"
+  },
+  {
+   "etf": "RGT3.L",
+   "under": "RGTI",
+   "lev": 3,
+   "group": "영국장",
+   "name": "RGTI",
+   "label": "Leverage Shares 3x Long Rigetti Computing (RGTI) ETP Share Class A"
+  },
+  {
+   "etf": "RIOX",
+   "under": "RIOT",
+   "lev": 2,
+   "group": "단일",
+   "name": "RIOT",
+   "label": "Defiance Daily Target 2X Long RIOT ETF"
+  },
+  {
+   "etf": "RKL3.L",
+   "under": "RKLB",
+   "lev": 3,
+   "group": "영국장",
+   "name": "RKLB",
+   "label": "Leverage Shares 3x Long Rocket Lab (RKLB) ETP Share Class A"
+  },
+  {
+   "etf": "RKLX",
+   "under": "RKLB",
+   "lev": 2,
+   "group": "단일",
+   "name": "RKLB",
+   "label": "Defiance Daily Target 2X Long RKLB ETF"
+  },
+  {
+   "etf": "ROBN",
+   "under": "HOOD",
+   "lev": 2,
+   "group": "단일",
+   "name": "HOOD",
+   "label": "T-Rex 2X Long HOOD Daily Target ETF"
+  },
+  {
+   "etf": "RXL",
+   "under": "XLV",
+   "lev": 2,
+   "group": "지수",
+   "name": "헬스케어",
+   "label": "Ultra Health Care ProShares 2X"
+  },
+  {
+   "etf": "SAA",
+   "under": "IJR",
+   "lev": 2,
+   "group": "지수",
+   "name": "소형주",
+   "label": "ProShares Ultra S&P SmallCap600 2X"
+  },
+  {
+   "etf": "SHPU",
+   "under": "SHOP",
+   "lev": 2,
+   "group": "단일",
+   "name": "SHOP",
+   "label": "Direxion Daily SHOP Bull 2X ETF"
+  },
+  {
+   "etf": "SKHL",
+   "under": "000660.KS",
+   "lev": 2,
+   "group": "지수",
+   "name": "SK하이닉스",
+   "label": "Direxion Daily SK Hynix Bull 2X ETF"
+  },
+  {
+   "etf": "SKHX",
+   "under": "000660.KS",
+   "lev": 2,
+   "group": "지수",
+   "name": "SK하이닉스",
+   "label": "Leverage Shares 2X Long SK Hynix Daily ETF"
+  },
+  {
+   "etf": "SKYU",
+   "under": "SKYY",
+   "lev": 2,
+   "group": "지수",
+   "name": "클라우드",
+   "label": "ProShares Ultra Nasdaq Cloud Computing ETF"
+  },
+  {
+   "etf": "SMCL",
+   "under": "SMCI",
+   "lev": 2,
+   "group": "단일",
+   "name": "SMCI",
+   "label": "GraniteShares 2x Long SMCI Daily ETF"
+  },
+  {
+   "etf": "SMR3.L",
+   "under": "SMR",
+   "lev": 3,
+   "group": "영국장",
+   "name": "SMR",
+   "label": "Leverage Shares 3x Long NuScale Power (SMR) ETP Share Class A"
+  },
+  {
+   "etf": "SMU",
+   "under": "SMR",
+   "lev": 2,
+   "group": "단일",
+   "name": "SMR",
+   "label": "Tradr 2X Long SMR Daily ETF"
+  },
+  {
+   "etf": "SMUP",
+   "under": "SMR",
+   "lev": 2,
+   "group": "단일",
+   "name": "SMR",
+   "label": "T-REX 2X Long SMR Daily Target ETF"
+  },
+  {
+   "etf": "SND3.L",
+   "under": "SNDK",
+   "lev": 3,
+   "group": "영국장",
+   "name": "SNDK",
+   "label": "Leverage Shares 3x Long SanDisk (SNDK) ETP"
+  },
+  {
+   "etf": "SNXX",
+   "under": "SNDK",
+   "lev": 2,
+   "group": "단일",
+   "name": "SNDK",
+   "label": "Tradr 2X Long SNDK Daily ETF"
+  },
+  {
+   "etf": "SOFX",
+   "under": "SOFI",
+   "lev": 2,
+   "group": "단일",
+   "name": "SOFI",
+   "label": "Defiance Daily Target 2X Long SOFI ETF"
+  },
+  {
+   "etf": "SOLT",
+   "under": "SOL-USD",
+   "lev": 2,
+   "group": "지수",
+   "name": "솔라나",
+   "label": "2x Solana ETF"
+  },
+  {
+   "etf": "SOUX",
+   "under": "SOUN",
+   "lev": 2,
+   "group": "단일",
+   "name": "SOUN",
+   "label": "Defiance Daily Target 2X Long SOUN ETF"
+  },
+  {
+   "etf": "SPCF",
+   "under": "SPCX",
+   "lev": 2,
+   "group": "단일",
+   "name": "SPCX",
+   "label": "ProShares Ultra SpaceX ETF"
+  },
+  {
+   "etf": "SPCH",
+   "under": "SPCX",
+   "lev": 2,
+   "group": "단일",
+   "name": "SPCX",
+   "label": "Leverage Shares 2X Long SPCX Daily ETF"
+  },
+  {
+   "etf": "SPCU",
+   "under": "SPCX",
+   "lev": 2,
+   "group": "단일",
+   "name": "SPCX",
+   "label": "Defiance Daily Target 2X Long SPCX ETF"
+  },
+  {
+   "etf": "SPUU",
+   "under": "^GSPC",
+   "lev": 2,
+   "group": "지수",
+   "name": "S&P500",
+   "label": "Direxion Daily S&P 500 Bull 2X ETF"
+  },
+  {
+   "etf": "SPYQ",
+   "under": "SPY",
+   "lev": 2,
+   "group": "단일",
+   "name": "SPY",
+   "label": "Tradr 2X Long SPY Quarterly ETF"
+  },
+  {
+   "etf": "TARK",
+   "under": "ARKK",
+   "lev": 2,
+   "group": "지수",
+   "name": "혁신",
+   "label": "Tradr 2X Long Innovation ETF"
+  },
+  {
+   "etf": "TPOR",
+   "under": "IYT",
+   "lev": 3,
+   "group": "지수",
+   "name": "운송",
+   "label": "Direxion Daily Transportation Bull 3x ETF"
+  },
+  {
+   "etf": "TSLR",
+   "under": "TSLA",
+   "lev": 2,
+   "group": "단일",
+   "name": "TSLA",
+   "label": "GraniteShares 2x Long TSLA Daily ETF"
+  },
+  {
+   "etf": "TSLT",
+   "under": "TSLA",
+   "lev": 2,
+   "group": "단일",
+   "name": "TSLA",
+   "label": "T-REX 2X Long Tesla Daily Target ETF"
+  },
+  {
+   "etf": "TSM3.L",
+   "under": "TSM",
+   "lev": 3,
+   "group": "영국장",
+   "name": "TSM",
+   "label": "Leverage Shares 3x Long Taiwan Semiconductor (TSM) ETP Securities"
+  },
+  {
+   "etf": "TSMG",
+   "under": "TSM",
+   "lev": 2,
+   "group": "단일",
+   "name": "TSM",
+   "label": "Leverage Shares 2X Long TSM Daily ETF"
+  },
+  {
+   "etf": "TYD",
+   "under": "TLT",
+   "lev": 3,
+   "group": "지수",
+   "name": "미국채",
+   "label": "Direxion Daily 10-Year Treasury Bull 3X ETF"
+  },
+  {
+   "etf": "UBOT",
+   "under": "AIQ",
+   "lev": 2,
+   "group": "지수",
+   "name": "AI",
+   "label": "Direxion Daily Robotics, Artificial Intelligence, Auto Bull 2X ETF"
+  },
+  {
+   "etf": "UBR",
+   "under": "EWZ",
+   "lev": 2,
+   "group": "지수",
+   "name": "브라질",
+   "label": "ProShares Ultra MSCI Brazil ETF"
+  },
+  {
+   "etf": "UBRL",
+   "under": "UBER",
+   "lev": 2,
+   "group": "단일",
+   "name": "UBER",
+   "label": "GraniteShares 2x Long UBER Daily ETF"
+  },
+  {
+   "etf": "UCC",
+   "under": "XLY",
+   "lev": 2,
+   "group": "지수",
+   "name": "경기소비재",
+   "label": "ProShares Ultra Consumer Discretionary"
+  },
+  {
+   "etf": "UCO",
+   "under": "USO",
+   "lev": 2,
+   "group": "지수",
+   "name": "원유",
+   "label": "ProShares Ultra DJ-UBS Crude Oil 2X"
+  },
+  {
+   "etf": "UGE",
+   "under": "XLP",
+   "lev": 2,
+   "group": "지수",
+   "name": "필수소비재",
+   "label": "ProShares Ultra Consumer Staples"
+  },
+  {
+   "etf": "UGL",
+   "under": "GLD",
+   "lev": 2,
+   "group": "지수",
+   "name": "금",
+   "label": "ProShares Ultra Gold 2X"
+  },
+  {
+   "etf": "UGLD",
+   "under": "GLD",
+   "lev": 2,
+   "group": "지수",
+   "name": "금",
+   "label": "Direxion Daily Gold Bull 2X ETF"
+  },
+  {
+   "etf": "UJB",
+   "under": "HYG",
+   "lev": 2,
+   "group": "지수",
+   "name": "하이일드",
+   "label": "ProShares Ultra High Yield ETF"
+  },
+  {
+   "etf": "ULE",
+   "under": "FXE",
+   "lev": 2,
+   "group": "지수",
+   "name": "유로",
+   "label": "ProShares Ultra Euro ETF 2X"
+  },
+  {
+   "etf": "UMDD",
+   "under": "MDY",
+   "lev": 3,
+   "group": "지수",
+   "name": "중형주",
+   "label": "ProShares UltraPro MidCap400 3X"
+  },
+  {
+   "etf": "UNH3.L",
+   "under": "UNH",
+   "lev": 3,
+   "group": "영국장",
+   "name": "UNH",
+   "label": "Leverage Shares 3x Long UnitedHealth (UNH) ETP Securities"
+  },
+  {
+   "etf": "UNHG",
+   "under": "UNH",
+   "lev": 2,
+   "group": "단일",
+   "name": "UNH",
+   "label": "Leverage Shares 2X Long UNH Daily ETF"
+  },
+  {
+   "etf": "UPV",
+   "under": "VGK",
+   "lev": 2,
+   "group": "지수",
+   "name": "유럽",
+   "label": "ProShares Ultra FTSE Europe ETF 2X"
+  },
+  {
+   "etf": "UPW",
+   "under": "XLU",
+   "lev": 2,
+   "group": "지수",
+   "name": "유틸리티",
+   "label": "Ultra Utilities ProShares 2X"
+  },
+  {
+   "etf": "URAA",
+   "under": "URA",
+   "lev": 2,
+   "group": "지수",
+   "name": "우라늄",
+   "label": "Direxion Daily Uranium Industry Bull 2X ETF"
+  },
+  {
+   "etf": "URE",
+   "under": "VNQ",
+   "lev": 2,
+   "group": "지수",
+   "name": "리츠",
+   "label": "Ultra Real Estate ProShares 2X"
+  },
+  {
+   "etf": "URSP",
+   "under": "^GSPC",
+   "lev": 2,
+   "group": "지수",
+   "name": "S&P500",
+   "label": "ProShares Ultra S&P 500 Equal Weight"
+  },
+  {
+   "etf": "URTY",
+   "under": "IWM",
+   "lev": 3,
+   "group": "지수",
+   "name": "러셀2000",
+   "label": "ProShares UltraPro Russell2000 3X"
+  },
+  {
+   "etf": "USLV",
+   "under": "SLV",
+   "lev": 2,
+   "group": "지수",
+   "name": "은",
+   "label": "Direxion Daily Silver Bull 2X ETF"
+  },
+  {
+   "etf": "UST",
+   "under": "TLT",
+   "lev": 2,
+   "group": "지수",
+   "name": "미국채",
+   "label": "ProShares Ultra 7-10 Year Treasury ETF 2X"
+  },
+  {
+   "etf": "UTSL",
+   "under": "XLU",
+   "lev": 3,
+   "group": "지수",
+   "name": "유틸리티",
+   "label": "Direxion Daily Utilities Bull 3x ETF"
+  },
+  {
+   "etf": "UVIX",
+   "under": "^VIX",
+   "lev": 2,
+   "group": "지수",
+   "name": "VIX",
+   "label": "2x Long VIX Futures ETF"
+  },
+  {
+   "etf": "UXI",
+   "under": "XLI",
+   "lev": 2,
+   "group": "지수",
+   "name": "산업재",
+   "label": "Ultra Industrials ProShares"
+  },
+  {
+   "etf": "UYM",
+   "under": "XLB",
+   "lev": 2,
+   "group": "지수",
+   "name": "소재",
+   "label": "ProShares Ultra Materials"
+  },
+  {
+   "etf": "VSTL",
+   "under": "VST",
+   "lev": 2,
+   "group": "단일",
+   "name": "VST",
+   "label": "Defiance Daily Target 2X Long VST ETF"
+  },
+  {
+   "etf": "WANT",
+   "under": "XLY",
+   "lev": 3,
+   "group": "지수",
+   "name": "경기소비재",
+   "label": "Direxion Daily Consumer Discretionary Bull 3x ETF"
+  },
+  {
+   "etf": "WDCX",
+   "under": "WDC",
+   "lev": 2,
+   "group": "단일",
+   "name": "WDC",
+   "label": "Tradr 2X Long WDC Daily ETF"
+  },
+  {
+   "etf": "WEBL",
+   "under": "^DJI",
+   "lev": 3,
+   "group": "지수",
+   "name": "다우",
+   "label": "Direxion Daily Dow Jones Internet Bull 3X ETF"
+  },
+  {
+   "etf": "XPP",
+   "under": "FXI",
+   "lev": 2,
+   "group": "지수",
+   "name": "중국",
+   "label": "ProShares Ultra FTSE China 50 2X"
+  },
+  {
+   "etf": "XRPT",
+   "under": "XRP-USD",
+   "lev": 2,
+   "group": "지수",
+   "name": "XRP",
+   "label": "Volatility Shares Trust XRP 2X ETF"
+  },
+  {
+   "etf": "XXRP",
+   "under": "XRP-USD",
+   "lev": 2,
+   "group": "지수",
+   "name": "XRP",
+   "label": "Teucrium 2x Long Daily XRP ETF"
+  },
+  {
+   "etf": "YCL",
+   "under": "FXY",
+   "lev": 2,
+   "group": "지수",
+   "name": "엔",
+   "label": "ProShares Ultra Yen ETF 2X"
+  }
+ ],
+ "pending": [
+  {
+   "etf": "BDDXF",
+   "label": "DB Base Metals Double Long ETN 2X",
+   "reason": "BDDXF empty result"
+  }
+ ],
+ "ukChecked": {
+  "TSLA3.L": "2026-12-28",
+  "3TSL.L": "2026-12-28",
+  "COI3.L": "2026-12-28",
+  "3NVD.L": "2026-12-28",
+  "NVD3.L": "2026-12-28",
+  "TSL3.L": "2026-12-28",
+  "COIN3.L": "2026-12-28",
+  "MST3.L": "2026-12-28",
+  "3MST.L": "2026-12-28",
+  "AMD3.L": "2026-12-28",
+  "MSFT3.L": "2026-12-28",
+  "3AMD.L": "2026-12-28",
+  "3COI.L": "2026-12-28",
+  "3MSF.L": "2026-12-28",
+  "AAPL3.L": "2026-12-28",
+  "AAP3.L": "2026-12-28",
+  "3AAP.L": "2026-12-28",
+  "MSF3.L": "2026-12-28",
+  "GOO3.L": "2026-12-28",
+  "MSTR3.L": "2026-12-28",
+  "3GOO.L": "2026-12-28",
+  "3MET.L": "2026-12-28",
+  "GOOGL3.L": "2026-12-28",
+  "MET3.L": "2026-12-28",
+  "MU3.L": "2026-12-28",
+  "PLT3.L": "2026-12-28",
+  "3MU.L": "2026-12-28",
+  "PLTR3.L": "2026-12-28",
+  "META3.L": "2026-12-28",
+  "3PLT.L": "2026-12-28",
+  "3AMZ.L": "2026-12-28",
+  "NVDA3.L": "2026-12-28",
+  "AMZN3.L": "2026-12-28",
+  "NFL3.L": "2026-12-28",
+  "NFLX3.L": "2026-12-28",
+  "AVGO3.L": "2026-12-28",
+  "AMZ3.L": "2026-12-28",
+  "AVG3.L": "2026-12-28",
+  "SMC3.L": "2026-12-28",
+  "SMCI3.L": "2026-12-28",
+  "3AVG.L": "2026-12-28",
+  "3SMC.L": "2026-12-28",
+  "3ARM.L": "2026-12-28",
+  "ARM3.L": "2026-12-28",
+  "BAB3.L": "2026-12-28",
+  "ORC3.L": "2026-12-28",
+  "TSM3.L": "2026-12-28",
+  "BABA3.L": "2026-12-28",
+  "3NFL.L": "2026-12-28",
+  "3TSM.L": "2026-12-28",
+  "ORCL3.L": "2026-12-28",
+  "3BAB.L": "2026-12-28",
+  "3ORC.L": "2026-12-28",
+  "3HOO.L": "2026-12-28",
+  "HOOD3.L": "2026-12-28",
+  "HOO3.L": "2026-12-28",
+  "CRW3.L": "2026-12-28",
+  "3APP.L": "2026-12-28",
+  "RGT3.L": "2026-12-28",
+  "RGTI3.L": "2026-12-28",
+  "3CRW.L": "2026-12-28",
+  "3RGT.L": "2026-12-28",
+  "QUBT3.L": "2026-12-28",
+  "CRWV3.L": "2026-12-28",
+  "3QUB.L": "2026-12-28",
+  "ION3.L": "2026-12-28",
+  "IONQ3.L": "2026-12-28",
+  "OKLO3.L": "2026-12-28",
+  "3OKL.L": "2026-12-28",
+  "3AAL.L": "2026-12-28",
+  "AAL3.L": "2026-12-28",
+  "TGT3.L": "2026-12-28",
+  "APP3.L": "2026-12-28",
+  "QUB3.L": "2026-12-28",
+  "ANE3.L": "2026-12-28",
+  "3TGT.L": "2026-12-28",
+  "ANET3.L": "2026-12-28",
+  "ACH3.L": "2026-12-28",
+  "ACHR3.L": "2026-12-28",
+  "3ANE.L": "2026-12-28",
+  "3ION.L": "2026-12-28",
+  "AST3.L": "2026-12-28",
+  "3ACH.L": "2026-12-28",
+  "ASTS3.L": "2026-12-28",
+  "OKL3.L": "2026-12-28",
+  "AVAV3.L": "2026-12-28",
+  "3AVA.L": "2026-12-28",
+  "AVA3.L": "2026-12-28",
+  "BMNR3.L": "2026-12-28",
+  "BMN3.L": "2026-12-28",
+  "3AST.L": "2026-12-28",
+  "CRCL3.L": "2026-12-28",
+  "3BMN.L": "2026-12-28",
+  "CRWD3.L": "2026-12-28",
+  "3CRC.L": "2026-12-28",
+  "CRC3.L": "2026-12-28",
+  "GEV3.L": "2026-12-28",
+  "3GEV.L": "2026-12-28",
+  "GLX3.L": "2026-12-28",
+  "GLXY3.L": "2026-12-28",
+  "HIM3.L": "2026-12-28",
+  "HIMS3.L": "2026-12-28",
+  "INT3.L": "2026-12-28",
+  "IREN3.L": "2026-12-28",
+  "3HIM.L": "2026-12-28",
+  "IRE3.L": "2026-12-28",
+  "3INT.L": "2026-12-28",
+  "3IRE.L": "2026-12-28",
+  "INTC3.L": "2026-12-28",
+  "ALAB3.L": "2026-12-28",
+  "3GLX.L": "2026-12-28",
+  "ALA3.L": "2026-12-28",
+  "3ALA.L": "2026-12-28",
+  "LITE3.L": "2026-12-28",
+  "3LLY.L": "2026-12-28",
+  "3MRV.L": "2026-12-28",
+  "LLY3.L": "2026-12-28",
+  "MRV3.L": "2026-12-28",
+  "LIT3.L": "2026-12-28",
+  "MRVL3.L": "2026-12-28",
+  "NBI3.L": "2026-12-28",
+  "NBIS3.L": "2026-12-28",
+  "NVT3.L": "2026-12-28",
+  "3NBI.L": "2026-12-28",
+  "NVTS3.L": "2026-12-28",
+  "3NVT.L": "2026-12-28",
+  "3NVO.L": "2026-12-28",
+  "3LIT.L": "2026-12-28",
+  "3OND.L": "2026-12-28",
+  "OND3.L": "2026-12-28",
+  "OSCR3.L": "2026-12-28",
+  "NVO3.L": "2026-12-28",
+  "PUR3.L": "2026-12-28",
+  "3PUR.L": "2026-12-28",
+  "3OSC.L": "2026-12-28",
+  "ONDS3.L": "2026-12-28",
+  "OSC3.L": "2026-12-28",
+  "PURR3.L": "2026-12-28",
+  "QBT3.L": "2026-12-28",
+  "QS3.L": "2026-12-28",
+  "3QBT.L": "2026-12-28",
+  "QBTS3.L": "2026-12-28",
+  "3QS.L": "2026-12-28",
+  "RDDT3.L": "2026-12-28",
+  "3RDD.L": "2026-12-28",
+  "3RIO.L": "2026-12-28",
+  "RDD3.L": "2026-12-28",
+  "RIO3.L": "2026-12-28",
+  "RKL3.L": "2026-12-28",
+  "RIOT3.L": "2026-12-28",
+  "3RKL.L": "2026-12-28",
+  "SHOP3.L": "2026-12-28",
+  "RKLB3.L": "2026-12-28",
+  "3SK.L": "2026-12-28",
+  "SMR3.L": "2026-12-28",
+  "SND3.L": "2026-12-28",
+  "SK3.L": "2026-12-28",
+  "3SMR.L": "2026-12-28",
+  "SOF3.L": "2026-12-28",
+  "SHO3.L": "2026-12-28",
+  "SOU3.L": "2026-12-28",
+  "SOFI3.L": "2026-12-28",
+  "3SHO.L": "2026-12-28",
+  "SOUN3.L": "2026-12-28",
+  "3SND.L": "2026-12-28",
+  "3SPC.L": "2026-12-28",
+  "3SOF.L": "2026-12-28",
+  "SPCX3.L": "2026-12-28",
+  "3SOU.L": "2026-12-28",
+  "SPC3.L": "2026-12-28",
+  "SPY3.L": "2026-12-28",
+  "3UBE.L": "2026-12-28",
+  "UNH3.L": "2026-12-28",
+  "3SPY.L": "2026-12-28",
+  "UBE3.L": "2026-12-28",
+  "VIX3.L": "2026-12-28",
+  "UBER3.L": "2026-12-28",
+  "SNDK3.L": "2026-12-28",
+  "VST3.L": "2026-12-28",
+  "WDC3.L": "2026-12-28",
+  "3VIX.L": "2026-12-28",
+  "3UNH.L": "2026-12-28",
+  "3WDC.L": "2026-12-28",
+  "3VST.L": "2026-12-28"
+ }
+}
