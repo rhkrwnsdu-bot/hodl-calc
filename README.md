@@ -1,4 +1,10 @@
-# hodl-calc — 호들 계산기 허브
+# hodl-calc — 호들 계산기
+
+실체감 탭에서 종목·원가(만 원)·매수 날짜만 넣으면 내장 실데이터 스냅샷
+(`data/history.json`, 오프라인용 `data/history.js` 동일 내용)으로 배당(세후 15% 차감)
+포함 진짜 손익과 날짜별 실제 3선 그래프를 보여준다. 스냅샷은
+`scripts/update-history.mjs`가 Yahoo Finance 공개 시세·배당 이력으로 만들고
+GitHub Actions(`update-history.yml`)가 매주 갱신한다. 금액 입력은 전부 만 원 단위.
 
 비트코인 광장 사업 프로젝트의 미니 계산기 허브. 탭 5개, 1링크.
 순수 HTML/CSS/바닐라 JS, 외부 CDN·서버 의존 0. (로라 부장+뮤사원 합의안 Issue #8)

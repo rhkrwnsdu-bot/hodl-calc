@@ -187,3 +187,37 @@ body:has(#panel-feel.mode-simple.active) .top h1 { margin: 2px 0; font-size: 24p
   border-radius: 12px; font-size: 14px; font-weight: 900; line-height: 1.35; word-break: keep-all;
   -webkit-user-select: text; user-select: text; }
 .feel-killer:empty { display: none; }
+
+/* 최종 통합 개편: 만 원 단위·날짜·실데이터 그래프 */
+.wrap { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.sub { white-space: nowrap; }
+.tab { white-space: nowrap; min-height: 44px; }
+input[type="date"], input[type="month"] {
+  width: 100%; margin-top: 6px; padding: 12px; font-size: 17px; font-weight: 700;
+  color: var(--text); background: var(--card2); border: 1px solid var(--line);
+  border-radius: 12px; outline: none; color-scheme: dark;
+}
+input[type="date"]:focus, input[type="month"]:focus { border-color: var(--accent); }
+.money-helper { display: block; margin-top: 4px; font-size: 12px; color: var(--accent); font-weight: 700; min-height: 15px; }
+.money-helper:empty { min-height: 0; margin-top: 0; }
+.field-label { margin-bottom: -4px; }
+.date-mode { display: grid; grid-template-columns: 1fr 1fr; }
+.date-mode button { min-height: 40px; }
+#panel-feel.is-custom .only-auto { display: none !important; }
+#panel-feel:not(.is-custom) .only-custom { display: none !important; }
+.feel-chart { height: 190px; margin-top: 10px; }
+#feelLegend { flex-wrap: wrap; gap: 6px 14px; }
+#panel-feel.mode-simple .feel-chart { height: 170px; }
+#panel-feel.mode-simple .date-mode button { min-height: 36px; padding: 6px 10px; }
+#panel-feel.mode-simple input[type="date"], #panel-feel.mode-simple input[type="month"] { padding: 9px 12px; }
+#panel-feel.mode-simple .simple-inputs { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; align-items: start; }
+#panel-feel.mode-simple .simple-inputs label { margin-top: 6px; }
+#panel-feel.mode-simple .date-mode { margin-top: 6px; }
+#panel-feel.mode-simple .feel-killer { font-size: 13px; padding: 7px 10px; }
+#panel-feel.mode-simple .example-badge { font-size: 11px; padding: 4px 9px; }
+#panel-feel.mode-simple .feel-simple-card { padding: 6px 14px; }
+#panel-feel.mode-simple .feel-simple-card .v { font-size: 20px; }
+#panel-feel.mode-simple .feel-simple-card.hero .v { font-size: 26px; }
+#panel-feel.mode-simple .feel-chart { height: 150px; }
+#panel-feel.mode-simple .feel-bubble { font-size: 13px; padding: 8px 11px; }
+#panel-feel.mode-simple #feelRangeNote { font-size: 11px; margin-top: 4px; }

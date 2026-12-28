@@ -3,9 +3,9 @@
 window.HODL_LANG = {
   ko: {
     appTitle: '호들 계산기',
-    appSub: '레버리지 실체감 · 감쇠 · 본전 탈출 · 물타기 · 양도세 — 1링크 미니 계산기 허브',
+    appSub: '실체감 · 감쇠 · 본전 · 물타기 · 양도세',
     pricePlaceholder: '시세 연동 예정',
-    tabs: ['레버리지 감쇠', '본전 탈출', '물타기', '양도세 간이', '레버리지 실체감'],
+    tabs: ['실체감', '감쇠', '본전', '물타기', '양도세'],
     adSlot: '광고 슬롯 (빈 자리)',
     disclaimerCalc: '간이 시뮬레이션입니다. 실제 상품 수익률·세금과 다를 수 있으며 투자·세무 상담이 아닙니다.',
     copied: '복사됐습니다.',
@@ -18,7 +18,7 @@ window.HODL_LANG = {
       if (lossPct <= 70) return '여기까지 온 것만으로 대단합니다. 본전 +' + needPct + ', 무리한 레버리지는 금물입니다.';
       return '숫자는 잔인하지만 거짓말은 안 합니다. +' + needPct + '의 길, 살아남는 게 먼저입니다.';
     },
-    taxGainKrw: '해외주식 양도차익 (원, 1년 합산)',
+    taxGainKrw: '해외주식 양도차익 (만 원, 1년 합산)',
     taxGainUsd: '해외주식 양도차익 (달러 USD, 1년 합산)',
     taxCurrencyKrw: '원화 KRW',
     taxCurrencyUsd: '달러 USD',
