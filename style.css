@@ -445,3 +445,18 @@ html[lang="en"] footer .note.center { white-space: normal; font-size: 11px; line
 .top { padding-top: 32px; padding-bottom: 4px; }
 .top h1 { margin-top: 2px; margin-bottom: 2px; line-height: 1.15; }
 .top .sub { margin-bottom: 6px; line-height: 1.35; }
+
+
+/* #255 빨간 입력칸 윗선·높이 맞춤: 날짜 칸 여백 이중 겹침 제거 */
+#panel-feel.mode-simple .simple-inputs .date-input-wrap { margin-top: 4px; height: 44px; }
+#panel-feel.mode-simple .simple-inputs .date-input-wrap input[type="date"],
+#panel-feel.mode-simple .simple-inputs .date-input-wrap input[type="month"] {
+  margin-top: 0; height: 44px; min-height: 44px; max-height: 44px;
+}
+#panel-feel.mode-simple .simple-inputs > label > input[type="number"] {
+  margin-top: 4px; height: 44px; min-height: 44px; max-height: 44px;
+}
+/* #256 블랙 포인트 간격 좁히기 */
+.sub-dot { font-size: .9em; padding: 0 2px; vertical-align: 0; }
+/* #257 제목과 (HODL Plaza) 붙이기 */
+.top h1 .brand-sub { margin-left: 3px; }

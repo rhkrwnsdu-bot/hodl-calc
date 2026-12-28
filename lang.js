@@ -3,7 +3,7 @@
 window.HODL_LANG = {
   ko: {
     appTitle: '레버리지 계산기',
-    subAccent: '(종목 <span class="sub-dot">•</span> 원가 <span class="sub-dot">•</span> 날짜)',
+    subAccent: '(종목<span class="sub-dot">•</span>원가<span class="sub-dot">•</span>날짜)',
     subRest: '만 넣으면 다 계산돼요',
     linkCopy: '링크 복사',
     tabFeel: '진짜 수익?', tabLev: '왜 녹았지?', tabEven: '본전까지?',
@@ -68,7 +68,7 @@ window.HODL_LANG = {
   },
   en: {
     appTitle: 'Leverage Calculator',
-    subAccent: '(Ticker <span class="sub-dot">•</span> Cost <span class="sub-dot">•</span> Date)',
+    subAccent: '(Ticker<span class="sub-dot">•</span>Cost<span class="sub-dot">•</span>Date)',
     subRest: ' — that is all you enter',
     linkCopy: 'Copy link',
     tabFeel: 'Real return?', tabLev: 'Why melt?', tabEven: 'Break-even?',
