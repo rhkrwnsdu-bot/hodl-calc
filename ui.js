@@ -11,7 +11,12 @@
     avgQ1: 'q1', avgA1: 'a1', avgQ2: 'q2', avgP2: 'p2', avgCur: 'cur',
     taxGain: 'gain', taxRate: 'fx'
   };
-  var state = { tab: 'lev', preset: 'BITU', highlight: 2, taxCurrency: 'KRW' };
+  // 실체감 입력은 localStorage에만 저장한다 (공유 링크·분석 이벤트에 값 미포함)
+  var FEEL_FIELDS = ['feelLev', 'feelYears', 'feelBuy', 'feelCur', 'feelUnder', 'feelDiv'];
+  var state = {
+    tab: 'lev', preset: 'BITU', highlight: 2, taxCurrency: 'KRW',
+    feelPreset: 'BITU', feelTaxMode: 'pre', feelExample: true
+  };
 
   // 분석 이벤트: 분류값만 보낸다 (입력 금액 등 개인정보는 싣지 않음, analytics.js가 한 번 더 거른다)
   function track(name, props) {
@@ -41,8 +46,12 @@
   /* ---------- 상태 저장/복원 ---------- */
   function save() {
     try {
-      var data = { tab: state.tab, preset: state.preset, highlight: state.highlight, taxCurrency: state.taxCurrency, fields: {} };
+      var data = {
+        tab: state.tab, preset: state.preset, highlight: state.highlight, taxCurrency: state.taxCurrency,
+        feelPreset: state.feelPreset, feelTaxMode: state.feelTaxMode, feelExample: state.feelExample, fields: {}
+      };
       Object.keys(FIELDS).forEach(function (id) { data.fields[id] = $(id).value; });
+      FEEL_FIELDS.forEach(function (id) { data.fields[id] = $(id).value; });
       localStorage.setItem(LS_KEY, JSON.stringify(data));
     } catch (e) { /* 저장 불가 환경 무시 */ }
   }
@@ -54,7 +63,13 @@
         state.preset = data.preset || state.preset;
         state.highlight = data.highlight || state.highlight;
         if (data.taxCurrency === 'USD' || data.taxCurrency === 'KRW') state.taxCurrency = data.taxCurrency;
+        if (data.feelPreset) state.feelPreset = data.feelPreset;
+        if (data.feelTaxMode === 'pre' || data.feelTaxMode === 'post') state.feelTaxMode = data.feelTaxMode;
+        if (typeof data.feelExample === 'boolean') state.feelExample = data.feelExample;
         Object.keys(FIELDS).forEach(function (id) {
+          if (data.fields && data.fields[id] != null) $(id).value = data.fields[id];
+        });
+        FEEL_FIELDS.forEach(function (id) {
           if (data.fields && data.fields[id] != null) $(id).value = data.fields[id];
         });
       }
@@ -217,7 +232,92 @@
     last.tax.text = '[호들 계산기] ' + last.tax.title + '\n' + last.tax.lines.join('\n');
   }
 
-  function renderAll() { renderLev(); renderEven(); renderAvg(); renderTax(); save(); }
+  /* ---------- 탭5 레버리지 실체감 (배당 포함) ---------- */
+  function ppText(v) { return (v > 0 ? '+' : '') + v.toFixed(1) + '%p'; }
+  function barRow(label, rate, scale) {
+    var pctVal = rate * 100;
+    var width = Math.min(50, Math.abs(pctVal) / scale * 50);
+    var left = pctVal >= 0 ? 50 : 50 - width;
+    return '<div class="bar-row"><span class="bar-label">' + label + '</span>' +
+      '<span class="bar-track"><span class="bar-fill ' + cls(rate) + '" style="left:' + left.toFixed(1) +
+      '%;width:' + width.toFixed(1) + '%"></span></span>' +
+      '<span class="bar-value ' + cls(rate) + '">' + pct(rate) + '</span></div>';
+  }
+  function markFeel() {
+    document.querySelectorAll('#feelPresets button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.feelPreset === state.feelPreset);
+    });
+    document.querySelectorAll('#feelTaxToggle button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.feelTax === state.feelTaxMode);
+    });
+    $('feelExampleBadge').hidden = !state.feelExample;
+  }
+  function renderFeel() {
+    markFeel();
+    var underRaw = $('feelUnder').value;
+    var r = Calc.leverageReality({
+      years: val('feelYears'), buyAmount: val('feelBuy'), currentAmount: val('feelCur'),
+      dividendAmount: val('feelDiv'), dividendTaxMode: state.feelTaxMode,
+      leverage: val('feelLev'),
+      underlyingReturnPct: underRaw === '' ? null : Number(underRaw)
+    });
+    var name = state.feelPreset === 'CUSTOM' ? '직접 입력' : state.feelPreset;
+    if (!r.valid) {
+      $('feelResult').innerHTML = '매수 금액을 입력하면 배당 포함 실체감이 나옵니다.';
+      $('feelBars').innerHTML = '';
+      $('feelSummary').textContent = '';
+      last.feel = { title: '레버리지 실체감', lines: ['매수 금액을 입력해 주세요.'] };
+      last.feel.text = '[호들 계산기] 레버리지 실체감\n매수 금액을 입력해 주세요.';
+      return;
+    }
+    var cagrText = r.cagrRate == null ? '— (보유 연수 입력 필요)' : pct(r.cagrRate);
+    var evenText = r.breakEvenRate == null
+      ? '— (현재 평가액이 0원)'
+      : (r.breakEvenRate <= 0 ? '이미 배당 포함 본전 이상입니다' : pct(r.breakEvenRate) + ' 더 올라야 본전');
+    $('feelResult').innerHTML =
+      '<span class="row-line">' + name + ' <span class="nowrap">' + r.leverage + 'x</span> · 배당 포함 총수익률</span>' +
+      '<span class="big ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span><br>' +
+      '가격 손익률 <b class="' + cls(r.priceRate) + '">' + pct(r.priceRate) + '</b> · ' +
+      '배당순액 <b class="nowrap">' + won(r.dividendNet) + '</b>' +
+      (r.dividendTaxMode === 'pre' ? ' (세전 ' + won(r.dividendAmount) + '에서 15% 차감)' : ' (세후 입력)') + '<br>' +
+      '배당이 메운 몫 <b>' + ppText(r.dividendPp) + '</b> · 연환산 CAGR <b>' + cagrText + '</b><br>' +
+      '본전 탈출 필요 상승률 <b>' + evenText + '</b>';
+    var scale = Math.max(10, Math.abs(r.priceRate * 100), Math.abs(r.totalRate * 100),
+      r.hasUnderlying ? Math.abs(r.expectedRate * 100) : 0);
+    var bars = '<div class="bar-block">' +
+      barRow('가격 손익률', r.priceRate, scale) +
+      barRow('배당 포함 총수익률', r.totalRate, scale) + '</div>';
+    var meltLine = '';
+    if (r.hasUnderlying) {
+      var meltWord = r.meltPp > 0.05 ? '기대보다 덜 녹았습니다'
+        : (r.meltPp < -0.05 ? '기대보다 더 녹았습니다' : '기대와 거의 같습니다');
+      bars += '<div class="bar-block">' +
+        barRow('기대 배수 수익률', r.expectedRate, scale) +
+        barRow('실제 가격 수익률', r.priceRate, scale) +
+        barRow('배당 포함 총수익률', r.totalRate, scale) + '</div>';
+      meltLine = '녹은 차이 (실제−기대) ' + ppText(r.meltPp) + ' — ' + meltWord + '.';
+    }
+    $('feelBars').innerHTML = bars;
+    var summary = name + ' ' + r.leverage + 'x, ' + (r.years > 0 ? r.years + '년 보유: ' : '') +
+      '가격으로는 ' + pct(r.priceRate) + ', 배당까지 합치면 ' + pct(r.totalRate) + '입니다.' +
+      (meltLine ? ' ' + meltLine : '');
+    $('feelSummary').textContent = summary;
+    last.feel = {
+      title: name + ' ' + r.leverage + 'x 실체감 ' + pct(r.totalRate) + ' (배당 포함)',
+      lines: [
+        '가격 손익률 ' + pct(r.priceRate) + ' · 배당순액 ' + won(r.dividendNet) +
+          ' · 배당이 메운 몫 ' + ppText(r.dividendPp),
+        r.hasUnderlying
+          ? '기대 배수 수익률 ' + pct(r.expectedRate) + ' · ' + meltLine
+          : '기초자산 수익률 미입력 (기대 비교 없음)',
+        '연환산 CAGR ' + cagrText + ' · 본전 탈출 ' + evenText,
+        summary
+      ]
+    };
+    last.feel.text = '[호들 계산기] ' + last.feel.title + '\n' + last.feel.lines.join('\n');
+  }
+
+  function renderAll() { renderLev(); renderEven(); renderAvg(); renderTax(); renderFeel(); save(); }
 
   /* ---------- 이벤트 ---------- */
   document.querySelectorAll('.tab').forEach(function (b) {
@@ -249,6 +349,58 @@
       renderAll();
       track('tax_currency_toggle', { tab: 'tax', currency: next });
     });
+  });
+  FEEL_FIELDS.forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      state.feelExample = false;
+      if (id === 'feelLev') {
+        var keep = false;
+        document.querySelectorAll('#feelPresets [data-feel-lev]').forEach(function (b) {
+          if (b.dataset.feelPreset === state.feelPreset && Number(b.dataset.feelLev) === Number($('feelLev').value)) keep = true;
+        });
+        if (!keep) state.feelPreset = 'CUSTOM';
+      }
+      renderAll();
+      clearTimeout(calcTrackTimer);
+      calcTrackTimer = setTimeout(function () { track('calculate', { tab: 'feel' }); }, 800);
+    });
+  });
+  document.querySelectorAll('#feelPresets button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.feelPreset = b.dataset.feelPreset;
+      if (b.dataset.feelLev) $('feelLev').value = b.dataset.feelLev;
+      renderAll();
+      track('preset_select', { tab: 'feel', preset: state.feelPreset });
+    });
+  });
+  document.querySelectorAll('#feelTaxToggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.feelTaxMode = b.dataset.feelTax;
+      state.feelExample = false;
+      renderAll();
+    });
+  });
+  $('feelExampleBtn').addEventListener('click', function () {
+    // 예시 값 (가상 둥근 숫자): 3년, 매수 1,000만원, 현재 700만원, 배당 세전 100만원, 기초 -20%, 2x
+    state.feelPreset = 'BITU';
+    state.feelTaxMode = 'pre';
+    state.feelExample = true;
+    $('feelLev').value = '2';
+    $('feelYears').value = '3';
+    $('feelBuy').value = '10000000';
+    $('feelCur').value = '7000000';
+    $('feelUnder').value = '-20';
+    $('feelDiv').value = '1000000';
+    renderAll();
+    track('preset_select', { tab: 'feel', preset: 'EXAMPLE' });
+  });
+  $('feelResetBtn').addEventListener('click', function () {
+    state.feelPreset = 'CUSTOM';
+    state.feelTaxMode = 'pre';
+    state.feelExample = false;
+    FEEL_FIELDS.forEach(function (id) { $(id).value = ''; });
+    $('feelLev').value = '2';
+    renderAll();
   });
   $('evenRange').addEventListener('input', function () {
     $('evenLoss').value = $('evenRange').value;

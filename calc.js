@@ -188,7 +188,51 @@
     return result;
   }
 
+  // 레버리지 실체감: 매수 금액 대비 현재 평가액 + 누적 배당(순액) 기준.
+  // 가격수익률 = 현재/매수-1, 총수익률 = (현재+배당순액-매수)/매수.
+  // 배당 세전 입력이면 원천징수 15%를 차감한 순액으로 계산한다.
+  // 기대 배수 수익률 = 기초자산 수익률 x 배수 (단순 기대치),
+  // 녹은 차이(%p) = 실제 가격수익률 - 기대 배수 수익률 (양수면 기대보다 덜 녹음).
+  // 배당 포함 본전 필요 상승률 = (매수-배당순액-현재)/현재 (이미 받은 배당은 빼고 계산).
+  function leverageReality(input) {
+    input = input || {};
+    var years = num(input.years, 0);
+    var buy = Math.max(0, num(input.buyAmount, 0));
+    var current = Math.max(0, num(input.currentAmount, 0));
+    var dividend = Math.max(0, num(input.dividendAmount, 0));
+    var taxMode = input.dividendTaxMode === 'post' ? 'post' : 'pre';
+    var withholdingRate = clamp(num(input.withholdingRate, 0.15), 0, 1);
+    var leverage = num(input.leverage, 0);
+    var hasUnderlying = input.underlyingReturnPct != null && input.underlyingReturnPct !== '' &&
+      Number.isFinite(Number(input.underlyingReturnPct));
+    var underlyingPct = hasUnderlying ? Number(input.underlyingReturnPct) : null;
+    var dividendNet = taxMode === 'pre' ? dividend * (1 - withholdingRate) : dividend;
+    var valid = buy > 0;
+    var priceRate = valid ? current / buy - 1 : null;
+    var totalRate = valid ? (current + dividendNet - buy) / buy : null;
+    var expectedRate = hasUnderlying ? (underlyingPct / 100) * leverage : null;
+    var meltPp = valid && hasUnderlying ? (priceRate - expectedRate) * 100 : null;
+    var cagrRate = null;
+    if (valid && years > 0 && totalRate > -1) {
+      cagrRate = Math.pow(1 + totalRate, 1 / years) - 1;
+    } else if (valid && years > 0 && totalRate === -1) {
+      cagrRate = -1;
+    }
+    var breakEvenRate = valid && current > 0 ? (buy - dividendNet - current) / current : null;
+    return {
+      valid: valid, years: years, buyAmount: buy, currentAmount: current,
+      dividendAmount: dividend, dividendTaxMode: taxMode,
+      withholdingRate: withholdingRate, dividendNet: dividendNet,
+      leverage: leverage, hasUnderlying: hasUnderlying, underlyingPct: underlyingPct,
+      priceRate: priceRate, totalRate: totalRate,
+      dividendPp: valid ? (dividendNet / buy) * 100 : null,
+      expectedRate: expectedRate, meltPp: meltPp,
+      cagrRate: cagrRate, breakEvenRate: breakEvenRate
+    };
+  }
+
   return {
+    leverageReality: leverageReality,
     underlyingDailyReturns: underlyingDailyReturns,
     leverageSimulation: leverageSimulation,
     breakEven: breakEven,

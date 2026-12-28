@@ -10,17 +10,26 @@ window.HodlShare = (function () {
     return Promise.resolve(fallbackCopy(text));
   }
   function fallbackCopy(text) {
+    var ta = null;
     try {
-      var ta = document.createElement('textarea');
+      ta = document.createElement('textarea');
       ta.value = text;
+      ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
+      ta.focus();
       ta.select();
-      var ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch (e) { return false; }
+      // iOS Safari는 select()만으로 선택이 안 잡히는 경우가 있어 범위까지 지정한다
+      try { ta.setSelectionRange(0, ta.value.length); } catch (e2) { /* 무시 */ }
+      return document.execCommand('copy');
+    } catch (e) {
+      return false;
+    } finally {
+      if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+    }
   }
 
   function buildShareUrl(params) {
