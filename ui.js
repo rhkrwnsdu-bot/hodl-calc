@@ -24,7 +24,8 @@
   var state = {
     tab: 'feel', preset: 'TQQQ', highlight: 3, taxCurrency: 'KRW',
     feelTaxMode: 'pre', feelExample: true, feelMode: 'simple',
-    dateMode: 'month', buyDate: '2024-01-02', manual: false, ticker: 'TQQQ'
+    dateMode: 'month', buyDate: '2024-01-02', manual: false, ticker: 'TQQQ',
+    linked: { lev: true, even: true, avg: true, tax: true }
   };
   var last = {};
   var autoData = null;
@@ -241,6 +242,75 @@
     track('tab_view', { tab: tab });
   }
 
+
+  /* ---------- #231 전 탭 연동 ---------- */
+  function computeFeel() {
+    var underRaw = $('feelUnder').value;
+    return Calc.leverageReality({
+      years: val('feelYears'), buyAmount: man('feelBuy'), currentAmount: man('feelCur'),
+      dividendAmount: man('feelDiv'), dividendTaxMode: state.feelTaxMode,
+      leverage: val('feelLev'),
+      underlyingReturnPct: underRaw === '' ? null : Number(underRaw)
+    });
+  }
+  function badgeText() {
+    var name = state.preset === 'CUSTOM' ? (state.ticker || '직접 입력') : state.preset;
+    return (state.feelExample ? '예시 기준 · ' : '') + name + ' · 원가 ' + won(man('feelBuy')) +
+      ' · ' + state.buyDate.slice(0, 7) + ' 매수 기준';
+  }
+  function linkTabs() {
+    var r = computeFeel();
+    var badge = badgeText();
+    ['feel', 'lev', 'even', 'avg', 'tax'].forEach(function (t) {
+      var el = $('badge-' + t);
+      if (el) el.textContent = badge + (t !== 'feel' && !state.linked[t] ? ' · 내가 고친 값' : '');
+    });
+    document.querySelectorAll('[data-link-reset]').forEach(function (b) {
+      b.hidden = !!state.linked[b.dataset.linkReset];
+    });
+    if (!r.valid) return r;
+    var a = autoData, pair = PAIRS[state.preset];
+    if (state.linked.lev) {
+      $('levPrincipal').value = $('feelBuy').value;
+      if (a && pair) {
+        $('levDays').value = a.days;
+        $('levVol').value = String(Math.round(a.volPct * 10) / 10);
+        $('levRet').value = String(Math.round(a.underRet * 1000) / 10);
+      } else {
+        $('levDays').value = Math.max(1, Math.round(val('feelYears') * 365));
+        $('levRet').value = $('feelUnder').value === '' ? 0 : $('feelUnder').value;
+      }
+    }
+    if (state.linked.even) {
+      var loss = Math.min(0, Math.max(-99, Math.round(r.totalRate * 1000) / 10));
+      $('evenLoss').value = loss;
+    }
+    if (state.linked.avg) {
+      var fx = val('taxRate') || 1400;
+      if (a && pair && a.buyE.close > 0) {
+        var shares = man('feelBuy') / (a.buyE.close * fx);
+        $('avgQ1').value = String(Math.round(shares * 100) / 100);
+        $('avgA1').value = String(Math.round(a.buyE.close * fx / 100) / 100);
+        $('avgCur').value = String(Math.round(a.lastE.close * fx / 100) / 100);
+      } else {
+        $('avgQ1').value = '1';
+        $('avgA1').value = $('feelBuy').value;
+        $('avgCur').value = $('feelCur').value;
+      }
+      if (!state.avgTouched) { // 추가매수 기본값: 지금 보유의 절반을 현재가에
+        $('avgQ2').value = String(Math.max(1, Math.round(val('avgQ1') / 2 * 100) / 100));
+        $('avgP2').value = $('avgCur').value;
+      }
+    }
+    if (state.linked.tax) {
+      var gainWon = r.currentAmount - r.buyAmount; // 가격 차익만 (배당 제외)
+      $('taxGain').value = state.taxCurrency === 'USD'
+        ? String(Math.round(gainWon / (val('taxRate') || 1400) * 100) / 100)
+        : String(Math.round(gainWon / 1000) / 10);
+    }
+    return r;
+  }
+
   /* ---------- 실체감 ---------- */
   function ppText(v) { return (v > 0 ? '+' : '') + v.toFixed(1) + '%p'; }
   function barRow(label, rate, scale) {
@@ -376,6 +446,7 @@
     }).join('');
     if (state.tab === 'lev') window.HodlChart.draw($('levChart'), sim.series, state.highlight);
     var hl = sim.results[state.highlight], one = sim.results[1];
+    $('answer-lev').innerHTML = '오르내림 반복으로 녹은 돈은 약 <span class="' + (hl.decayLoss > 0 ? 'down' : 'up') + '">' + won(Math.abs(hl.decayLoss)) + '</span>이에요.';
     var summary = (state.preset === 'CUSTOM' ? '직접' : state.preset) + ' 기준: ' + sim.days + '일 뒤 ' +
       won(hl.final) + ' (' + pct(hl.returnRate) + '), 기초는 ' + pct(one.returnRate) +
       '. 감쇠로 단순계산보다 ' + won(Math.abs(hl.decayLoss)) + ' ' + (hl.decayLoss >= 0 ? '덜 벌었습니다.' : '더 벌었습니다(추세 구간).');
@@ -402,8 +473,12 @@
     document.querySelectorAll('#evenPresets button').forEach(function (b) {
       b.classList.toggle('active', Number(b.dataset.loss) === lossPct);
     });
+    $('answer-even').innerHTML = lossPct >= 0
+      ? '배당까지 합치면 이미 본전 위예요. 🎉'
+      : '본전까지 <span class="up">' + need + '</span> 더 올라야 해요.';
     $('evenResult').innerHTML =
-      '손실 <b>' + lossPct + '%</b> → 원금 회복까지<br>' +
+      (lossPct >= 0 ? '배당 포함 진짜 손익이 플러스라 본전 회복이 필요 없어요.<br>' :
+      '손실 <b>' + lossPct + '%</b> → 원금 회복까지<br>') +
       '<span class="big up">' + need + '</span><br>' +
       '남은 돈은 원금의 ' + Math.round(r.remainingRate * 100) + '%입니다.';
     var empathy = L.empathy(Math.abs(lossPct), need);
@@ -425,6 +500,7 @@
       '총수량 <b>' + r.totalQty.toLocaleString('ko-KR') + '</b> · 총투자금 <b>' + won(r.totalCost) + '</b><br>' +
       '현재 평가 <b>' + won(r.currentValue) + '</b> · 손익 ' +
       '<span class="' + cls(r.pnlRate) + '"><b>' + won(r.pnlAmount) + ' (' + pct(r.pnlRate) + ')</b></span>';
+    $('answer-avg').innerHTML = '더 사면 새 평단은 <span class="' + cls(r.avgChangeRate) + '">' + won(r.newAvg) + '</span> (' + pct(r.avgChangeRate) + ')가 돼요.';
     var summary = r.pnlRate >= 0
       ? '물타기 후 플러스 구간입니다. 평단 ' + won(r.newAvg) + ' 아래로 내려오면 다시 마이너스입니다.'
       : '본전까지 현재가에서 ' + pct(r.breakEvenGainRate) + ' 올라야 합니다.';
@@ -457,6 +533,9 @@
       '기본공제 <b>' + won(r.deduction) + '</b> 차감 → 과세표준 <b>' + won(r.taxable) + '</b> × 22%<br>' +
       '예상 세금 <span class="big down">' + won(r.tax) + '</span><br>' +
       '세후 차익 <b>' + won(r.netGain) + '</b> (실효세율 ' + pct(r.effectiveRate) + ')';
+    $('answer-tax').innerHTML = r.gain <= 0
+      ? '지금 다 팔면 손실이라 세금은 0원이에요. 다른 이익과 합산하면 절세에 쓸 수 있어요.'
+      : '지금 다 팔면 세금은 약 <span class="down">' + won(r.tax) + '</span>이에요.';
     last.tax = {
       title: '양도차익 ' + won(r.gain) + ' → 세금 ' + won(r.tax),
       lines: [
@@ -469,6 +548,7 @@
   }
 
   function renderAll() {
+    linkTabs();
     updateHelpers();
     renderFeel(); renderLev(); renderEven(); renderAvg(); renderTax();
     save();
@@ -483,8 +563,18 @@
     clearTimeout(calcTrackTimer);
     calcTrackTimer = setTimeout(function () { track('calculate', { tab: tab }); }, 800);
   }
+  var FIELD_TAB = { levPrincipal: 'lev', levDays: 'lev', levVol: 'lev', levRet: 'lev',
+    evenLoss: 'even', avgQ1: 'avg', avgA1: 'avg', avgQ2: 'avg', avgP2: 'avg', avgCur: 'avg', taxGain: 'tax' };
   Object.keys(FIELDS).forEach(function (id) {
-    $(id).addEventListener('input', function () { renderAll(); queueTrack(state.tab); });
+    $(id).addEventListener('input', function () {
+      var t = FIELD_TAB[id];
+      if (id === 'avgQ2' || id === 'avgP2') state.avgTouched = true;
+      else if (t) state.linked[t] = false;
+      renderAll(); queueTrack(state.tab);
+    });
+  });
+  document.querySelectorAll('[data-link-reset]').forEach(function (b) {
+    b.addEventListener('click', function () { state.linked[b.dataset.linkReset] = true; renderAll(); });
   });
   $('feelBuy').addEventListener('input', function () {
     state.feelExample = false;
@@ -591,12 +681,12 @@
     applyAuto(); renderAll();
   });
   document.querySelectorAll('#scenarioPresets button').forEach(function (b) {
-    b.addEventListener('click', function () { $('levRet').value = b.dataset.ret; renderAll(); });
+    b.addEventListener('click', function () { state.linked.lev = false; $('levRet').value = b.dataset.ret; renderAll(); });
   });
   document.querySelectorAll('#evenPresets button').forEach(function (b) {
-    b.addEventListener('click', function () { $('evenLoss').value = b.dataset.loss; renderAll(); });
+    b.addEventListener('click', function () { state.linked.even = false; $('evenLoss').value = b.dataset.loss; renderAll(); });
   });
-  $('evenRange').addEventListener('input', function () { $('evenLoss').value = $('evenRange').value; renderAll(); });
+  $('evenRange').addEventListener('input', function () { state.linked.even = false; $('evenLoss').value = $('evenRange').value; renderAll(); });
   document.querySelectorAll('#taxCurrencyToggle button').forEach(function (b) {
     b.addEventListener('click', function () {
       var next = b.dataset.taxCurrency;
