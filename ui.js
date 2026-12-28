@@ -967,8 +967,8 @@
     window.HODL_UI_LANG = LANG;
     document.documentElement.lang = LANG;
     document.title = LANG === 'en'
-      ? 'Leverage Calculator'
-      : '레버리지 계산기';
+      ? 'Leverage Calculator | hodlplaza.com'
+      : '레버리지 계산기 | hodlplaza.com';
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var v = L[el.dataset.i18n]; if (v != null) el.textContent = v;
     });
