@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="레버 계산기 | hodlplaza.com">
 <meta name="twitter:description" content="종목·원가·날짜만 넣으면 배당까지 합친 진짜 수익을 한눈에 보여줘요">
 <meta name="twitter:image" content="https://hodlplaza.com/calc/og.png">
-<link rel="stylesheet" href="style.css?v=298">
+<link rel="stylesheet" href="style.css?v=310">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=282">
 <link rel="icon" type="image/x-icon" href="https://hodlplaza.com/favicon.ico?v=278">
 <link rel="icon" type="image/png" sizes="192x192" href="https://hodlplaza.com/favicon-192.png?v=278">
@@ -58,20 +58,20 @@
     <!-- 진짜 수익: 입력 3개 게이트, 상세 마크업은 숨김 -->
     <section class="panel active mode-simple" id="panel-feel">
       <div class="input-prompt-row"><p class="input-prompt" data-i18n="prompt">아래 3가지만 넣으세요</p><button type="button" class="btn ghost prompt-reset" id="feelGateResetBtn" data-i18n="reset">초기화</button></div>
-      <label class="only-simple req-field" id="fieldTicker"><span data-i18n="myTicker">종목</span> <span class="check">✓</span>
+      <label class="only-simple req-field" id="fieldTicker"><span data-i18n="myTicker">종목</span><span class="check">✓</span>
         <input type="text" id="feelTicker" value="" placeholder="예: TQQQ (검색)" data-i18n-ph="tickerPh" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 티커 검색·직접 입력" data-i18n-aria="tickerAria">
       </label>
       <div class="ticker-results" id="tickerResults" hidden></div>
       <p class="example-badge" id="feelExampleBadge" hidden></p>
 
       <div class="simple-inputs">
-      <label class="req-field" id="fieldBuy"><span class="field-label-row"><span><span data-i18n="myCost">매수금액(만원)</span> <span class="check">✓</span></span></span>
+      <label class="req-field" id="fieldBuy"><span class="field-label-row"><span><span data-i18n="myCost">매수금액(만원)</span><span class="check">✓</span></span></span>
         <input type="number" id="feelBuy" inputmode="numeric" min="0" step="any" value="" placeholder="예: 1000만원" data-i18n-ph="ex1000">
         <span class="money-helper" data-helper-for="feelBuy"></span>
       </label>
 
       <div class="only-auto">
-        <label class="req-field" id="fieldDate"><span class="date-label-row"><span><span data-i18n="myDate">매수날짜</span> <span class="check">✓</span></span><span class="presets date-mode" id="dateModeToggle" role="group" aria-label="날짜 입력 방식" data-i18n-aria="dateModeAria"><button type="button" data-date-mode="month" class="active" data-i18n="byMonth">연·월로</button><button type="button" data-date-mode="date" data-i18n="byDate">날짜로</button></span></span>
+        <label class="req-field" id="fieldDate"><span class="date-label-row"><span><span data-i18n="myDate">매수날짜</span><span class="check">✓</span></span><span class="presets date-mode" id="dateModeToggle" role="group" aria-label="날짜 입력 방식" data-i18n-aria="dateModeAria"><button type="button" data-date-mode="month" class="active" data-i18n="byMonth">연·월로</button><button type="button" data-date-mode="date" data-i18n="byDate">날짜로</button></span></span>
           <span class="date-input-wrap"><input type="date" id="feelDate" value=""><input type="month" id="feelMonth" value="" hidden><span class="date-placeholder" id="feelDatePlaceholder" aria-hidden="true">연·월 선택</span></span>
         </label>
         <p class="note" id="feelRangeNote"></p>

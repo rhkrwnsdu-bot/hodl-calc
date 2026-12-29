@@ -294,7 +294,7 @@ details.how { margin-top: 12px; } details.how summary { font-size: 13px; color: 
 .top h1 { font-size: 30px; color: var(--accent); }
 .input-prompt { margin: 2px 0 4px; font-size: 17px; font-weight: 900; }
 .req-field { font-size: 15px; font-weight: 800; color: var(--text); }
-.req-field .check { display: none; color: var(--good); font-weight: 900; }
+.req-field .check { display: none; margin-left: 6px; color: var(--good); font-weight: 900; }
 .req-field.field-ok { color: var(--good); }
 .req-field.field-ok .check { display: inline; }
 .req-field.field-ok input { border-color: var(--good); }
