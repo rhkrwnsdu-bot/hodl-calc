@@ -332,7 +332,7 @@
     if (!$('panel-' + tab) || !state.calculated) tab = 'feel';
     state.tab = tab;
     document.querySelectorAll('.tabs .tab').forEach(function (b) {
-      b.classList.toggle('active', b.dataset.tab === tab || (b.id === 'moreTabBtn' && (tab === 'avg' || tab === 'tax')));
+      b.classList.toggle('active', b.dataset.tab === tab || (b.id === 'moreTabBtn' && (tab === 'avg' || tab === 'tax' || tab === 'detail')));
     });
     $('moreTabBtn').textContent = tab === 'avg' ? L.tabAvg + ' ▾' : (tab === 'tax' ? L.tabTax + ' ▾' : L.tabMore);
     $('moreMenu').hidden = true;
@@ -340,6 +340,7 @@
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + tab); });
     if (tab === 'lev') renderLev();
     if (tab === 'feel') renderFeel();
+    if (tab === 'detail') detailRender();
     save();
     track('tab_view', { tab: tab });
   }
@@ -1082,4 +1083,79 @@
   applyAuto();
   renderAll();
   setTab(state.tab);
+
+  /* ---------- #302 상세 매매 (평균단가, localStorage) ---------- */
+  var detailRows = [];
+  try { detailRows = JSON.parse(localStorage.getItem('hodl.detailRows') || '[]'); } catch (e) { detailRows = []; }
+  function detailSave() { try { localStorage.setItem('hodl.detailRows', JSON.stringify(detailRows)); } catch (e) {} }
+  function detailRender() {
+    var box = $('detailRows'); if (!box) return;
+    box.innerHTML = detailRows.map(function (r, i) {
+      return '<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">' +
+        '<input type="date" data-dr="' + i + '" data-f="date" value="' + (r.date || '') + '" style="flex:1.2;min-width:0">' +
+        '<select data-dr="' + i + '" data-f="side" style="flex:.7"><option value="buy"' + (r.side !== 'sell' ? ' selected' : '') + '>매수</option><option value="sell"' + (r.side === 'sell' ? ' selected' : '') + '>매도</option></select>' +
+        '<input type="number" data-dr="' + i + '" data-f="amt" value="' + (r.amt || '') + '" placeholder="금액(만원)" style="flex:1;min-width:0">' +
+        '<button type="button" data-del="' + i + '">삭제</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-dr]').forEach(function (el) {
+      el.addEventListener('change', function () {
+        detailRows[+el.dataset.dr][el.dataset.f] = el.value; detailSave(); detailCalc();
+      });
+    });
+    box.querySelectorAll('[data-del]').forEach(function (el) {
+      el.addEventListener('click', function () { detailRows.splice(+el.dataset.del, 1); detailSave(); detailRender(); detailCalc(); });
+    });
+    detailCalc();
+  }
+  function detailCalc() {
+    var out = $('detailResult'); if (!out) return;
+    var pair = PAIRS[state.preset];
+    if (!pair) { out.innerHTML = '<p>먼저 진짜 수익? 탭에서 종목을 골라주세요.</p>'; return; }
+    var etf = series(pair.etf), under = series(pair.under);
+    if (!etf || !under) { out.innerHTML = '<p>시세 데이터가 없어요.</p>'; return; }
+    var rows = detailRows.filter(function (r) { return r.date && +r.amt > 0; })
+      .slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    if (!rows.length) { out.innerHTML = '<p>행 추가 후 날짜·구분·금액을 넣어주세요. (' + pair.etf + ' 기준)</p>'; return; }
+    var sh = 0, cost = 0, realized = 0, buyTotal = 0, sellTotal = 0, err = '';
+    var ush = 0, ucost = 0, ureal = 0;
+    rows.forEach(function (r) {
+      if (err) return;
+      var amt = +r.amt * 10000;
+      var ep = etf[firstOnOrAfter(etf, r.date)].close;
+      var up = under[lastOnOrBefore(under, r.date)].close;
+      if (r.side === 'sell') {
+        var sellSh = amt / ep;
+        if (sellSh > sh + 1e-9) { err = r.date + ' 매도 금액이 보유 평가를 넘어요. 입력을 확인해주세요.'; return; }
+        var avg = sh > 0 ? cost / sh : 0;
+        realized += amt - avg * sellSh; cost -= avg * sellSh; sh -= sellSh; sellTotal += amt;
+        var usell = Math.min(ush, amt / up);
+        var uavg = ush > 0 ? ucost / ush : 0;
+        ureal += usell * up - uavg * usell; ucost -= uavg * usell; ush -= usell;
+      } else {
+        sh += amt / ep; cost += amt; buyTotal += amt;
+        ush += amt / up; ucost += amt;
+      }
+    });
+    if (err) { out.innerHTML = '<p style="color:#ff5c5c;font-weight:800">⚠ ' + err + '</p>'; return; }
+    var lastE = etf[etf.length - 1].close, lastU = under[under.length - 1].close;
+    var curVal = sh * lastE, unreal = curVal - cost;
+    var uCur = ush * lastU, uUnreal = uCur - ucost;
+    var total = realized + unreal, uTotal = ureal + uUnreal;
+    var pct = buyTotal > 0 ? total / buyTotal * 100 : 0;
+    var upct = buyTotal > 0 ? uTotal / buyTotal * 100 : 0;
+    out.innerHTML =
+      '<p><b>' + pair.etf + ' 총손익 ' + won(total) + ' (' + pct.toFixed(1) + '%)</b></p>' +
+      '<p>실현손익 ' + won(realized) + ' · 미실현손익 ' + won(unreal) + ' · 현재 평가 ' + won(curVal) + '</p>' +
+      '<p>기초자산(1배)으로 같은 매매였다면 ' + won(uTotal) + ' (' + upct.toFixed(1) + '%) · 차이 ' + (pct - upct).toFixed(1) + '%p</p>' +
+      '<p style="opacity:.75">총수익률은 실현+미실현 합산이에요. 보유 물량만의 수익률이 아니에요. 수수료·세금 제외.</p>';
+    last.detail = { card: { kicker: pair.etf + ' 상세 매매', hero: pct.toFixed(1) + '%',
+      sub: '총손익 ' + won(total) + ' · 현재 평가 ' + won(curVal), tone: total >= 0 ? 'up' : 'down' } };
+  }
+  var detailAdd = $('detailAddBtn');
+  if (detailAdd) detailAdd.addEventListener('click', function () {
+    if (detailRows.length >= 20) { alert('최대 20행까지예요'); return; }
+    detailRows.push({ date: '', side: 'buy', amt: '' }); detailSave(); detailRender();
+  });
+  detailRender();
+
 })();

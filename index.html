@@ -49,6 +49,7 @@
       <div class="more-menu" id="moreMenu" hidden>
         <button type="button" data-more-tab="avg" data-i18n="tabAvg">물타기</button>
         <button type="button" data-more-tab="tax" data-i18n="tabTax">양도세</button>
+        <button type="button" data-more-tab="detail">상세 매매</button>
       </div>
     </div>
   </nav>
@@ -237,6 +238,13 @@
     </section>
 
     <!-- 양도세 -->
+
+    <section class="panel" id="panel-detail">
+      <p class="sub">실제 매매 기록으로 평균단가 기준 손익을 봐요. 수수료·세금 제외, 입력은 이 기기에만 저장돼요.</p>
+      <div id="detailRows"></div>
+      <button type="button" class="btn ghost" id="detailAddBtn">+ 행 추가 (최대 20행)</button>
+      <div id="detailResult" style="margin-top:14px"></div>
+    </section>
     <section class="panel" id="panel-tax">
       <p class="big-answer" id="answer-tax"></p>
       <p class="note" id="taxRuleNote" hidden>(Korea Tax Rule) Korean capital-gains tax rules apply.</p>
@@ -284,6 +292,6 @@
 <script src="chart.js?v=291"></script>
 <script src="share.js?v=291"></script>
 <script src="data/history.js?v=298"></script>
-<script src="ui.js?v=291"></script>
+<script src="ui.js?v=302"></script>
 </body>
 </html>
