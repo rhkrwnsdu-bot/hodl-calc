@@ -2,7 +2,7 @@
 /* hodl-calc 문구 모음 (KR/EN) */
 window.HODL_LANG = {
   ko: {
-    appTitle: '레버 계산기',
+    appTitle: '레버 계산기', home: '홈으로',
     subAccent: '(종목<span class="sub-dot">•</span>원가<span class="sub-dot">•</span>날짜)',
     subRest: '만 넣으면 다 계산돼요',
     linkCopy: '링크 복사',
@@ -67,7 +67,7 @@ window.HODL_LANG = {
     ]
   },
   en: {
-    appTitle: 'Lever Calculator',
+    appTitle: 'Lever Calculator', home: 'Home',
     subAccent: '(Ticker<span class="sub-dot">•</span>Cost<span class="sub-dot">•</span>Date)',
     subRest: ' — that is all you enter',
     linkCopy: 'Copy link',
