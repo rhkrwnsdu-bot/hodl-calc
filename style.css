@@ -10,7 +10,7 @@ html, body { margin: 0; padding: 0; }
 body {
   word-break: keep-all; overflow-wrap: break-word;
   background: var(--bg); color: var(--text);
-  font-family: "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-family: "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
   font-synthesis: none; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; letter-spacing: -.01em;
   -webkit-text-size-adjust: 100%;
 }
@@ -585,3 +585,30 @@ input,select,textarea,button{max-width:100%}
 #crossMenu a{color:#f7931a;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;gap:5px;height:30px;line-height:1.2}
 .top-actions{height:30px}
 .top .link-copy{height:30px;min-height:30px;display:inline-flex;align-items:center}
+
+/* #465 상세 매매 정렬·버튼 + #466 글꼴 통일 */
+button,input,select,textarea{font-family:inherit}
+#panel-detail .detail-sim-inputs{align-items:start}
+#panel-detail .detail-sim-inputs label{margin-top:6px;display:block}
+#panel-detail #detailFieldBuy>span:first-child,
+#panel-detail #detailFieldDate .date-label-row{display:flex;align-items:center;height:24px;line-height:1.2}
+#panel-detail #detailFieldDate .date-label-row{justify-content:space-between;gap:6px}
+#panel-detail .date-mode{display:inline-flex;gap:4px;height:24px;flex:none;margin-top:0}
+#panel-detail .date-mode button{height:24px;min-height:24px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+#panel-detail .detail-sim-inputs input[type="number"]{margin-top:6px}
+#panel-detail .date-input-wrap{margin-top:6px}
+#panel-detail .detail-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.72fr) minmax(0,1fr) auto;gap:6px;margin-bottom:8px;align-items:stretch}
+#panel-detail .detail-row input[type="date"],
+#panel-detail .detail-row input[type="number"],
+#panel-detail .detail-row select.detail-side,
+#panel-detail .detail-row button.detail-del{height:44px;min-height:44px;margin-top:0;border-radius:12px;font-size:14px;font-weight:800;line-height:1.2}
+#panel-detail .detail-row input[type="date"],
+#panel-detail .detail-row input[type="number"]{width:100%;padding:0 10px;color:var(--text);background:var(--card2);border:1px solid var(--line);outline:none}
+#panel-detail .detail-row input:focus,#panel-detail .detail-row select:focus{border-color:var(--accent)}
+#panel-detail .detail-row select.detail-side{appearance:none;-webkit-appearance:none;width:100%;padding:0 26px 0 12px;color:var(--text);background-color:var(--card2);border:1px solid var(--line);outline:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23f7931a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+#panel-detail .detail-row select.detail-side.side-buy{color:#ff8a8a;border-color:rgba(255,92,92,.45);background-color:rgba(255,92,92,.08)}
+#panel-detail .detail-row select.detail-side.side-sell{color:#7db8ff;border-color:rgba(77,163,255,.45);background-color:rgba(77,163,255,.08)}
+#panel-detail .detail-row button.detail-del{appearance:none;padding:0 14px;color:#ff8a8a;background:rgba(255,92,92,.10);border:1px solid rgba(255,92,92,.40);cursor:pointer;white-space:nowrap}
+#panel-detail .detail-row button.detail-del:hover,#panel-detail .detail-row button.detail-del:active{background:rgba(255,92,92,.20)}
+#panel-detail #detailAddBtn{height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+@media (max-width:420px){#panel-detail .detail-row{grid-template-columns:minmax(0,1.15fr) minmax(0,.68fr) minmax(0,.95fr) auto;gap:5px}#panel-detail .detail-row button.detail-del{padding:0 10px}}

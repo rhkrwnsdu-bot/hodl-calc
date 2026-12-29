@@ -1166,11 +1166,11 @@
     syncDetailInputs();
     detailSimCalc();
     box.innerHTML = detailRows.map(function (r, i) {
-      return '<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">' +
-        '<input type="date" data-dr="' + i + '" data-f="date" value="' + (r.date || '') + '" style="flex:1.2;min-width:0">' +
-        '<select data-dr="' + i + '" data-f="side" style="flex:.7"><option value="buy"' + (r.side !== 'sell' ? ' selected' : '') + '>' + T('매수', 'Buy') + '</option><option value="sell"' + (r.side === 'sell' ? ' selected' : '') + '>' + T('매도', 'Sell') + '</option></select>' +
-        '<input type="number" data-dr="' + i + '" data-f="amt" value="' + (r.amt || '') + '" placeholder="' + T('금액(만원)', 'Amt (10k KRW)') + '" style="flex:1;min-width:0">' +
-        '<button type="button" data-del="' + i + '">' + T('삭제', 'Delete') + '</button></div>';
+      return '<div class="detail-row">' +
+        '<input type="date" data-dr="' + i + '" data-f="date" value="' + (r.date || '') + '">' +
+        '<select class="detail-side ' + (r.side === 'sell' ? 'side-sell' : 'side-buy') + '" data-dr="' + i + '" data-f="side" aria-label="' + T('매수·매도 구분', 'Buy or sell') + '"><option value="buy"' + (r.side !== 'sell' ? ' selected' : '') + '>' + T('매수', 'Buy') + '</option><option value="sell"' + (r.side === 'sell' ? ' selected' : '') + '>' + T('매도', 'Sell') + '</option></select>' +
+        '<input type="number" data-dr="' + i + '" data-f="amt" value="' + (r.amt || '') + '" placeholder="' + T('금액(만원)', 'Amt (10k KRW)') + '">' +
+        '<button type="button" class="detail-del" data-del="' + i + '">' + T('삭제', 'Delete') + '</button></div>';
     }).join('');
     box.querySelectorAll('[data-dr]').forEach(function (el) {
       el.addEventListener('change', function () {
