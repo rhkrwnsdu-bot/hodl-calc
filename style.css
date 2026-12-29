@@ -190,7 +190,8 @@ html[lang="ko"] .bar-fill.up { background: #ff5c5c; } html[lang="ko"] .bar-fill.
 
 /* 최종 통합 개편: 만 원 단위·날짜·실데이터 그래프 */
 .wrap { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
-.sub { white-space: nowrap; }
+.top .sub { white-space: nowrap; }
+.panel .sub { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.5; }
 .tab { white-space: nowrap; min-height: 44px; }
 input[type="date"], input[type="month"] {
   width: 100%; margin-top: 6px; padding: 12px; font-size: 17px; font-weight: 700;
