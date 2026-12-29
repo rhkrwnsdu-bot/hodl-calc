@@ -83,7 +83,7 @@ window.HodlChart = (function () {
       ctx.stroke(); ctx.globalAlpha = 1;
       if (path.length) {
         ctx.beginPath();
-        ctx.arc(x(path.length - 1), y(path[path.length - 1]), 3.5, 0, Math.PI * 2);
+        ctx.arc(x(path.length - 1), y(path[path.length - 1]), 1.9, 0, Math.PI * 2);
         ctx.fillStyle = COLORS[L]; ctx.fill();
       }
     });
@@ -129,9 +129,9 @@ window.HodlChart = (function () {
       ctx.stroke(); ctx.setLineDash([]);
       var lastP = ln.points[ln.points.length - 1];
       if (lastP) {
-        ctx.beginPath(); ctx.arc(x(lastP.t), y(lastP.v), 3.5, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(x(lastP.t), y(lastP.v), 1.9, 0, Math.PI * 2);
         ctx.fillStyle = ln.endColor || ln.color; ctx.fill();
-        ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+        ctx.lineWidth = 0.9; ctx.strokeStyle = '#ffffff'; ctx.stroke();
       }
     });
   }

@@ -1161,4 +1161,29 @@
   });
   detailRender();
 
+
+  var feelDetailBtn = $('feelDetailBtn');
+  if (feelDetailBtn) feelDetailBtn.addEventListener('click', function () {
+    if (!state.calculated) { state.calculated = true; }
+    setTab('detail');
+  });
+  var feelChartEl = $('feelChart');
+  if (feelChartEl) feelChartEl.addEventListener('click', function () {
+    var modal = $('chartModal'); if (!modal) return;
+    modal.hidden = false; document.body.style.overflow = 'hidden';
+    var big = $('chartModalCanvas');
+    var a = autoData, ser = a ? feelSeries() : null;
+    if (ser && window.HodlChart) {
+      window.HodlChart.drawLines(big, [
+        { color: '#f7931a', points: ser.actual },
+        { color: '#8b95a7', points: ser.expected, dash: [5, 4] },
+        { color: '#4da3ff', points: ser.under }
+      ], [a.buyE.date, a.lastE.date]);
+    }
+  });
+  var chartClose = $('chartModalClose');
+  if (chartClose) chartClose.addEventListener('click', function () {
+    $('chartModal').hidden = true; document.body.style.overflow = '';
+  });
+
 })();

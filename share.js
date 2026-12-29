@@ -162,9 +162,9 @@ window.HodlShare = (function () {
       ctx.setLineDash([]);
       // 시작점·끝점
       var first = pts[0], last = pts[pts.length - 1];
-      ctx.beginPath(); ctx.arc(X(first.t), Y(first.v), ln.main ? 9 : 6, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(X(first.t), Y(first.v), ln.main ? 5 : 3.5, 0, Math.PI * 2);
       ctx.fillStyle = ln.color; ctx.fill();
-      ctx.beginPath(); ctx.arc(X(last.t), Y(last.v), ln.main ? 13 : 7, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(X(last.t), Y(last.v), ln.main ? 7 : 4, 0, Math.PI * 2);
       ctx.fillStyle = ln.endColor || ln.color; ctx.fill();
       if (ln.main) {
         ctx.beginPath(); ctx.arc(X(last.t), Y(last.v), 6, 0, Math.PI * 2);
