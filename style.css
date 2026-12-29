@@ -536,3 +536,9 @@ button, input, select, textarea { font-family: inherit; }
 .save-img-btn:active { background: var(--accent); color: #10141f; }
 .inv-badge{font-style:normal;background:#ff5c8a;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700}
 .inv-warn{color:#ff5c8a;font-weight:700}
+
+/* #377 전 탭 스크롤바 숨김 (스크롤 유지) */
+*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html,body{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
