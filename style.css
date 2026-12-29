@@ -577,3 +577,9 @@ input,select,textarea,button{max-width:100%}
 #panel-detail .detail-sim-result .big{font-size:26px}
 #panel-detail .detail-rows-title{margin-top:20px;font-size:16px}
 #panel-detail #detailRows input,#panel-detail #detailRows select{min-width:0}
+
+/* #420 높낮이 정렬: 홈으로·KR/EN·링크 복사 같은 줄 30px */
+#crossMenu{position:absolute;top:2px;left:0;height:30px;display:flex;align-items:center;font-size:13px}
+#crossMenu a{color:#f7931a;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;height:30px;line-height:1}
+.top-actions{height:30px}
+.top .link-copy{height:30px;min-height:30px;display:inline-flex;align-items:center}
