@@ -43,7 +43,7 @@
   function val(id) { return Number($(id).value) || 0; }
   function man(id) { return LANG === 'en' ? val(id) : val(id) * 10000; } // KR 만 원->원, EN 달러 그대로
   function toInput(amount) { return LANG === 'en' ? String(Math.round(amount)) : String(Math.round(amount / 1000) / 10); }
-  var MONEY_FIELDS = ['feelBuy', 'feelCur', 'feelDiv', 'feelManualCur', 'feelManualDiv', 'levPrincipal', 'avgA1', 'avgP2', 'avgCur'];
+  var MONEY_FIELDS = ['feelBuy', 'detailBuy', 'feelCur', 'feelDiv', 'feelManualCur', 'feelManualDiv', 'levPrincipal', 'avgA1', 'avgP2', 'avgCur'];
   function convertMoneyFields(from, to) {
     if (from === to) return;
     var fx = val('taxRate') || 1400;
@@ -844,10 +844,13 @@
   document.addEventListener('click', function (e) {
     if (!$('moreMenu').hidden && !e.target.closest('.tab-more')) $('moreMenu').hidden = true;
     if (!$('tickerResults').hidden && !e.target.closest('#tickerResults') && e.target !== $('feelTicker')) $('tickerResults').hidden = true;
+    var dtr = $('detailTickerResults');
+    if (dtr && !dtr.hidden && !e.target.closest('#detailTickerResults') && e.target !== $('detailTicker')) dtr.hidden = true;
   });
   var tickerExpanded = false;
-  function renderTickerResults(q) {
-    var box = $('tickerResults');
+  function renderTickerResults(q, box, input) {
+    box = box || $('tickerResults');
+    input = input || $('feelTicker');
     q = (q || '').trim().toUpperCase();
     var all = Object.keys(PAIRS).map(function (k) { return PAIRS[k]; });
     var matches = all.filter(function (p) {
@@ -863,20 +866,21 @@
       return '<button type="button" class="ticker-item" data-ticker="' + p.etf + '"><b>' + p.etf.replace(/\.L$/, '') + '</b>' +
         '<span>' + (p.lev < 0 ? '<em class="inv-badge">' + T('인버스', 'Inverse') + '</em> ' : '') + (LANG === 'en' ? (GROUP_EN[p.group] || p.group) : p.group) + ' · ' + locName(p.name || p.under) + ' ' + p.lev + T('배', 'x') + ' · ' + (p.since || '').slice(0, 7) + '~</span></button>';
     }).join('') + (!tickerExpanded && matches.length > 2
-      ? '<button type="button" class="ticker-more" id="tickerMoreBtn" aria-label="종목 더 보기">⋯</button>' : '');
+      ? '<button type="button" class="ticker-more" aria-label="종목 더 보기">⋯</button>' : '');
     box.hidden = false;
     box.querySelectorAll('.ticker-item').forEach(function (b) {
       b.addEventListener('mousedown', function (e) {
         e.preventDefault();
         box.hidden = true; tickerExpanded = false;
         selectPreset(b.dataset.ticker);
+        if (input.id === 'detailTicker') { state.calculated = true; state.dirty = false; updateGate(); syncDetailInputs(); detailSimCalc(); detailCalc(); }
       });
     });
-    var more = $('tickerMoreBtn');
+    var more = box.querySelector('.ticker-more');
     if (more) more.addEventListener('mousedown', function (e) {
       e.preventDefault();
       tickerExpanded = true;
-      renderTickerResults($('feelTicker').value);
+      renderTickerResults(input.value, box, input);
     });
   }
   var tickerMouseFocus = false, tickerWasOpen = false;
@@ -1088,14 +1092,85 @@
   var detailRows = [];
   try { detailRows = JSON.parse(localStorage.getItem('hodl.detailRows') || '[]'); } catch (e) { detailRows = []; }
   function detailSave() { try { localStorage.setItem('hodl.detailRows', JSON.stringify(detailRows)); } catch (e) {} }
+  function syncDetailInputs() {
+    if (!$('detailTicker')) return;
+    $('detailIntro').textContent = T(
+      '종목·매수금액·매수날짜를 넣고 시뮬레이션을 돌리면 결과가 바로 아래에 떠요. 추가 매수·매도 기록은 그 아래 행에 넣어요. 수수료·세금 제외, 입력은 이 기기에만 저장돼요.',
+      'Enter ticker, buy amount and buy date, run the simulation, and the result shows right below. Add extra buy/sell records in the rows under it. Fees/tax excluded; inputs stay on this device.');
+    $('detailRowsTitle').textContent = T('추가 매수·매도 기록', 'Extra buy / sell records');
+    $('detailAddBtn').textContent = T('+ 행 추가 (최대 20행)', '+ Add row (max 20)');
+    var btn = $('detailSimBtn');
+    btn.textContent = T('시뮬레이션 돌리기', 'Run simulation');
+    btn.disabled = !inputsValid();
+    if (document.activeElement !== $('detailTicker')) $('detailTicker').value = (state.ticker || '').replace(/\.L$/, '');
+    if (document.activeElement !== $('detailBuy')) $('detailBuy').value = $('feelBuy').value;
+    document.querySelectorAll('#detailDateModeToggle button').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.detailDateMode === state.dateMode);
+    });
+    $('detailDate').hidden = state.dateMode !== 'date';
+    $('detailMonth').hidden = state.dateMode !== 'month';
+    var pair = PAIRS[state.preset];
+    if (pair && HIST && HIST.symbols[pair.etf]) {
+      var o = HIST.symbols[pair.etf];
+      $('detailDate').min = o.start; $('detailDate').max = o.end;
+      $('detailMonth').min = o.start.slice(0, 7); $('detailMonth').max = o.end.slice(0, 7);
+      $('detailRangeNote').textContent = LANG === 'en'
+        ? pair.etf.replace(/\.L$/, '') + ' listed ' + o.start + ' · ' + pairName(pair) + ' · dividends after tax · weekly closes'
+        : pair.etf.replace(/\.L$/, '') + ' 상장 ' + o.start + '부터 선택 가능 · ' + (pair.name || UNDER_NAME[pair.under] || pair.under) + ' · 배당 세후 합산 · 주간 종가';
+    } else {
+      $('detailRangeNote').textContent = '';
+    }
+    if (document.activeElement !== $('detailDate')) $('detailDate').value = state.buyDate;
+    if (document.activeElement !== $('detailMonth')) $('detailMonth').value = state.buyDate ? state.buyDate.slice(0, 7) : '';
+    var dateEmpty = !state.buyDate;
+    $('detailDate').classList.toggle('is-empty', dateEmpty);
+    $('detailMonth').classList.toggle('is-empty', dateEmpty);
+    var ph = $('detailDatePlaceholder');
+    ph.hidden = !dateEmpty;
+    ph.textContent = state.dateMode === 'date' ? L.pickDate : L.pickMonth;
+    updateHelpers();
+  }
+  function detailSimCalc() {
+    var out = $('detailSimResult'); if (!out) return;
+    var pair = PAIRS[state.preset];
+    if (!pair || val('feelBuy') <= 0 || !state.buyDate) {
+      out.innerHTML = '<p class="note">' + (!pair && state.ticker
+        ? T('내장 실데이터에 없는 종목이에요. 검색 목록에서 골라주세요.', 'Not in the built-in data. Pick one from the search list.')
+        : T('종목·매수금액·매수날짜를 넣으면 시뮬레이션 결과가 여기에 바로 떠요.',
+          'Enter ticker, buy amount and buy date — the simulation result shows right here.')) + '</p>';
+      return;
+    }
+    if (!state.manual) applyAuto();
+    var a = autoData, r = computeFeel();
+    if (!a || !r.valid) {
+      out.innerHTML = '<p class="note">' + T('시세 데이터가 없어요.', 'No price data.') + '</p>';
+      return;
+    }
+    var realMoney = r.currentAmount + r.dividendNet;
+    var name = pair.etf.replace(/\.L$/, '');
+    out.innerHTML =
+      '<div class="big-result detail-sim-result">' +
+      '<span class="row-line">' + name + ' · ' + a.buyE.date + T(' 종가 매수 → ', ' close buy → ') + a.lastE.date + T(' 종가', ' close') + '</span>' +
+      '<span class="big ' + cls(r.totalRate) + '">' + pct(r.totalRate) + '</span> ' +
+      T('진짜 손익 ', 'Real P/L ') + '<b class="' + cls(r.totalRate) + '">' + signedWon(realMoney - r.buyAmount) + '</b><br>' +
+      T('화면 평가액 ', 'On-screen value ') + '<b>' + won(r.currentAmount) + '</b> · ' +
+      T('배당(세후) ', 'Dividends after tax ') + '<b>' + won(r.dividendNet) + '</b> ' +
+      T('합친 내 돈 ', '· my money incl. div ') + '<b>' + won(realMoney) + '</b><br>' +
+      T('기초자산(', 'Underlying (') + pairName(pair) + ') <b class="' + cls(a.underRet) + '">' + pct(a.underRet) + '</b>' +
+      (r.hasUnderlying ? ' · ' + T('이론상 배수 손익 ', 'Theory multiple P/L ') + '<b class="' + cls(Math.max(-1, r.expectedRate)) + '">' + pct(Math.max(-1, r.expectedRate)) + '</b>' : '') +
+      '</div>';
+  }
   function detailRender() {
     var box = $('detailRows'); if (!box) return;
+    if (!detailRows) detailRows = [];
+    syncDetailInputs();
+    detailSimCalc();
     box.innerHTML = detailRows.map(function (r, i) {
       return '<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center">' +
         '<input type="date" data-dr="' + i + '" data-f="date" value="' + (r.date || '') + '" style="flex:1.2;min-width:0">' +
-        '<select data-dr="' + i + '" data-f="side" style="flex:.7"><option value="buy"' + (r.side !== 'sell' ? ' selected' : '') + '>매수</option><option value="sell"' + (r.side === 'sell' ? ' selected' : '') + '>매도</option></select>' +
-        '<input type="number" data-dr="' + i + '" data-f="amt" value="' + (r.amt || '') + '" placeholder="금액(만원)" style="flex:1;min-width:0">' +
-        '<button type="button" data-del="' + i + '">삭제</button></div>';
+        '<select data-dr="' + i + '" data-f="side" style="flex:.7"><option value="buy"' + (r.side !== 'sell' ? ' selected' : '') + '>' + T('매수', 'Buy') + '</option><option value="sell"' + (r.side === 'sell' ? ' selected' : '') + '>' + T('매도', 'Sell') + '</option></select>' +
+        '<input type="number" data-dr="' + i + '" data-f="amt" value="' + (r.amt || '') + '" placeholder="' + T('금액(만원)', 'Amt (10k KRW)') + '" style="flex:1;min-width:0">' +
+        '<button type="button" data-del="' + i + '">' + T('삭제', 'Delete') + '</button></div>';
     }).join('');
     box.querySelectorAll('[data-dr]').forEach(function (el) {
       el.addEventListener('change', function () {
@@ -1110,12 +1185,12 @@
   function detailCalc() {
     var out = $('detailResult'); if (!out) return;
     var pair = PAIRS[state.preset];
-    if (!pair) { out.innerHTML = '<p>먼저 진짜 수익? 탭에서 종목을 골라주세요.</p>'; return; }
+    if (!pair) { out.innerHTML = '<p>' + T('위 종목 칸에서 종목을 골라주세요.', 'Pick a ticker in the ticker field above.') + '</p>'; return; }
     var etf = series(pair.etf), under = series(pair.under);
     if (!etf || !under) { out.innerHTML = '<p>시세 데이터가 없어요.</p>'; return; }
     var rows = detailRows.filter(function (r) { return r.date && +r.amt > 0; })
       .slice().sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : ((a.side === 'sell' ? 1 : 0) - (b.side === 'sell' ? 1 : 0))); });
-    if (!rows.length) { out.innerHTML = '<p>행 추가 후 날짜·구분·금액을 넣어주세요. (' + pair.etf + ' 기준)</p>'; return; }
+    if (!rows.length) { out.innerHTML = '<p>' + T('행 추가 후 날짜·구분·금액을 넣어주세요. (', 'Add a row and enter date, type and amount. (') + pair.etf.replace(/\.L$/, '') + T(' 기준)', ')') + '</p>'; return; }
     var sh = 0, cost = 0, realized = 0, buyTotal = 0, sellTotal = 0, err = '';
     var ush = 0, ucost = 0, ureal = 0;
     rows.forEach(function (r) {
@@ -1156,8 +1231,53 @@
   }
   var detailAdd = $('detailAddBtn');
   if (detailAdd) detailAdd.addEventListener('click', function () {
-    if (detailRows.length >= 20) { alert('최대 20행까지예요'); return; }
+    if (detailRows.length >= 20) { alert(T('최대 20행까지예요', 'Up to 20 rows')); return; }
     detailRows.push({ date: '', side: 'buy', amt: '' }); detailSave(); detailRender();
+  });
+  /* #419 상세 탭 입력칸: 진짜 수익? 입력과 같은 상태 공유 */
+  $('detailTicker').addEventListener('input', function () {
+    tickerExpanded = false;
+    renderTickerResults($('detailTicker').value, $('detailTickerResults'), $('detailTicker'));
+    var t = $('detailTicker').value.trim().toUpperCase();
+    if (TICKER_ALIAS[t]) t = TICKER_ALIAS[t];
+    state.ticker = t;
+    $('feelTicker').value = $('detailTicker').value;
+    state.feelExample = false;
+    if (PAIRS[t]) { selectPreset(t); state.calculated = true; state.dirty = false; updateGate(); syncDetailInputs(); detailSimCalc(); detailCalc(); return; }
+    state.preset = 'CUSTOM';
+    state.manual = true;
+    autoData = null;
+    if ($('feelUnder').value === '') $('feelUnder').value = '0';
+    syncManualFallback();
+    state.calculated = true; state.dirty = false;
+    renderAll(); syncDetailInputs(); detailSimCalc(); detailCalc(); queueTrack('detail');
+  });
+  $('detailTicker').addEventListener('focus', function () {
+    tickerExpanded = false;
+    renderTickerResults($('detailTicker').value, $('detailTickerResults'), $('detailTicker'));
+  });
+  $('detailBuy').addEventListener('input', function () {
+    state.feelExample = false; state.calculated = true; state.dirty = false;
+    $('feelBuy').value = $('detailBuy').value;
+    applyAuto();
+    renderAll(); syncDetailInputs(); detailSimCalc(); detailCalc(); queueTrack('detail');
+  });
+  document.querySelectorAll('#detailDateModeToggle button').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      state.dateMode = b.dataset.detailDateMode;
+      renderAll(); syncDetailInputs(); detailSimCalc();
+    });
+  });
+  $('detailDate').addEventListener('change', function () { onDateChange($('detailDate').value); state.calculated = true; state.dirty = false; updateGate(); syncDetailInputs(); detailSimCalc(); detailCalc(); });
+  $('detailDate').addEventListener('input', function () { onDateChange($('detailDate').value); state.calculated = true; state.dirty = false; updateGate(); syncDetailInputs(); detailSimCalc(); detailCalc(); });
+  $('detailMonth').addEventListener('change', function () {
+    if ($('detailMonth').value) { onDateChange($('detailMonth').value + '-01'); state.calculated = true; state.dirty = false; updateGate(); syncDetailInputs(); detailSimCalc(); detailCalc(); }
+  });
+  $('detailSimBtn').addEventListener('click', function () {
+    if (!inputsValid()) return;
+    state.calculated = true; state.dirty = false;
+    applyAuto(); renderAll(); detailRender(); queueTrack('detail');
   });
   detailRender();
 

@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="레버 계산기 | hodlplaza.com">
 <meta name="twitter:description" content="종목·원가·날짜만 넣으면 배당까지 합친 진짜 수익을 한눈에 보여줘요">
 <meta name="twitter:image" content="https://hodlplaza.com/calc/og.png">
-<link rel="stylesheet" href="style.css?v=417">
+<link rel="stylesheet" href="style.css?v=419">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=282">
 <link rel="icon" type="image/x-icon" href="https://hodlplaza.com/favicon.ico?v=278">
 <link rel="icon" type="image/png" sizes="192x192" href="https://hodlplaza.com/favicon-192.png?v=278">
@@ -240,7 +240,25 @@
     <!-- 양도세 -->
 
     <section class="panel" id="panel-detail">
-      <p class="sub">실제 매매 기록으로 평균단가 기준 손익을 봐요. 수수료·세금 제외, 입력은 이 기기에만 저장돼요.</p>
+      <p class="sub" id="detailIntro">종목·매수금액·매수날짜를 넣고 시뮬레이션을 돌리면 결과가 바로 아래에 떠요. 추가 매수·매도 기록은 그 아래 행에 넣어요. 수수료·세금 제외, 입력은 이 기기에만 저장돼요.</p>
+      <p class="input-prompt" data-i18n="prompt">아래 3가지만 넣으세요</p>
+      <label class="req-field" id="detailFieldTicker"><span data-i18n="myTicker">종목</span>
+        <input type="text" id="detailTicker" value="" placeholder="예: TQQQ (검색)" data-i18n-ph="tickerPh" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 티커 검색·직접 입력" data-i18n-aria="tickerAria">
+      </label>
+      <div class="ticker-results" id="detailTickerResults" hidden></div>
+      <div class="detail-sim-inputs">
+        <label class="req-field" id="detailFieldBuy"><span data-i18n="myCost">매수금액(만원)</span>
+          <input type="number" id="detailBuy" inputmode="numeric" min="0" step="any" value="" placeholder="예: 1000만원" data-i18n-ph="ex1000">
+          <span class="money-helper" data-helper-for="detailBuy"></span>
+        </label>
+        <label class="req-field" id="detailFieldDate"><span class="date-label-row"><span data-i18n="myDate">매수날짜</span><span class="presets date-mode" id="detailDateModeToggle" role="group" aria-label="날짜 입력 방식" data-i18n-aria="dateModeAria"><button type="button" data-detail-date-mode="month" class="active" data-i18n="byMonth">연·월로</button><button type="button" data-detail-date-mode="date" data-i18n="byDate">날짜로</button></span></span>
+          <span class="date-input-wrap"><input type="date" id="detailDate" value=""><input type="month" id="detailMonth" value="" hidden><span class="date-placeholder" id="detailDatePlaceholder" aria-hidden="true">연·월 선택</span></span>
+        </label>
+      </div>
+      <p class="note" id="detailRangeNote"></p>
+      <button type="button" class="btn calc-btn" id="detailSimBtn" disabled>시뮬레이션 돌리기</button>
+      <div id="detailSimResult"></div>
+      <p class="input-prompt detail-rows-title" id="detailRowsTitle">추가 매수·매도 기록</p>
       <div id="detailRows"></div>
       <button type="button" class="btn ghost" id="detailAddBtn">+ 행 추가 (최대 20행)</button>
       <div id="detailResult" style="margin-top:14px"></div>
@@ -288,6 +306,6 @@
 <script src="chart.js?v=304"></script>
 <script src="share.js?v=345"></script>
 <script src="data/history.js?v=298"></script>
-<script src="ui.js?v=345"></script>
+<script src="ui.js?v=419"></script>
 </body>
 </html>
