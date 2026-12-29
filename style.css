@@ -10,16 +10,18 @@ html, body { margin: 0; padding: 0; }
 body {
   word-break: keep-all; overflow-wrap: break-word;
   background: var(--bg); color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+  font-family: "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-synthesis: none; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; letter-spacing: -.01em;
   -webkit-text-size-adjust: 100%;
 }
 .wrap { max-width: 480px; margin: 0 auto; padding: 14px 14px 40px; }
 
 .top { text-align: center; padding: 6px 0 12px; }
-.top h1 { margin: 10px 0 4px; font-size: 30px; letter-spacing: -1px; }
+.top h1 { margin: 10px 0 4px; font-size: 30px; line-height: 1.25; letter-spacing: -1px; }
 .sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
 .badges { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .badge {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 24px; line-height: 1.2;
   font-size: 11px; color: var(--muted); background: var(--card);
   border: 1px dashed var(--line); border-radius: 999px; padding: 4px 10px;
 }
@@ -365,7 +367,7 @@ input[type="number"], input[type="text"], input[type="date"], input[type="month"
 .top-actions { position: absolute; top: 2px; right: 0; display: flex; gap: 6px; align-items: center; }
 .top .link-copy { position: static; }
 .lang-toggle { display: inline-flex; align-items: center; height: 30px; box-sizing: border-box; background: #1e293b; border: 1px solid #334155; border-radius: 99px; padding: 2px; }
-.lang-toggle button { appearance: none; border: 0; border-radius: 99px; padding: 0 12px; height: 24px; line-height: 1; font-weight: 800; font-size: 12px; cursor: pointer; background: transparent; color: #94a3b8; }
+.lang-toggle button { display: inline-flex; align-items: center; justify-content: center; appearance: none; border: 0; border-radius: 99px; padding: 0 12px; height: 24px; line-height: 1.2; font-weight: 800; font-size: 12px; cursor: pointer; background: transparent; color: #94a3b8; }
 .lang-toggle button.active { background: #f7931a; color: #111827; }
 /* 계산 전 1탭 */
 .tabs.pre-calc { grid-template-columns: 1fr; }
@@ -580,6 +582,6 @@ input,select,textarea,button{max-width:100%}
 
 /* #420 높낮이 정렬: 홈으로·KR/EN·링크 복사 같은 줄 30px */
 #crossMenu{position:absolute;top:2px;left:0;height:30px;display:flex;align-items:center;font-size:13px}
-#crossMenu a{color:#f7931a;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;height:30px;line-height:1}
+#crossMenu a{color:#f7931a;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;gap:5px;height:30px;line-height:1.2}
 .top-actions{height:30px}
 .top .link-copy{height:30px;min-height:30px;display:inline-flex;align-items:center}
