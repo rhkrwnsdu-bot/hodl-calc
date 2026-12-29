@@ -334,7 +334,7 @@
     document.querySelectorAll('.tabs .tab').forEach(function (b) {
       b.classList.toggle('active', b.dataset.tab === tab || (b.id === 'moreTabBtn' && (tab === 'avg' || tab === 'tax' || tab === 'detail')));
     });
-    $('moreTabBtn').textContent = tab === 'avg' ? L.tabAvg + ' ▾' : (tab === 'tax' ? L.tabTax + ' ▾' : L.tabMore);
+    $('moreTabBtn').textContent = tab === 'avg' ? L.tabAvg + ' ▾' : (tab === 'tax' ? L.tabTax + ' ▾' : (tab === 'detail' ? (L.tabDetail || '상세 매매') + ' ▾' : L.tabMore));
     $('moreMenu').hidden = true;
     $('moreTabBtn').setAttribute('aria-expanded', 'false');
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'panel-' + tab); });
@@ -1114,15 +1114,18 @@
     var etf = series(pair.etf), under = series(pair.under);
     if (!etf || !under) { out.innerHTML = '<p>시세 데이터가 없어요.</p>'; return; }
     var rows = detailRows.filter(function (r) { return r.date && +r.amt > 0; })
-      .slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      .slice().sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : ((a.side === 'sell' ? 1 : 0) - (b.side === 'sell' ? 1 : 0))); });
     if (!rows.length) { out.innerHTML = '<p>행 추가 후 날짜·구분·금액을 넣어주세요. (' + pair.etf + ' 기준)</p>'; return; }
     var sh = 0, cost = 0, realized = 0, buyTotal = 0, sellTotal = 0, err = '';
     var ush = 0, ucost = 0, ureal = 0;
     rows.forEach(function (r) {
       if (err) return;
       var amt = +r.amt * 10000;
-      var ep = etf[firstOnOrAfter(etf, r.date)].close;
-      var up = under[lastOnOrBefore(under, r.date)].close;
+      if (r.date < etf[0].date || r.date > etf[etf.length - 1].date) { err = r.date + '는 시세 범위 밖 날짜예요 (' + etf[0].date + ' ~ ' + etf[etf.length - 1].date + ').'; return; }
+      var ePt = etf[firstOnOrAfter(etf, r.date)], uPt = under[lastOnOrBefore(under, r.date)];
+      if (!ePt || !uPt) { err = r.date + ' 시세를 찾을 수 없어요.'; return; }
+      var ep = ePt.close;
+      var up = uPt.close;
       if (r.side === 'sell') {
         var sellSh = amt / ep;
         if (sellSh > sh + 1e-9) { err = r.date + ' 매도 금액이 보유 평가를 넘어요. 입력을 확인해주세요.'; return; }
