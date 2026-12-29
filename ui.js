@@ -463,7 +463,7 @@
     if (!ser) { canvas.style.display = 'none'; legend.innerHTML = ''; return; }
     canvas.style.display = '';
     window.HodlChart.drawLines(canvas, [
-      { color: '#f7931a', endColor: r.totalRate >= 0 ? '#35c759' : '#ff5c5c', points: ser.actual },
+      { color: '#f7931a', endColor: r.totalRate >= 0 ? (LANG === 'en' ? '#35c759' : '#ff5c5c') : (LANG === 'en' ? '#ff5c5c' : '#4da3ff'), points: ser.actual },
       { color: '#8b95a7', points: ser.expected, dash: [5, 4] },
       { color: '#4da3ff', points: ser.under }
     ], [a.buyE.date, a.lastE.date]);
@@ -555,7 +555,7 @@
           date: buyDatePill(),
           chart: ser ? {
             lines: [
-              { color: '#f7931a', endColor: r.totalRate >= 0 ? '#35c759' : '#ff5c5c', label: T('내 돈(배당 포함)', 'Mine incl. div'), main: true, points: ser.actual },
+              { color: '#f7931a', endColor: r.totalRate >= 0 ? (LANG === 'en' ? '#35c759' : '#ff5c5c') : (LANG === 'en' ? '#ff5c5c' : '#4da3ff'), label: T('내 돈(배당 포함)', 'Mine incl. div'), main: true, points: ser.actual },
               { color: '#8b95a7', label: T('단순 배수 기대', 'Simple multiple'), dash: [7, 7], points: ser.expected },
               { color: '#4da3ff', label: pairName(autoData.pair), points: ser.under }
             ],

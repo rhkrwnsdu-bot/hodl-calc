@@ -225,7 +225,7 @@ window.HodlShare = (function () {
     }
     // 핵심 숫자 초대형
     if (c.hero) {
-      ctx.fillStyle = c.tone === 'up' ? '#35c759' : (c.tone === 'down' ? '#ff5c5c' : '#ffffff');
+      ctx.fillStyle = c.tone === 'up' ? (lang === 'en' ? '#35c759' : '#ff5c5c') : (c.tone === 'down' ? (lang === 'en' ? '#ff5c5c' : '#4da3ff') : '#ffffff');
       fitFont(ctx, c.hero, 'bold', hasChart ? 185 : 210, S - 120);
       ctx.fillText(c.hero, S / 2, hasChart ? 375 : 600);
     }

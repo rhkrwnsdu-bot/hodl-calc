@@ -69,6 +69,9 @@ input[type="range"] { width: 100%; margin: 16px 0 4px; accent-color: var(--accen
 .lev-card .ret { font-size: 13px; font-weight: 700; }
 .lev-card .decay { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
 .up { color: var(--good); } .down { color: var(--bad); } .flat { color: var(--muted); }
+/* 국가별 색: KR 상승 빨강·하락 파랑, EN 상승 초록·하락 빨강 */
+html[lang="ko"] .up { color: #ff5c5c; } html[lang="ko"] .down { color: #4da3ff; }
+html[lang="ko"] .bar-fill.up { background: #ff5c5c; } html[lang="ko"] .bar-fill.down { background: #4da3ff; }
 
 .chart { width: 100%; height: 220px; display: block; margin-top: 14px;
   background: var(--card2); border: 1px solid var(--line); border-radius: 14px; }
