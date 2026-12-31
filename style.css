@@ -612,3 +612,6 @@ button,input,select,textarea{font-family:inherit}
 #panel-detail .detail-row button.detail-del:hover,#panel-detail .detail-row button.detail-del:active{background:rgba(255,92,92,.20)}
 #panel-detail #detailAddBtn{height:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
 @media (max-width:420px){#panel-detail .detail-row{grid-template-columns:minmax(0,1.15fr) minmax(0,.68fr) minmax(0,.95fr) auto;gap:5px}#panel-detail .detail-row button.detail-del{padding:0 10px}}
+@media (min-width:800px){
+.wrap{max-width:760px;margin:0 auto}
+}
