@@ -615,3 +615,8 @@ button,input,select,textarea{font-family:inherit}
 @media (min-width:800px){
 .wrap{max-width:760px;margin:0 auto}
 }
+
+/* #621 삼성 인터넷 오버레이 스크롤바 제거: macro(#468) 방식 */
+html,body{height:100dvh;overflow:hidden}
+.wrap{height:100dvh;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:none;box-sizing:border-box}
+@media (max-width:560px){.wrap{width:calc(100% + 32px);max-width:none;margin:0 -32px 0 0;padding-right:46px}}
