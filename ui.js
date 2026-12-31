@@ -3,7 +3,7 @@
    금액 입력은 KR 만 원 / EN 달러($) 단위, 내부 계산은 KR 원 / EN 달러 단위. */
 (function () {
   var LANG = 'ko';
-  try { if (localStorage.getItem('hodl-calc-lang') === 'en') LANG = 'en'; } catch (e) { /* 무시 */ }
+  try { if ((localStorage.getItem('hodlLang') || localStorage.getItem('hodl-calc-lang')) === 'en') LANG = 'en'; } catch (e) { /* 무시 */ }
   var L = window.HODL_LANG[LANG];
   function T(ko, en) { return LANG === 'en' ? en : ko; }
   var NAME_EN = { '반도체지수':'Semis index','반도체':'Semiconductors','기술주':'Tech','미국채':'US Treasuries','테슬라':'Tesla','엔비디아':'NVIDIA','코인베이스':'Coinbase','러셀2000':'Russell 2000','다우':'Dow','금융':'Financials','구글':'Google','넷플릭스':'Netflix','로빈후드':'Robinhood','리게티':'Rigetti','리츠':'REITs','마이크로소프트':'Microsoft','마이크론':'Micron','메타':'Meta','바이오':'Biotech','브라질':'Brazil','신흥국':'Emerging mkts','아마존':'Amazon','아이온큐':'IonQ','알리바바':'Alibaba','애플':'Apple','비트코인':'Bitcoin','슈퍼마이크로':'Super Micro','비트코인/이더리움':'BTC/ETH','이더리움':'Ethereum' };
@@ -1064,7 +1064,7 @@
           : String(Math.round(val('taxGain') * fx2 / 10000 * 10) / 10);
       }
       state.taxCurrency = taxNext;
-      try { localStorage.setItem('hodl-calc-lang', LANG); } catch (e) { /* 무시 */ }
+      try { localStorage.setItem('hodl-calc-lang', LANG); localStorage.setItem('hodlLang', LANG === 'en' ? 'en' : 'kr'); } catch (e) { /* 무시 */ }
       applyLang();
       renderAll();
       setTab(state.tab);
