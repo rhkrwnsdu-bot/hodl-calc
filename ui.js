@@ -1143,7 +1143,7 @@
     if (!state.manual) applyAuto();
     var a = autoData, r = computeFeel();
     if (!a || !r.valid) {
-      out.innerHTML = '<p class="note">' + T('시세 데이터가 없어요.', 'No price data.') + '</p>';
+      out.innerHTML = '<p class="note">' + T(T('시세 데이터가 없어요.','No price data.'), 'No price data.') + '</p>';
       return;
     }
     var realMoney = r.currentAmount + r.dividendNet;
@@ -1196,14 +1196,14 @@
     rows.forEach(function (r) {
       if (err) return;
       var amt = +r.amt * 10000;
-      if (r.date < etf[0].date || r.date > etf[etf.length - 1].date) { err = r.date + '는 시세 범위 밖 날짜예요 (' + etf[0].date + ' ~ ' + etf[etf.length - 1].date + ').'; return; }
+      if (r.date < etf[0].date || r.date > etf[etf.length - 1].date) { err = r.date + T('는 시세 범위 밖 날짜예요 (',' is outside the price range (') + etf[0].date + ' ~ ' + etf[etf.length - 1].date + ').'; return; }
       var ePt = etf[firstOnOrAfter(etf, r.date)], uPt = under[lastOnOrBefore(under, r.date)];
-      if (!ePt || !uPt) { err = r.date + ' 시세를 찾을 수 없어요.'; return; }
+      if (!ePt || !uPt) { err = r.date + T(' 시세를 찾을 수 없어요.',' price not found.'); return; }
       var ep = ePt.close;
       var up = uPt.close;
       if (r.side === 'sell') {
         var sellSh = amt / ep;
-        if (sellSh > sh + 1e-9) { err = r.date + ' 매도 금액이 보유 평가를 넘어요. 입력을 확인해주세요.'; return; }
+        if (sellSh > sh + 1e-9) { err = r.date + T(' 매도 금액이 보유 평가를 넘어요. 입력을 확인해주세요.',' sell amount exceeds holdings. Please check the input.'); return; }
         var avg = sh > 0 ? cost / sh : 0;
         realized += amt - avg * sellSh; cost -= avg * sellSh; sh -= sellSh; sellTotal += amt;
         var usell = Math.min(ush, amt / up);
@@ -1222,12 +1222,12 @@
     var pct = buyTotal > 0 ? total / buyTotal * 100 : 0;
     var upct = buyTotal > 0 ? uTotal / buyTotal * 100 : 0;
     out.innerHTML =
-      '<p><b>' + pair.etf + ' 총손익 ' + won(total) + ' (' + pct.toFixed(1) + '%)</b></p>' +
-      '<p>실현손익 ' + won(realized) + ' · 미실현손익 ' + won(unreal) + ' · 현재 평가 ' + won(curVal) + '</p>' +
-      '<p>기초자산(1배)으로 같은 매매였다면 ' + won(uTotal) + ' (' + upct.toFixed(1) + '%) · 차이 ' + (pct - upct).toFixed(1) + '%p</p>' +
-      '<p style="opacity:.75">총수익률은 실현+미실현 합산이에요. 보유 물량만의 수익률이 아니에요. 수수료·세금 제외.</p>';
-    last.detail = { card: { kicker: pair.etf + ' 상세 매매', hero: pct.toFixed(1) + '%',
-      sub: '총손익 ' + won(total) + ' · 현재 평가 ' + won(curVal), tone: total >= 0 ? 'up' : 'down' } };
+      '<p><b>' + pair.etf + ' ' + T('총손익 ','Total P&L ') + won(total) + ' (' + pct.toFixed(1) + '%)</b></p>' +
+      '<p>' + T('실현손익 ','Realized ') + won(realized) + ' · ' + T('미실현손익 ','Unrealized ') + won(unreal) + ' · ' + T('현재 평가 ','Current value ') + won(curVal) + '</p>' +
+      '<p>' + T('기초자산(1배)으로 같은 매매였다면 ','Same trades in the 1x underlying: ') + won(uTotal) + ' (' + upct.toFixed(1) + '%) · ' + T('차이 ','diff ') + (pct - upct).toFixed(1) + '%p</p>' +
+      '<p style="opacity:.75">' + T('총수익률은 실현+미실현 합산이에요. 보유 물량만의 수익률이 아니에요. 수수료·세금 제외.','Total return combines realized + unrealized. Fees and tax excluded.') + '</p>';
+    last.detail = { card: { kicker: pair.etf + ' ' + L.tabDetail, hero: pct.toFixed(1) + '%',
+      sub: T('총손익 ','Total P&L ') + won(total) + ' · ' + T('현재 평가 ','Current value ') + won(curVal), tone: total >= 0 ? 'up' : 'down' } };
   }
   var detailAdd = $('detailAddBtn');
   if (detailAdd) detailAdd.addEventListener('click', function () {

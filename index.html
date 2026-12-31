@@ -54,7 +54,7 @@
       <div class="more-menu" id="moreMenu" hidden>
         <button type="button" data-more-tab="avg" data-i18n="tabAvg">물타기</button>
         <button type="button" data-more-tab="tax" data-i18n="tabTax">양도세</button>
-        <button type="button" data-more-tab="detail">상세 매매</button>
+        <button type="button" data-more-tab="detail" data-i18n="tabDetail">상세 매매</button>
       </div>
     </div>
   </nav>
@@ -62,7 +62,7 @@
   <main>
     <!-- 진짜 수익: 입력 3개 게이트, 상세 마크업은 숨김 -->
     <section class="panel active mode-simple" id="panel-feel">
-      <div class="input-prompt-row"><p class="input-prompt" data-i18n="prompt">아래 3가지만 넣으세요</p><span style="display:flex;gap:6px;flex:none"><button type="button" class="btn ghost prompt-reset" id="feelDetailBtn">상세 매매</button><button type="button" class="btn ghost prompt-reset" id="feelGateResetBtn" data-i18n="reset">초기화</button></span></div>
+      <div class="input-prompt-row"><p class="input-prompt" data-i18n="prompt">아래 3가지만 넣으세요</p><span style="display:flex;gap:6px;flex:none"><button type="button" class="btn ghost prompt-reset" id="feelDetailBtn" data-i18n="tabDetail">상세 매매</button><button type="button" class="btn ghost prompt-reset" id="feelGateResetBtn" data-i18n="reset">초기화</button></span></div>
       <label class="only-simple req-field" id="fieldTicker"><span data-i18n="myTicker">종목</span> <span class="check">✓</span>
         <input type="text" id="feelTicker" value="" placeholder="예: TQQQ (검색)" data-i18n-ph="tickerPh" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="종목 티커 검색·직접 입력" data-i18n-aria="tickerAria">
       </label>
@@ -311,6 +311,6 @@
 <script src="chart.js?v=304"></script>
 <script src="share.js?v=345"></script>
 <script src="data/history.js?v=298"></script>
-<script src="ui.js?v=466"></script>
+<script src="ui.js?v=614"></script>
 </body>
 </html>
