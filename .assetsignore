@@ -1,0 +1,7 @@
+.git
+.github
+scripts
+README.md
+PRINCIPLES.md
+wrangler.jsonc
+.assetsignore
