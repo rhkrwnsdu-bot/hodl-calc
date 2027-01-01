@@ -1,5 +1,5 @@
 'use strict';
-/* hodl-calc 문구 모음 (KR/EN) */
+/* hodl-calc 문구 모음 (KR/EN/JP) */
 window.HODL_LANG = {
   ko: {
     appTitle: '레버 계산기', home: '홈으로',
@@ -104,6 +104,10 @@ window.HODL_LANG = {
     plazaGo: 'Visit Bitcoin Plaza', plazaSub: 'hodlplaza.com — the 3D plaza for hodlers',
     disclaimer: 'Simplified simulation. Actual returns and tax may differ; not investment or tax advice.',
     adSlot: 'Ad slot (empty)',
+    appSub: 'Real · Decay · Break-even · Avg down · Tax',
+    pricePlaceholder: 'Price link coming',
+    tabs: ['Real', 'Decay', 'Break-even', 'Avg down', 'Tax'],
+    disclaimerCalc: 'Simplified simulation. Actual product returns and tax may differ; not investment or tax advice.',
     copied: 'Copied.',
     copyFail: 'Copy failed. Long-press to copy manually.',
     linkCopied: 'Link copied.',
@@ -116,12 +120,78 @@ window.HODL_LANG = {
     },
     taxGainKrw: 'Overseas stock gain (10K KRW, per year) (Korea Tax Rule)',
     taxGainUsd: 'Overseas stock gain (USD, per year) (Korea Tax Rule)',
+    taxCurrencyKrw: 'KRW',
+    taxCurrencyUsd: 'USD',
     taxRateLabel: 'FX rate (KRW per $1)',
     taxGuide: [
       '(Korea Tax Rule) The KRW 2.5M basic deduction applies once a year per person. Selling across two years can use it twice.',
       'Losses in the same year can offset gains, lowering the taxable amount.',
       'Capital-gains tax is filed during the May comprehensive income tax period the next year. Keep your trade records ready.',
       'FX uses only the rate you enter. Actual filing rates (buy/sell dates), fees, and dividend income are not included.'
+    ]
+  },
+  jp: {
+    appTitle: 'レバ計算機', home: 'ホーム',
+    subAccent: '(銘柄<span class="sub-dot">•</span>原価<span class="sub-dot">•</span>日付)',
+    subRest: 'を入れるだけで全部計算',
+    linkCopy: 'リンクをコピー',
+    tabFeel: '本当の収益?', tabLev: 'なぜ溶けた?', tabEven: '元本まで?',
+    tabAvg: 'ナンピン', tabTax: '譲渡税', tabDetail: '取引詳細', tabMore: 'その他 ▾',
+    prompt: '下の3つだけ入れてください', reset: 'リセット',
+    myTicker: '銘柄', tickerPh: '例: TQQQ（検索）', tickerAria: '銘柄ティッカー検索・直接入力',
+    myCost: '購入金額($)', myDate: '購入日',
+    dateModeAria: '日付の入力方法', byMonth: '年・月', byDate: '日付',
+    pickMonth: '年・月を選択', pickDate: '日付を選択',
+    manualNote: '内蔵データにない銘柄です。下の手動入力ですぐ計算できます。',
+    manualUnder: '原資産リターン (%)', levMult: '倍率', curMoney: '今残っているお金 ($)',
+    divReceived: '受け取った配当 ($、税引後)', years: '保有年数（年）',
+    underRetOpt: '原資産の同期間リターン（%、任意）', divCum: '累計配当 ($)',
+    principal: '投資額 ($)', days: '期間（日）', vol: '日次ボラティリティ (%)',
+    underTotal: '原資産トータルリターン (%)', lossNow: '現在の損失率 (%)',
+    avgQ1: '保有数量', avgA1: '平均取得単価 ($)', avgQ2: '追加購入数量',
+    avgP2: '追加購入価格 ($)', avgCur: '現在価格 ($)',
+    ex1000: '例: $10000', ex30: '例: 30', autoCalc: '自動計算',
+    preTax: '税引前（15%控除）', postTax: '税引後（受取額）', exampleBtn: '例を入れる',
+    calcBtn: '計算してみる', calcAgain: '値が変わりました — 再計算',
+    feelChartAria: '購入日から最新日までの実データ3線グラフ',
+    feelFormula: '計算式: 価格リターン = 現在÷原価−1、トータルリターン = (現在+配当純額−原価)÷原価、溶けた差 = 実際の価格リターン − 原資産リターン×倍率。実データは内蔵スナップショット（毎日更新）基準で、入力値はこの端末にのみ保存されます。',
+    copyHelp: 'コピーできない場合は結果文を長押しして直接コピーしてください。',
+    base: '原資産', lev2: '2倍', lev3: '3倍', levChartAria: '原資産・2倍・3倍の残高グラフ',
+    how: '計算方法',
+    levHow: '「本当の収益?」で銘柄・日付を選ぶと期間・実際の日次ボラティリティ・原資産リターンが自動で入ります。値はそのタブの入力基準で固定表示されます。溶けたお金 = 単純計算 − 実際の複利残高。',
+    evenHow: '計算式: 必要な上昇率 = 1 ÷ (1 + 損失率) − 1。-50%なら残りは半分なので +100% が必要です。',
+    avgHow: '計算式: 新しい平均単価 = (保有数量×平均単価 + 追加数量×購入価格) ÷ 総数量。手数料・税金は除きます。株数・平均単価は購入日・最新終値と為替の仮定で逆算します。',
+    taxHow: '計算式: 課税標準 = max(0, 譲渡益 − 基礎控除250万ウォン)、税金 = 課税標準 × 22%。ドル入力時は入力した為替で簡易換算します。簡易計算であり税務相談ではありません。（韓国税制）',
+    linkReset: '↩ 本当の収益の基準値に戻す', lossSliderAria: '損失率スライダー',
+    taxCcyAria: '譲渡益の通貨選択', krw: 'ウォン KRW', usd: 'ドル USD',
+    copyResult: '結果をコピー', copyText: '文をコピー', saveCard: '画像カードを保存', shareCard: '画像を共有', shareCopied: '画像をコピーしました。貼り付けて送ってください！', shareDownloaded: '画像コピーができないためファイルに保存しました。添付して送ってください！',
+    plazaGo: 'ビットコイン広場へ行く', plazaSub: 'hodlplaza.com — ホドラーの3D広場',
+    disclaimer: '簡易シミュレーションです。実際のリターン・税金と異なる場合があり、投資・税務相談ではありません。',
+    adSlot: '広告スロット（空き）',
+    appSub: '実感 · 減衰 · 元本 · ナンピン · 譲渡税',
+    pricePlaceholder: '価格連携予定',
+    tabs: ['実感', '減衰', '元本', 'ナンピン', '譲渡税'],
+    disclaimerCalc: '簡易シミュレーションです。実際の商品リターン・税金と異なる場合があり、投資・税務相談ではありません。',
+    copied: 'コピーしました。',
+    copyFail: 'コピーに失敗しました。長押しして直接コピーしてください。',
+    linkCopied: '共有リンクをコピーしました。',
+    empathy: function (lossPct, needPct) {
+      if (lossPct <= 10) return 'まだ軽いかすり傷です。' + needPct + 'で元本、まずメンタルを守ってください。';
+      if (lossPct <= 30) return 'この区間が一番揺れます。元本まで ' + needPct + '、計画なしにナンピンしないでください。';
+      if (lossPct <= 50) return '半分になった重さ、わかります。' + needPct + 'は数字として見て耐えてください。';
+      if (lossPct <= 70) return 'ここまで来ただけでもすごいです。元本まで ' + needPct + '、無理なレバレッジは禁物です。';
+      return '数字は残酷ですが嘘はつきません。' + needPct + 'の道、生き残ることが先です。';
+    },
+    taxGainKrw: '海外株式の譲渡益（万ウォン、1年合計）（韓国税制）',
+    taxGainUsd: '海外株式の譲渡益（ドル USD、1年合計）（韓国税制）',
+    taxCurrencyKrw: 'ウォン KRW',
+    taxCurrencyUsd: 'ドル USD',
+    taxRateLabel: '為替（1ドル = ?ウォン）',
+    taxGuide: [
+      '（韓国税制）基礎控除250万ウォンは1年に1回、個人単位です。年を分けて売れば控除を2回使えます。',
+      '損失の銘柄があれば同じ年に利益と相殺（合算）すると課税標準が減ります。',
+      '譲渡税の申告は翌年5月の総合所得税期間に行います。売却記録を事前に集めておいてください。',
+      '為替は入力した値で単純換算しただけです。実際の申告為替（取得・譲渡時点ごと）・手数料・配当所得は含まれていません。'
     ]
   }
 };

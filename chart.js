@@ -5,7 +5,7 @@ window.HodlChart = (function () {
 
   function fmtCompact(v) {
     var a = Math.abs(v);
-    if (window.HODL_UI_LANG === 'en') {
+    if (window.HODL_UI_LANG === 'en' || window.HODL_UI_LANG === 'jp') {
       if (a >= 1e6) return '$' + trimNum(v / 1e6) + 'M';
       if (a >= 1e3) return '$' + trimNum(v / 1e3) + 'K';
       return '$' + Math.round(v);
@@ -70,9 +70,9 @@ window.HodlChart = (function () {
       ctx.fillText(fmtCompact(gv), padL - 5, y(gv) + 4);
     });
     ctx.fillStyle = '#8b95a7'; ctx.textAlign = 'left';
-    ctx.fillText(window.HODL_UI_LANG === 'en' ? '0d' : '0일', padL, h - 7);
+    ctx.fillText(window.HODL_UI_LANG === 'en' ? '0d' : (window.HODL_UI_LANG === 'jp' ? '0日' : '0일'), padL, h - 7);
     ctx.textAlign = 'right';
-    ctx.fillText((len - 1) + (window.HODL_UI_LANG === 'en' ? 'd' : '일'), w - padR, h - 7);
+    ctx.fillText((len - 1) + (window.HODL_UI_LANG === 'en' ? 'd' : (window.HODL_UI_LANG === 'jp' ? '日' : '일')), w - padR, h - 7);
     [1, 2, 3].forEach(function (L) {
       var path = series[L] || [];
       ctx.beginPath();

@@ -215,7 +215,7 @@ window.HodlShare = (function () {
     // 브랜드
     ctx.fillStyle = '#f7931a';
     ctx.font = 'bold 42px system-ui, sans-serif';
-    ctx.fillText(lang === 'en' ? 'Lever Calculator' : '레버 계산기', S / 2, hasChart ? 100 : 118);
+    ctx.fillText(lang === 'jp' ? 'レバ計算機' : (lang === 'en' ? 'Lever Calculator' : '레버 계산기'), S / 2, hasChart ? 100 : 118);
 
     // 종목·설명 한 줄
     if (c.kicker) {
