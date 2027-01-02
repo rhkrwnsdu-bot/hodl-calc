@@ -34,7 +34,7 @@
 <div class="wrap">
 
   <header class="top">
-    <nav id="crossMenu"><a href="https://hodlplaza.com/?home=1"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="display:block;width:15px;height:15px;flex:0 0 15px"><path d="M12 3 22 11h-3v10h-5v-6h-4v6H5V11H2z" fill="#f7931a"/></svg><span data-i18n="home">홈으로</span></a></nav>
+    <nav id="crossMenu"><a href="https://hodlplaza.com/" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:20px;font-weight:800;color:#f2f3fa;text-decoration:none;line-height:1"><span style="color:#f7931a">₿</span><span id="brandTx">호들플라자</span></a></nav>
     <div class="top-actions">
       <span class="lang-toggle" role="group" aria-label="Language">
         <button type="button" data-lang="ko" class="active">KR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="jp">JP</button>
@@ -312,6 +312,6 @@
 <script src="share.js?v=655"></script>
 <script src="data/history.js?v=298"></script>
 <script src="ui.js?v=655"></script>
-<script src="https://hodlplaza.com/lang-drop.js?v=688"></script>
-</body>
+<script src="https://hodlplaza.com/lang-drop.js?v=705"></script><script>(function(){var el=document.getElementById("brandTx");if(!el)return;function set(l){el.textContent=(l==="en"||l==="jp")?"Hodlplaza":"호들플라자";}try{set(localStorage.getItem("hodlLang"));}catch(e){}document.querySelectorAll("[data-lang]").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.lang==="ko"?"kr":b.dataset.lang);});});})();</script>
+<script src="https://hodlplaza.com/modal-back.js?v=706"></script><script>(function(){document.addEventListener("click",function(e){if(window.__hpBackRestoring||!window.hpBack)return;var b=e.target.closest&&e.target.closest("[data-tab],[data-more-tab]");if(!b)return;var next=b.dataset.tab||b.dataset.moreTab;var cur=document.querySelector(".tab.active");var prev=cur&&cur.dataset.tab;if(!prev||prev===next)return;hpBack.step("calcTab:"+prev,function(){var t=document.querySelector('[data-tab="'+prev+'"],[data-more-tab="'+prev+'"]');if(t)t.click();});},true);})();</script></body>
 </html>
