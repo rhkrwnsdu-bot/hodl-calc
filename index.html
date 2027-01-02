@@ -43,6 +43,7 @@
     </div>
     <h1><span data-i18n="appTitle">레버리지 ETF 계산기</span></h1>
     <p class="sub"><span class="sub-accent" data-i18n-html="subAccent">(종목<span class="sub-dot">•</span>원가<span class="sub-dot">•</span>날짜)</span><span data-i18n="subRest">만 넣으면 다 계산돼요</span></p>
+    <p class="note center" id="dataAsOf" style="margin:-6px 0 10px" hidden></p>
   </header>
 
   <nav class="tabs pre-calc" id="tabsNav" role="tablist" aria-label="계산기 탭">
@@ -310,8 +311,8 @@
 <script src="calc.js?v=655"></script>
 <script src="chart.js?v=655"></script>
 <script src="share.js?v=655"></script>
-<script src="data/history.js?v=298"></script>
-<script src="ui.js?v=655"></script>
+<script src="data/history.js"></script>
+<script src="ui.js?v=655"></script><script>(function(){var el=document.getElementById("dataAsOf");if(!el)return;var h=window.HODL_HISTORY;var a=h&&h.asOf;if(!/^\d{4}-\d{2}-\d{2}$/.test(a||""))return;var d=a.replace(/-/g,".");function set(l){el.textContent=l==="en"?"Data as of "+a+" · updated daily":l==="jp"?"データ基準日 "+d+" · 毎日更新":"데이터 기준일 "+d+" · 매일 갱신";el.hidden=false;}var cur="kr";try{cur=localStorage.getItem("hodlLang")||localStorage.getItem("hodl-calc-lang")||"kr";}catch(e){}set(cur==="en"?"en":(cur==="jp"||cur==="ja")?"jp":"kr");document.querySelectorAll("[data-lang]").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.lang==="ko"?"kr":b.dataset.lang);});});})();</script>
 <script src="https://hodlplaza.com/lang-drop.js?v=705"></script><script>(function(){var el=document.getElementById("brandTx");if(!el)return;function set(l){el.textContent=(l==="en"||l==="jp")?"Hodlplaza":"호들플라자";}try{set(localStorage.getItem("hodlLang"));}catch(e){}document.querySelectorAll("[data-lang]").forEach(function(b){b.addEventListener("click",function(){set(b.dataset.lang==="ko"?"kr":b.dataset.lang);});});})();</script>
 <script src="https://hodlplaza.com/modal-back.js?v=706"></script><script>(function(){document.addEventListener("click",function(e){if(window.__hpBackRestoring||!window.hpBack)return;var b=e.target.closest&&e.target.closest("[data-tab],[data-more-tab]");if(!b)return;var next=b.dataset.tab||b.dataset.moreTab;var cur=document.querySelector(".tab.active");var prev=cur&&cur.dataset.tab;if(!prev||prev===next)return;hpBack.step("calcTab:"+prev,function(){var t=document.querySelector('[data-tab="'+prev+'"],[data-more-tab="'+prev+'"]');if(t)t.click();});},true);})();</script></body>
 </html>
